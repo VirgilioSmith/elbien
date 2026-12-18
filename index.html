@@ -241,6 +241,7 @@ header.absolute{z-index:var(--z-header)}
 .prov-find{flex:1;min-width:12rem;max-width:22rem}
 .prov-tags{display:flex;flex-wrap:wrap;gap:.35rem}.prov-tags span{font-size:var(--fs-xs);font-weight:800;padding:.15rem .55rem;border-radius:999px;background:var(--brand-soft);color:var(--brand-ink)}
 .prov-off{opacity:.78}
+#prov-grid .mk-card-kpis{grid-template-columns:1fr}
 #prov-grid .mk-card-kpis .big dd{font-size:var(--fs-lg);white-space:nowrap}
 #prov-grid .mk-actions{flex-wrap:wrap}#prov-grid .mk-actions button{white-space:nowrap}#prov-grid .mk-actions button.pri{flex:1 1 7rem}
 #prov-grid>article{padding:clamp(.9rem,.7rem + .6vw,1.3rem)}
@@ -3534,7 +3535,6 @@ function renderProveedores() {
       ${f.tipos.length ? `<div class="prov-tags">${f.tipos.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
       <dl class="mk-card-kpis">
         <div class="big"><dt>Gastado</dt><dd>${rd(f.gasto)}</dd></div>
-        <div class="big"><dt>Movimientos</dt><dd>${f.n}</dd></div>
       </dl>
       <div class="mk-share">${total ? pctTxt(f.gasto / total * 100) : '0%'} del gasto en proveedores<div class="mk-share-track"><i style="width:${(total ? f.gasto / total * 100 : 0).toFixed(1)}%"></i></div></div>
       <div class="mk-actions">
