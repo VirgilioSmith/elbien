@@ -189,6 +189,9 @@ header.absolute{z-index:var(--z-header)}
 #crm-grid>div,#campanas-grid>div{padding:clamp(.9rem,.7rem + .6vw,1.3rem)!important}
 #view-agenda>div>div:nth-child(2){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,9.5rem),1fr));gap:var(--gap)}
 #view-agenda>div>div:nth-child(2)>div{padding:.8rem 1rem!important;min-height:0}
+#agenda-view-kanban.hidden,#agenda-view-timeline.hidden{display:none!important}
+#timeline-container>div>div:first-child{padding-right:1.25rem!important}
+#timeline-container>div>div:first-child>div.absolute{right:-4px!important;left:auto!important}
 #agenda-view-kanban{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:var(--gap)}
 #metas-tabs{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 /* Formularios en rejilla fluida */
@@ -3600,7 +3603,7 @@ body{height:100vh;height:100dvh;width:100%}
     campanas: ['Marketing y ROI', 'Campañas, subcampañas, inversión y retorno'], gastos: ['Distribución de Ingresos', 'Egresos por categoría, concepto y mes'], finanzas: ['Egresos', 'Compras de inventario y gastos operativos'], pasivos: ['Pasivos', 'Lo que debes: préstamos, tarjetas, financiamientos y obligaciones']
   };
   function setHeader(v) { const h = HEAD[v]; if (!h) return; const t = $q('#page-title'), s = $q('#page-sub'); if (t) t.textContent = h[0]; if (s) s.textContent = h[1]; document.title = h[0] + ' · El Bien.'; }
-  if (typeof window.navigate === 'function') { const _n = window.navigate; window.navigate = function (v) { const r = _n.apply(this, arguments); setHeader(v); return r; }; }
+  if (typeof window.navigate === 'function') { const _n = window.navigate; window.navigate = function (v) { const act = $q('.view-section.active'); if (!act || act.id !== 'view-' + v) { const d = new Date(), mes = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), sel = $q('#month-filter'); if (typeof periodo !== 'undefined' && periodo !== mes) { periodo = mes; if (sel) sel.value = mes; } } const r = _n.apply(this, arguments); setHeader(v); return r; }; }
 
   /* ── Arranque ── */
   document.addEventListener('DOMContentLoaded', () => {
