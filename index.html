@@ -284,6 +284,64 @@ html[data-theme=dark] .tag-estado{background:var(--surface-3)!important;color:va
 #page-title{font-size:clamp(1rem,.95rem + .3vw,1.2rem)}
 main>header{min-height:var(--hdr-h)}
 @media (min-width:1024px){main>header{height:3.75rem!important}:root{--hdr-h:3.75rem}}
+/* ── Marketing: KPIs y tarjetas ── */
+.mk-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--sh-1);padding:clamp(1rem,.8rem + 1vw,1.75rem)}
+.mk-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-4)}
+.mk-head h3{margin:0;font-size:var(--fs-lg);font-weight:900;color:var(--ink)}
+.mk-head p{margin:2px 0 0;font-size:var(--fs-sm);color:var(--mute);font-weight:600}
+.mk-verdict{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .8rem;border-radius:999px;font-size:var(--fs-sm);font-weight:800;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2)}
+.mk-verdict.pos{background:var(--pos-soft);color:var(--pos);border-color:transparent}
+.mk-verdict.neg{background:var(--neg-soft);color:var(--neg);border-color:transparent}
+.mk-verdict.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.mk-kpis{display:grid;grid-template-columns:1fr;gap:var(--gap);margin:0}
+@media(min-width:520px){.mk-kpis{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:900px){.mk-kpis{grid-template-columns:repeat(3,1fr)}}
+.mk-kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-3) var(--sp-4);min-width:0}
+.mk-kpi.hero{background:var(--brand-soft);border-color:var(--brand-line)}
+.mk-kpi dt{font-size:var(--fs-xs);font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:.4rem;margin:0}
+.mk-kpi dd{margin:.35rem 0 0;white-space:nowrap;font-size:clamp(1.15rem,1rem + .6vw,1.5rem);font-weight:900;letter-spacing:-.02em;color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums}
+.mk-kpi dd.pos{color:var(--pos)}.mk-kpi dd.neg{color:var(--neg)}.mk-kpi dd.warn{color:var(--warn)}
+.mk-kpi dd.mk-note{margin:.35rem 0 0;font-size:var(--fs-xs);color:var(--mute);font-weight:600;line-height:1.35;white-space:normal;letter-spacing:0}
+.mk-bar{margin-top:var(--sp-4);display:grid;gap:6px}
+.mk-bar-track{display:flex;height:.6rem;border-radius:99px;overflow:hidden;background:var(--surface-3)}
+.mk-bar-track i{display:block;height:100%}
+.mk-bar-track .c-inv{background:var(--warn)}.mk-bar-track .c-cost{background:var(--info)}.mk-bar-track .c-gan{background:var(--pos)}.mk-bar-track .c-per{background:var(--neg)}
+.mk-legend{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:var(--fs-xs);color:var(--mute);font-weight:700}
+.mk-legend span::before{content:"";display:inline-block;width:.6rem;height:.6rem;border-radius:3px;margin-right:.35rem;vertical-align:-1px;background:var(--dot)}
+.mk-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-3)}
+.mk-chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.mk-chip{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:.4rem .85rem;font:inherit;font-size:var(--fs-sm);font-weight:800;cursor:pointer;min-height:2.25rem;transition:background var(--dur-1),border-color var(--dur-1)}
+.mk-chip:hover{border-color:var(--brand-line)}
+.mk-chip[aria-pressed=true]{background:var(--brand-solid);border-color:var(--brand-solid);color:#fff}
+.mk-sort{display:flex;align-items:center;gap:.5rem;font-size:var(--fs-sm);font-weight:800;color:var(--mute)}
+.mk-sort select{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--r-md);padding:.45rem .7rem;font:inherit;font-weight:700;min-height:2.25rem}
+/* Tarjeta de campaña */
+.mk-card{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r-xl)!important;box-shadow:var(--sh-1)!important;display:flex;flex-direction:column;gap:var(--sp-3);position:relative;transition:box-shadow var(--dur-2),border-color var(--dur-2)}
+.mk-card:hover{box-shadow:var(--sh-2)!important;border-color:var(--brand-line)!important;transform:none!important}
+.mk-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
+.mk-card h3{margin:.4rem 0 0;font-size:var(--fs-lg);font-weight:900;color:var(--ink);line-height:1.2;overflow-wrap:anywhere}
+.mk-meta{font-size:var(--fs-xs);color:var(--mute);font-weight:700;margin:2px 0 0}
+.mk-estado{display:inline-block;font-size:var(--fs-xs);font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:.2rem .6rem;border-radius:999px;background:var(--surface-3);color:var(--ink-2)}
+.mk-estado.Activa{background:var(--pos-soft);color:var(--pos)}.mk-estado.Pausada{background:var(--warn-soft);color:var(--warn)}.mk-estado.Desactivada,.mk-estado.Archivada{background:var(--neg-soft);color:var(--neg)}
+.mk-card .mk-verdict{align-self:flex-start;font-size:var(--fs-xs)}
+.mk-card-kpis{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.mk-card-kpis div{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:.55rem .7rem;min-width:0}
+.mk-card-kpis dt{font-size:var(--fs-xs);font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:0}
+.mk-card-kpis dd{margin:.15rem 0 0;font-weight:900;color:var(--ink);font-size:var(--fs-md);font-variant-numeric:tabular-nums}
+.mk-card-kpis dd.pos{color:var(--pos)}.mk-card-kpis dd.neg{color:var(--neg)}
+.mk-card-kpis .big dd{font-size:var(--fs-xl)}
+.mk-share{font-size:var(--fs-xs);color:var(--mute);font-weight:700}
+.mk-share-track{height:.4rem;border-radius:99px;background:var(--surface-3);overflow:hidden;margin-top:4px}
+.mk-share-track i{display:block;height:100%;background:var(--brand-solid);border-radius:99px}
+.mk-actions{display:flex;gap:.5rem;margin-top:auto}
+.mk-actions button{min-height:2.5rem;border-radius:var(--r-md);font:inherit;font-size:var(--fs-sm);font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);padding:.5rem .8rem}
+.mk-actions button.pri{flex:1;background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-ink)}
+.mk-actions button.dark{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.mk-actions button:hover{border-color:var(--brand)}
+.mk-del{position:absolute;top:.6rem;right:.6rem;width:2rem;height:2rem;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface);color:var(--mute);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.mk-del:hover{color:var(--neg);border-color:var(--neg)}
+.mk-empty{grid-column:1/-1;text-align:center;padding:2.5rem 1rem;border:1px dashed var(--line-strong);border-radius:var(--r-xl);color:var(--mute);font-weight:700}
+.mk-empty b{display:block;color:var(--ink);font-size:var(--fs-lg);margin-bottom:.25rem}
 
 /* ── Modo oscuro: utilidades de color de la plantilla redirigidas a tokens ── */
 html[data-theme=dark] .text-slate-800{color:#e8ecf6!important}
@@ -1204,39 +1262,10 @@ body{height:100vh;height:100dvh;width:100%}
                         </button>
                     </div>
 
-                    <!-- PANEL MACRO: KPIs GLOBALES (Sumatoria Dinámica de TODAS las campañas activas) -->
-                    <div class="bg-[#0f172a] rounded-[3rem] p-8 md:p-10 shadow-[0_20px_50px_-12px_rgba(79,70,229,0.3)] border border-slate-800 relative overflow-hidden group hover-lift">
-                        <div class="absolute right-[-10%] top-[-20%] w-[500px] h-[500px] bg-indigo-500/20 rounded-full blur-[100px] z-0 pointer-events-none"></div>
-                        <div class="relative z-10 flex items-center gap-3 mb-8">
-                            <div class="p-2.5 bg-indigo-500/20 text-indigo-400 rounded-xl border border-indigo-500/30"><i data-lucide="bar-chart-2" class="w-5 h-5"></i></div>
-                            <div>
-                                <h3 class="text-sm font-black text-white uppercase tracking-widest leading-none">Resumen Global de Marketing</h3>
-                                <p class="text-[9px] text-slate-400 uppercase tracking-widest mt-1">Consolida el esfuerzo de Ads en curso</p>
-                            </div>
-                        </div>
-                        
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 relative z-10">
-                            <div class="bg-white/5 border border-white/10 backdrop-blur-xl p-6 rounded-[2rem]">
-                                <p class="text-[10px] font-black text-amber-400 uppercase tracking-widest mb-2 flex items-center gap-2"><i data-lucide="wallet" class="w-4 h-4"></i> Total Invertido (DOP)</p>
-                                <h4 id="mkt-kpi-inversion" class="text-3xl font-black text-white tracking-tight">RD$ 0.00</h4>
-                            </div>
-                            <div class="bg-white/5 border border-white/10 backdrop-blur-xl p-6 rounded-[2rem]">
-                                <p class="text-[10px] font-black text-emerald-400 uppercase tracking-widest mb-2 flex items-center gap-2"><i data-lucide="trending-up" class="w-4 h-4"></i> Ingreso Bruto (DOP)</p>
-                                <h4 id="mkt-kpi-ingresos" class="text-3xl font-black text-white tracking-tight">RD$ 0.00</h4>
-                            </div>
-                            <div class="bg-white/5 border border-white/10 backdrop-blur-xl p-6 rounded-[2rem]">
-                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Retorno Neto (ROI)</p>
-                                <h4 id="mkt-kpi-roi" class="text-3xl font-black text-slate-400 tracking-tight">0.0%</h4>
-                            </div>
-                            <div class="bg-indigo-600/20 border border-indigo-500/30 backdrop-blur-xl p-6 rounded-[2rem] shadow-inner">
-                                <p class="text-[10px] font-black text-indigo-300 uppercase tracking-widest mb-2">Multiplicador ROAS</p>
-                                <h4 id="mkt-kpi-roas" class="text-3xl font-black text-indigo-400 tracking-tight">0.00x</h4>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- GRID DE CAMPAÑAS (Contenedores de anuncios) -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="campanas-grid">
+                    <section id="mkt-resumen" class="mk-panel" aria-label="Resumen global de marketing"></section>
+<div id="mkt-tools" class="mk-tools"></div>
+<!-- GRID DE CAMPAÑAS (Contenedores de anuncios) -->
+                    <div class="grid" id="campanas-grid">
                         <!-- Las tarjetas de campañas se renderizan aquí -->
                     </div>
                 </div>
@@ -3382,7 +3411,86 @@ body{height:100vh;height:100dvh;width:100%}
         }
 
     </script>
-<script>
+<script>/* Marketing: panel de KPIs, filtro, orden y tarjetas. Usa calcularMetricasCampana tal cual. */
+(function(){
+  const $=id=>document.getElementById(id);
+  let filtro='Todas',orden='reciente';
+  const pct=n=>(Number.isFinite(n)?n:0).toFixed(1)+'%';
+  function veredicto(m){
+    if(!m.inversion&&!m.ingresos)return{t:'Sin actividad aún',c:''};
+    if(!m.inversion)return{t:'Ventas sin gasto registrado',c:'warn'};
+    if(!m.ingresos)return{t:'Invertido, aún sin ventas',c:'warn'};
+    if(m.gananciaNeta>0)return{t:'Rentable · recuperó la inversión',c:'pos'};
+    if(m.roas>=1)return{t:'Cubre la inversión, no el costo del producto',c:'warn'};
+    return{t:'En pérdida · no recupera la inversión',c:'neg'};
+  }
+  const cls=n=>n>0?'pos':(n<0?'neg':'');
+  window.setMktFiltro=function(f){filtro=f;renderCampanas();const b=document.querySelector('.mk-chip[aria-pressed=true]');if(b)b.focus();};
+  window.setMktOrden=function(o){orden=o;renderCampanas();$('mkt-orden')&&$('mkt-orden').focus();};
+  window.renderCampanas=function(){
+    const grid=$('campanas-grid');if(!grid)return;
+    const all=state.campanas||[];
+    const rows=all.map(c=>({c,m:calcularMetricasCampana(c.id)}));
+    // KPIs globales: activas + pausadas (regla original)
+    const g=rows.filter(r=>r.c.estado==='Activa'||r.c.estado==='Pausada').reduce((a,r)=>({inv:a.inv+r.m.inversion,ing:a.ing+r.m.ingresos,cp:a.cp+r.m.costosProd,ped:a.ped+r.m.pedidos}),{inv:0,ing:0,cp:0,ped:0});
+    const gan=g.ing-g.cp-g.inv,roas=g.inv?g.ing/g.inv:0,roi=g.inv?gan/g.inv*100:0,cpa=g.ped?g.inv/g.ped:0,ticket=g.ped?g.ing/g.ped:0;
+    const vg=veredicto({inversion:g.inv,ingresos:g.ing,gananciaNeta:gan,roas});
+    const nAct=rows.filter(r=>r.c.estado==='Activa').length,nPau=rows.filter(r=>r.c.estado==='Pausada').length;
+    const tot=Math.max(g.inv+g.cp+Math.max(gan,0),1);
+    const w=v=>Math.max(0,v/tot*100).toFixed(2)+'%';
+    const per=gan<0?Math.min(-gan,g.inv+g.cp):0;
+    $('mkt-resumen').innerHTML=`
+      <div class="mk-head"><div><h3>Resumen global de marketing</h3><p>${nAct} activa${nAct===1?'':'s'} · ${nPau} pausada${nPau===1?'':'s'} · consolida inversión y ventas atribuidas</p></div><span class="mk-verdict ${vg.c}" role="status">${esc(vg.t)}</span></div>
+      <dl class="mk-kpis">
+        <div class="mk-kpi"><dt><i data-lucide="wallet" class="w-4 h-4" aria-hidden="true"></i>Total invertido</dt><dd id="mkt-kpi-inversion">${rd(g.inv)}</dd><dd class="mk-note">Suma de gastos de campañas y subcampañas</dd></div>
+        <div class="mk-kpi"><dt><i data-lucide="trending-up" class="w-4 h-4" aria-hidden="true"></i>Ingreso bruto</dt><dd id="mkt-kpi-ingresos">${rd(g.ing)}</dd><dd class="mk-note">${g.ped} pedido${g.ped===1?'':'s'} · ticket ${rd(ticket)}</dd></div>
+        <div class="mk-kpi hero"><dt>Ganancia neta</dt><dd class="${cls(gan)}">${rd(gan)}</dd><dd class="mk-note">Ingreso − costo del producto − inversión</dd></div>
+        <div class="mk-kpi"><dt>Retorno neto (ROI)</dt><dd id="mkt-kpi-roi" class="${cls(roi)}">${pct(roi)}</dd><dd class="mk-note">Ganancia neta ÷ inversión</dd></div>
+        <div class="mk-kpi"><dt>ROAS</dt><dd id="mkt-kpi-roas" class="${roas>=1?'pos':(roas>0?'warn':'')}">${roas.toFixed(2)}x</dd><dd class="mk-note">${roas>=1?'Cada RD$ 1 invertido devuelve RD$ '+roas.toFixed(2):(roas>0?'Aún no recupera lo invertido (meta ≥ 1.00x)':'Sin ventas atribuidas')}</dd></div>
+        <div class="mk-kpi"><dt>Costo por pedido</dt><dd>${g.ped?rd(cpa):'—'}</dd><dd class="mk-note">Inversión ÷ pedidos atribuidos</dd></div>
+      </dl>
+      <div class="mk-bar" role="img" aria-label="Distribución del ingreso: inversión ${rd(g.inv)}, costo del producto ${rd(g.cp)}, ganancia ${rd(Math.max(gan,0))}">
+        <div class="mk-bar-track"><i class="c-inv" style="width:${w(g.inv)}"></i><i class="c-cost" style="width:${w(g.cp)}"></i><i class="c-gan" style="width:${w(Math.max(gan,0))}"></i></div>
+        <div class="mk-legend"><span style="--dot:var(--warn)">Inversión ${rd(g.inv)}</span><span style="--dot:var(--info)">Costo producto ${rd(g.cp)}</span><span style="--dot:var(--pos)">Ganancia ${rd(Math.max(gan,0))}</span>${per?`<span style="--dot:var(--neg)">Pérdida ${rd(per)}</span>`:''}</div>
+      </div>`;
+    const estados=['Todas',...['Activa','Pausada','Desactivada','Archivada'].filter(e=>rows.some(r=>r.c.estado===e))];
+    if(!estados.includes(filtro))filtro='Todas';
+    $('mkt-tools').innerHTML=all.length?`<div class="mk-chips" role="group" aria-label="Filtrar campañas por estado">${estados.map(e=>`<button type="button" class="mk-chip" aria-pressed="${e===filtro}" onclick="setMktFiltro('${e}')">${e}${e==='Todas'?' ('+rows.length+')':' ('+rows.filter(r=>r.c.estado===e).length+')'}</button>`).join('')}</div>
+      <label class="mk-sort">Ordenar por<select id="mkt-orden" onchange="setMktOrden(this.value)">${[['reciente','Más recientes'],['roi','Mejor ROI'],['roas','Mejor ROAS'],['inv','Mayor inversión'],['ing','Mayores ingresos'],['nombre','Nombre (A–Z)']].map(([v,l])=>`<option value="${v}"${v===orden?' selected':''}>${l}</option>`).join('')}</select></label>`:'';
+    let list=rows.filter(r=>filtro==='Todas'||r.c.estado===filtro);
+    const key={roi:r=>-r.m.roi,roas:r=>-r.m.roas,inv:r=>-r.m.inversion,ing:r=>-r.m.ingresos}[orden];
+    if(orden==='nombre')list.sort((a,b)=>String(a.c.nombre).localeCompare(String(b.c.nombre),'es'));
+    else if(key)list.sort((a,b)=>key(a)-key(b));
+    else list=list.slice().reverse();
+    if(!all.length){grid.innerHTML='<div class="mk-empty"><b>Aún no hay campañas</b>Crea tu primera campaña para medir inversión, ventas y retorno.</div>';if(window.lucide)lucide.createIcons();return;}
+    if(!list.length){grid.innerHTML=`<div class="mk-empty"><b>Sin campañas ${esc(filtro.toLowerCase())}s</b>Cambia el filtro para ver otras.</div>`;if(window.lucide)lucide.createIcons();return;}
+    const maxInv=Math.max(...rows.map(r=>r.m.inversion),1);
+    grid.innerHTML=list.map(({c,m})=>{
+      const v=veredicto(m),nSub=(state.anuncios||[]).filter(a=>a.campanaId===c.id).length;
+      return`<article class="mk-card bg-white p-8">
+        <button type="button" class="mk-del" aria-label="Eliminar campaña ${esc(c.nombre)}" onclick="eliminarRegistro('CAMPANA','${c.id}','Campanas')"><i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i></button>
+        <div class="mk-card-top"><div style="min-width:0;padding-right:2.2rem"><span class="mk-estado ${esc(c.estado)}">${esc(c.estado)}</span><h3>${esc(c.nombre)}</h3><p class="mk-meta">${nSub} subcampaña${nSub===1?'':'s'} · ${m.pedidos} pedido${m.pedidos===1?'':'s'}</p></div></div>
+        <span class="mk-verdict ${v.c}">${esc(v.t)}</span>
+        <dl class="mk-card-kpis">
+          <div><dt>Invertido</dt><dd>${rd(m.inversion)}</dd></div>
+          <div><dt>Ingresos</dt><dd>${rd(m.ingresos)}</dd></div>
+          <div class="big"><dt>ROAS</dt><dd class="${m.roas>=1?'pos':(m.roas>0?'neg':'')}">${m.roas.toFixed(2)}x</dd></div>
+          <div class="big"><dt>ROI</dt><dd class="${cls(m.roi)}">${pct(m.roi)}</dd></div>
+          <div><dt>Ganancia neta</dt><dd class="${cls(m.gananciaNeta)}">${rd(m.gananciaNeta)}</dd></div>
+          <div><dt>Costo/pedido</dt><dd>${m.pedidos?rd(m.inversion/m.pedidos):'—'}</dd></div>
+        </dl>
+        <div class="mk-share">Pesa ${(m.inversion/maxInv*100).toFixed(0)}% de la mayor inversión<div class="mk-share-track"><i style="width:${(m.inversion/maxInv*100).toFixed(1)}%"></i></div></div>
+        <div class="mk-actions">
+          <button type="button" class="pri" onclick="abrirModalReporteCampana('${c.id}')"><i data-lucide="bar-chart" class="w-4 h-4" aria-hidden="true"></i>Reporte macro</button>
+          <button type="button" aria-label="Editar campaña ${esc(c.nombre)}" onclick="abrirModalFormCampana('${c.id}')"><i data-lucide="edit-3" class="w-4 h-4" aria-hidden="true"></i></button>
+        </div>
+        <div class="mk-actions"><button type="button" class="dark" style="flex:1" onclick="abrirModalAnuncios('${c.id}')"><i data-lucide="layout" class="w-4 h-4" aria-hidden="true"></i>Subcampañas y gastos</button></div>
+      </article>`;}).join('');
+    if(window.lucide)lucide.createIcons();
+  };
+})();
+
+
 /* ═════════ CAPA DE EXPERIENCIA (tema, accesibilidad, formularios, rendimiento) ═════════
    No altera datos, cálculos ni reglas de negocio: solo comportamiento de interfaz. */
 (function () {
