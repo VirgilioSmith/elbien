@@ -2145,7 +2145,7 @@ body{height:100vh;height:100dvh;width:100%}
         const esEgresoResultado=e=>!esStock(e)&&!['activo_fijo','abono_capital'].includes(e.tipoFinanciero);
         const catNombre = (e) => esStock(e) ? 'Compras de stock' : (e.categoria_gasto || 'General');
         const PALETA = ['#4f46e5', '#e11d48', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4', '#ec4899', '#84cc16', '#64748b'];
-        let periodo = 'ALL', gastoTipo = 'ALL', gastoCat = 'ALL', gastoLimite = 50;
+        let periodo = (d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'))(new Date()), gastoTipo = 'ALL', gastoCat = 'ALL', gastoLimite = 50;
 
         // Todo vive en este navegador: datos de demostración al inicio y cambios guardados en localStorage.
         const LS_KEY = 'elbien_demo_v2';
