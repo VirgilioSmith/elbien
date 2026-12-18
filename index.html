@@ -157,7 +157,7 @@ header.absolute{z-index:var(--z-header)}
 .view-section>div:first-child>div:first-child:has(h2){display:flex;flex-direction:row!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:0 0 var(--sp-2)!important;border:0!important}
 .view-section>div:first-child>div:first-child:has(h2)>div:first-child{min-width:min(100%,16rem);flex:1 1 16rem}
 .view-section h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
-.view-section h2+p{margin:0!important;font-size:var(--fs-sm)!important;color:var(--mute);font-weight:600!important;max-width:60ch}
+.view-section h2+p{display:none!important}
 .view-section>div:first-child>div:first-child:has(h2) button,.view-section>div:first-child>div:first-child:has(h2) .secondary-action{min-height:2.5rem;padding:.5rem .95rem!important;font-size:var(--fs-sm)!important;border-radius:var(--r-md)!important}
 .view-section [class*="rounded-[3rem]"],.view-section [class*="rounded-[2.5rem]"]{border-radius:var(--r-xl)!important}
 .view-section [class*="rounded-[2rem]"]{border-radius:var(--r-lg)!important}
@@ -274,6 +274,16 @@ html[data-theme=dark] .tag-estado{background:var(--surface-3)!important;color:va
 #view-activos tr[data-foco]:focus,#view-pasivos tr[data-foco]:focus{outline:2px solid var(--brand);outline-offset:-2px}
 
 .acc-cell{min-width:15rem;white-space:normal}.acc-cell .flex{gap:.4rem}
+
+/* ── Un solo título por pantalla: el de la barra superior (con su subtítulo). Sin encabezados repetidos en el cuerpo ── */
+.view-section>div:first-child>div:first-child:has(h2){justify-content:flex-end!important;padding:0!important}
+.view-section>div:first-child>div:first-child:has(h2)>div:first-child:not(:has(button,input,select,a)){display:none}
+.view-section>div:first-child>div:first-child:has(h2):not(:has(button,input,select,a)){display:none}
+#view-inventario>div>div:last-child>div:first-child{display:none}
+#view-catalogo h3.text-3xl,#view-finanzas h3.text-3xl{display:none}
+#page-title{font-size:clamp(1rem,.95rem + .3vw,1.2rem)}
+main>header{min-height:var(--hdr-h)}
+@media (min-width:1024px){main>header{height:3.75rem!important}:root{--hdr-h:3.75rem}}
 
 /* ── Modo oscuro: utilidades de color de la plantilla redirigidas a tokens ── */
 html[data-theme=dark] .text-slate-800{color:#e8ecf6!important}
@@ -423,7 +433,7 @@ body{height:100vh;height:100dvh;width:100%}
             <button onclick="navigate('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-black transition-all duration-300 relative group text-white">
                 <div class="nav-bg absolute inset-0 bg-slate-900 rounded-2xl shadow-lg shadow-slate-900/20 -z-10 transition-all duration-300 opacity-100 scale-100"></div>
                 <i data-lucide="pie-chart" class="relative z-10 w-5 h-5 text-indigo-400 transition-transform duration-300 group-hover:scale-110"></i>
-                <span class="relative z-10">Inteligencia Fin.</span>
+                <span class="relative z-10">Inteligencia financiera</span>
             </button>
             <button onclick="navigate('metas')" id="nav-metas" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-black transition-all duration-300 relative group text-slate-500 hover:text-slate-900 hover:bg-slate-50">
                 <div class="nav-bg absolute inset-0 bg-slate-900 rounded-2xl shadow-lg shadow-slate-900/20 -z-10 transition-all duration-300 opacity-0 scale-95"></div>
@@ -447,7 +457,7 @@ body{height:100vh;height:100dvh;width:100%}
             <button onclick="navigate('agenda')" id="nav-agenda" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-black transition-all duration-300 relative group text-slate-500 hover:text-slate-900 hover:bg-slate-50">
                 <div class="nav-bg absolute inset-0 bg-slate-900 rounded-2xl shadow-lg shadow-slate-900/20 -z-10 transition-all duration-300 opacity-0 scale-95"></div>
                 <i data-lucide="calendar-clock" class="relative z-10 w-5 h-5 transition-transform duration-300 group-hover:scale-110 group-hover:text-indigo-500"></i>
-                <span class="relative z-10">Agenda & Logística</span>
+                <span class="relative z-10">Agenda y logística</span>
             </button>
             <button onclick="navigate('crm')" id="nav-crm" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-black transition-all duration-300 relative group text-slate-500 hover:text-slate-900 hover:bg-slate-50">
                 <div class="nav-bg absolute inset-0 bg-slate-900 rounded-2xl shadow-lg shadow-slate-900/20 -z-10 transition-all duration-300 opacity-0 scale-95"></div>
@@ -459,7 +469,7 @@ body{height:100vh;height:100dvh;width:100%}
             <button onclick="navigate('campanas')" id="nav-campanas" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-black transition-all duration-300 relative group text-slate-500 hover:text-slate-900 hover:bg-slate-50">
                 <div class="nav-bg absolute inset-0 bg-slate-900 rounded-2xl shadow-lg shadow-slate-900/20 -z-10 transition-all duration-300 opacity-0 scale-95"></div>
                 <i data-lucide="megaphone" class="relative z-10 w-5 h-5 transition-transform duration-300 group-hover:scale-110 group-hover:text-indigo-500"></i>
-                <span class="relative z-10">Marketing & ROI</span>
+                <span class="relative z-10">Marketing y ROI</span>
             </button>
 
             <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-4 mb-1 px-3">💼 Finanzas</div>
@@ -486,9 +496,9 @@ body{height:100vh;height:100dvh;width:100%}
             <div class="flex items-center gap-4">
                 <button onclick="toggleSidebar()" aria-label="Abrir menú de navegación" aria-controls="sidebar" aria-expanded="false" class="hdr-btn lg:hidden"><i data-lucide="menu" class="w-5 h-5"></i></button>
                 <button id="nav-collapse" onclick="toggleNavCollapse()" aria-label="Contraer menú lateral" aria-controls="sidebar" aria-pressed="false" title="Contraer menú lateral" class="hdr-btn hidden lg:inline-flex"><i data-lucide="panel-left" class="w-[18px] h-[18px]"></i></button>
-                <div class="font-black text-lg lg:text-xl text-slate-800 tracking-tight flex items-center gap-3 min-w-0"><h1 class="sr-only" id="app-h1">El Bien.</h1>
+                <div class="text-slate-800 flex items-center gap-3 min-w-0">
                     <span id="header-icon" class="text-indigo-600 hidden sm:block"><i data-lucide="activity" class="w-6 h-6"></i></span>
-                    <span id="page-title" class="truncate" aria-live="polite">Cargando...</span>
+                    <div class="min-w-0"><h1 id="page-title" class="font-black text-base lg:text-lg tracking-tight leading-tight truncate">Cargando...</h1><p id="page-sub" class="hidden sm:block text-xs font-semibold text-slate-500 leading-tight truncate"></p></div>
                 </div>
             </div>
             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
@@ -1120,7 +1130,7 @@ body{height:100vh;height:100dvh;width:100%}
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/60 pb-4"><div><h2 class="text-3xl font-black tracking-tight text-slate-900">Activos</h2><p class="text-slate-500 font-bold text-sm mt-1">Lo que posees: efectivo y cuentas, inventario, bienes y propiedades, equipos e inversiones, con su valor actual y depreciación.</p></div><div class="flex gap-2 flex-wrap"><button type="button" class="secondary-action" onclick="navigate('inventario')">Inventario</button><button type="button" class="secondary-action" onclick="abrirCuenta()">+ Cuenta</button><button type="button" class="bg-slate-900 text-white font-black text-sm px-5 py-3 rounded-xl" onclick="abrirActivo()">+ Registrar activo</button></div></div>
                     <div id="activos-posicion"></div>
                     <div id="activos-kpis" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3"></div>
-                    <section class="bg-white/90 rounded-[2.5rem] shadow-sm border border-white p-6 md:p-8"><div class="flex items-center justify-between gap-3 flex-wrap mb-4"><h3 id="activos-titulo" class="font-black text-xl text-slate-800">Todo lo que posees</h3><span id="activos-corte" class="text-sm font-bold text-slate-500"></span></div><div class="overflow-auto custom-scrollbar"><table class="w-full refine-table text-left whitespace-nowrap"><thead><tr><th>Activo / cuenta</th><th>Tipo</th><th>Fecha</th><th class="money">Costo / saldo inicial</th><th class="money">Depreciación</th><th class="money">Valor actual</th><th>Origen</th><th>Acciones</th></tr></thead><tbody id="activos-body"></tbody></table></div><p class="text-xs text-slate-500 mt-4">Depreciación lineal sobre el costo, proporcional a días de uso (base 365), sin valor residual. Inmuebles e inversiones pueden actualizarse a su valor de mercado; la plusvalía o minusvalía no es ingreso ni gasto hasta venderse. El efectivo cambia con los movimientos que registres y con los pagos y compras hechos desde cada cuenta.</p></section>
+                    <section class="bg-white/90 rounded-[2.5rem] shadow-sm border border-white p-6 md:p-8"><div class="flex items-center justify-between gap-3 flex-wrap mb-4"><h3 id="activos-titulo" class="font-black text-xl text-slate-800">Detalle por categoría</h3><span id="activos-corte" class="text-sm font-bold text-slate-500"></span></div><div class="overflow-auto custom-scrollbar"><table class="w-full refine-table text-left whitespace-nowrap"><thead><tr><th>Activo / cuenta</th><th>Tipo</th><th>Fecha</th><th class="money">Costo / saldo inicial</th><th class="money">Depreciación</th><th class="money">Valor actual</th><th>Origen</th><th>Acciones</th></tr></thead><tbody id="activos-body"></tbody></table></div><p class="text-xs text-slate-500 mt-4">Depreciación lineal sobre el costo, proporcional a días de uso (base 365), sin valor residual. Inmuebles e inversiones pueden actualizarse a su valor de mercado; la plusvalía o minusvalía no es ingreso ni gasto hasta venderse. El efectivo cambia con los movimientos que registres y con los pagos y compras hechos desde cada cuenta.</p></section>
                 </div>
             </div>
             <div id="view-pasivos" class="view-section">
@@ -1128,7 +1138,7 @@ body{height:100vh;height:100dvh;width:100%}
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/60 pb-4"><div><h2 class="text-3xl font-black tracking-tight text-slate-900">Pasivos</h2><p class="text-slate-500 font-bold text-sm mt-1">Lo que debes: préstamos, tarjetas, financiamientos, cuentas por pagar y obligaciones pendientes, con sus vencimientos.</p></div><button type="button" class="bg-slate-900 text-white font-black text-sm px-5 py-3 rounded-xl" onclick="abrirPasivo()">+ Registrar deuda</button></div>
                     <div id="pasivos-posicion"></div>
                     <div id="pasivos-kpis" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3"></div>
-                    <section class="bg-white/90 rounded-[2.5rem] shadow-sm border border-white p-6 md:p-8"><div class="flex items-center justify-between gap-3 flex-wrap mb-4"><h3 id="pasivos-titulo" class="font-black text-xl text-slate-800">Todo lo que debes</h3><span id="pasivos-corte" class="text-sm font-bold text-slate-500"></span></div><div class="overflow-auto custom-scrollbar"><table class="w-full refine-table text-left whitespace-nowrap"><thead><tr><th>Obligación</th><th>Tipo</th><th>Vencimiento</th><th class="money">Capital recibido / cargos</th><th class="money">Capital pagado</th><th class="money">Saldo pendiente</th><th>Vínculo</th><th>Acciones</th></tr></thead><tbody id="pasivos-body"></tbody></table></div><p class="text-xs text-slate-500 mt-4">Los abonos reducen el capital; si eliges una cuenta, también bajan su saldo. Los intereses pagados se registran como gastos financieros dentro de operativos. No se calculan intereses automáticamente. Corto plazo: tarjetas, cuentas por pagar, obligaciones y préstamos que vencen en 12 meses; largo plazo: préstamos y financiamientos a más de 12 meses o sin fecha.</p></section>
+                    <section class="bg-white/90 rounded-[2.5rem] shadow-sm border border-white p-6 md:p-8"><div class="flex items-center justify-between gap-3 flex-wrap mb-4"><h3 id="pasivos-titulo" class="font-black text-xl text-slate-800">Detalle por categoría</h3><span id="pasivos-corte" class="text-sm font-bold text-slate-500"></span></div><div class="overflow-auto custom-scrollbar"><table class="w-full refine-table text-left whitespace-nowrap"><thead><tr><th>Obligación</th><th>Tipo</th><th>Vencimiento</th><th class="money">Capital recibido / cargos</th><th class="money">Capital pagado</th><th class="money">Saldo pendiente</th><th>Vínculo</th><th>Acciones</th></tr></thead><tbody id="pasivos-body"></tbody></table></div><p class="text-xs text-slate-500 mt-4">Los abonos reducen el capital; si eliges una cuenta, también bajan su saldo. Los intereses pagados se registran como gastos financieros dentro de operativos. No se calculan intereses automáticamente. Corto plazo: tarjetas, cuentas por pagar, obligaciones y préstamos que vencen en 12 meses; largo plazo: préstamos y financiamientos a más de 12 meses o sin fecha.</p></section>
                 </div>
             </div>
             <div id="view-metas" class="view-section">
@@ -2828,7 +2838,7 @@ body{height:100vh;height:100dvh;width:100%}
                     return `<tr data-foco="${esc(a.id)}" tabindex="-1" class="${focoFila(a.id)}"><td><span class="font-black text-slate-800">${esc(a.nombre)}</span></td><td>${esc(a.tipo)}</td><td>${esc(a.fecha)}</td><td class="money">${rd(a.costo)}</td><td class="money text-rose-600">${rd(depAcumulada(a, corte))}</td><td class="money font-black">${rd(vA)}${a.valoraciones && a.valoraciones.length ? `<p class="text-[11px] font-bold ${plus >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${plus >= 0 ? '▲ Plusvalía ' : '▼ Minusvalía '}${rd(Math.abs(plus))}</p>` : ''}</td><td class="text-xs">${origen}</td><td class="acc-cell">${ACTIVO_REVALUABLES.includes(a.tipo) ? `<button type="button" class="secondary-action !text-xs" onclick="abrirValoracion('${esc(a.id)}')">Actualizar valor</button>` : '<span class="text-xs text-slate-500">Deprecia ' + pctTxt(a.tasa) + ' anual</span>'}</td></tr>`;
                 }).join(''), 'Aún no hay ' + g.toLowerCase() + ' registrados.'));
             });
-            $id('activos-titulo').textContent = AP.gAct === 'TODOS' ? 'Todo lo que posees' : AP.gAct;
+            $id('activos-titulo').textContent = AP.gAct === 'TODOS' ? 'Detalle por categoría' : AP.gAct;
             $id('activos-body').innerHTML = partes.join(''); postFoco('view-activos');
         }
         function abrirActivo() {
@@ -2921,7 +2931,7 @@ body{height:100vh;height:100dvh;width:100%}
             const ic = { 'Préstamos': 'landmark', 'Tarjetas de crédito': 'credit-card', 'Financiamientos': 'hand-coins', 'Cuentas por pagar': 'receipt', 'Obligaciones pendientes': 'clipboard-list' };
             $id('pasivos-kpis').innerHTML = Object.keys(PASIVO_GRUPOS).map(g => balanceCard(g, rd(T.pG[g]), sh(T.pG[g]), ic[g], AP.gPas === g, `setGrupoPasivo('${g}')`)).join('') + balanceKpi('Capital pagado acumulado', rd(pagado));
             const vis = ls.filter(d => AP.gPas === 'TODOS' || grupoPasivo(d.tipo) === AP.gPas).sort((a, b) => estadoVencimiento(a, corte).n - estadoVencimiento(b, corte).n || String(a.vencimiento || '9').localeCompare(String(b.vencimiento || '9')));
-            $id('pasivos-titulo').textContent = AP.gPas === 'TODOS' ? 'Todo lo que debes' : AP.gPas;
+            $id('pasivos-titulo').textContent = AP.gPas === 'TODOS' ? 'Detalle por categoría' : AP.gPas;
             $id('pasivos-body').innerHTML = vis.map(d => {
                 const ms = (d.movimientos || []).filter(m => m.fecha <= corte), cargos = sumBy(ms.filter(m => m.tipo !== 'PAGO'), m => m.capital), pagos = sumBy(ms.filter(m => m.tipo === 'PAGO'), m => m.capital), sal = saldoDeuda(d, corte), ev = estadoVencimiento(d, corte);
                 const fin = (state.balance.activos || []).filter(a => a.deudaId === d.id);
@@ -3474,9 +3484,19 @@ body{height:100vh;height:100dvh;width:100%}
     window.renderAll = function () { if (pend) return; pend = 1; Promise.resolve().then(() => { pend = 0; const a = $q('.view-section.active'); const v = a && a.id.replace('view-', ''); const fns = MAP[v]; if (!fns) return full(); fns.forEach(n => { try { window[n] && window[n](); } catch (e) { console.warn(n, e); } }); schedule(); }); };
   }
 
+  /* ── Cabecera única: título y subtítulo por módulo, con el mismo nombre que el menú ── */
+  const HEAD = {
+    dashboard: ['Inteligencia financiera', 'Resultado del negocio por nicho, posición patrimonial y evolución anual'], metas: ['Metas', 'Objetivos de venta, avance y ritmo diario'],
+    inventario: ['Inventario', 'Existencias, costos y movimientos por lote'], catalogo: ['Productos', 'Alta y consulta del catálogo · parte de Inventario'], activos: ['Activos', 'Lo que posees: efectivo, inventario, bienes, equipos e inversiones'],
+    ventas: ['Terminal POS', 'Venta rápida, entregas y origen publicitario'], agenda: ['Agenda y logística', 'Entregas y seguimiento operativo'], crm: ['Clientes', 'Historial de compras e importe total por cliente'],
+    campanas: ['Marketing y ROI', 'Campañas, subcampañas, inversión y retorno'], gastos: ['Distribución de Ingresos', 'Egresos por categoría, concepto y mes'], finanzas: ['Egresos', 'Compras de inventario y gastos operativos'], pasivos: ['Pasivos', 'Lo que debes: préstamos, tarjetas, financiamientos y obligaciones']
+  };
+  function setHeader(v) { const h = HEAD[v]; if (!h) return; const t = $q('#page-title'), s = $q('#page-sub'); if (t) t.textContent = h[0]; if (s) s.textContent = h[1]; document.title = h[0] + ' · El Bien.'; }
+  if (typeof window.navigate === 'function') { const _n = window.navigate; window.navigate = function (v) { const r = _n.apply(this, arguments); setHeader(v); return r; }; }
+
   /* ── Arranque ── */
   document.addEventListener('DOMContentLoaded', () => {
-    markLayout(); applyTheme(root.dataset.theme || 'light', false);
+    markLayout(); setHeader(($q('.view-section.active') || {id: 'view-dashboard'}).id.replace('view-', '')); applyTheme(root.dataset.theme || 'light', false);
     if (store.get('elbien_nav') === '1' && innerWidth >= 1024) window.toggleNavCollapse();
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     addEventListener('resize', schedule, { passive: true }); schedule(); setTimeout(schedule, 300);
