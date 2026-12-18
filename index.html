@@ -40,6 +40,77 @@
         .kanban-col { min-height: 400px; }
         .kanban-card.dragging { opacity: 0.5; transform: scale(0.95); }
         .kanban-col.drag-over { background-color: rgba(99, 102, 241, 0.05); border-color: rgba(99, 102, 241, 0.3); border-style: dashed; }
+    
+/* ═════════ Vista de una sola pantalla en escritorio (sin desplazamiento general) ═════════
+   Solo reorganiza el espacio: los módulos se ajustan a la altura disponible y lo que excede se desplaza dentro de su propia tarjeta. */
+@media (min-width: 1024px) {
+  main > div.flex-1.overflow-auto { overflow: hidden !important; padding-top: 6.4rem !important; padding-bottom: 1rem !important; }
+  .view-section.active { display: flex !important; flex-direction: column; height: 100%; min-height: 0; }
+  .view-section > div { display: flex; flex-direction: column; gap: 12px; height: 100%; min-height: 0; max-width: none !important; margin: 0 !important; width: 100%; }
+  .view-section > div > * { margin-top: 0 !important; }
+  /* Encabezado de módulo: título + acciones en una línea compacta */
+  .view-section > div > div:first-child:has(h2) { flex-direction: row !important; align-items: center !important; justify-content: space-between !important; padding-bottom: 8px !important; gap: 12px !important; flex-shrink: 0; }
+  .view-section h2.text-4xl, .view-section h2.text-5xl { font-size: 1.6rem !important; line-height: 1.15 !important; }
+  .view-section h2 + p { font-size: 12px !important; margin-top: 2px !important; }
+  .view-section > div > div:first-child button:not(.chip) { padding: 8px 16px !important; font-size: 13px !important; }
+  /* Compactación general */
+  .view-section [class*="p-8"], .view-section [class*="md:p-12"], .view-section [class*="md:p-10"] { padding: 16px 20px !important; }
+  .view-section .p-6, .view-section .p-7 { padding: 12px 16px !important; }
+  .view-section .px-8.py-6 { padding: 10px 18px !important; }
+  .view-section .gap-8 { gap: 14px !important; } .view-section .gap-6 { gap: 12px !important; }
+  .view-section .mb-8 { margin-bottom: 10px !important; } .view-section .mb-6 { margin-bottom: 8px !important; }
+  .view-section td.py-4, .view-section th.py-4 { padding-top: .45rem !important; padding-bottom: .45rem !important; }
+  .view-section [class*="min-h-["] { min-height: 0 !important; }
+  .view-section .text-5xl { font-size: 2rem !important; } .view-section .text-6xl, .view-section .text-8xl { font-size: 2.8rem !important; }
+  .view-section [class*="min-h-[10rem]"] { min-height: 0 !important; }
+  /* Tablas y listas: ocupan el resto y se desplazan por dentro */
+  .view-section > div > div:has(table):not(.hidden) { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .view-section > div > div:has(table):not(.hidden) > div.overflow-x-auto, .view-section > div > div:has(table):not(.hidden) > div.overflow-auto, .view-section > div > div:has(table):not(.hidden) > div.flex-1 { flex: 1 1 0; min-height: 0; overflow: auto; }
+  .view-section > div > div[id$="-grid"] { flex: 1 1 0; min-height: 0; overflow: auto; align-content: start; padding-right: 4px; }
+  #panel-historial table, #panel-movimientos table { min-width: 0; }
+  /* Panel (Inteligencia financiera): KPIs + tabla + gráfico */
+  #view-dashboard > div { display: grid !important; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  #view-dashboard > div > .grid { grid-column: 1 / -1; }
+  #view-dashboard > div > div:not(.grid) { min-height: 0; overflow: auto; }
+  #view-dashboard .relative.flex-1 { min-height: 0 !important; }
+  /* Inventario */
+  #view-inventario > div > div:has(#inventario-body) { flex: 1 1 0; }
+  /* Catálogo */
+  #view-catalogo > div > div:nth-child(2) { flex: 1 1 0; min-height: 0; overflow: auto; }
+  #tabla-catalogo-wrap.hidden { display: none !important; }
+  /* Terminal POS (diseño conservado): formulario + orden en pantalla; el historial vive en su panel */
+  #view-ventas > div > .grid { flex: 1 1 0; min-height: 0; }
+  #view-ventas > div > .grid > div { min-height: 0; overflow: auto; }
+  #view-ventas > div > .grid > div > div { min-height: 0 !important; }
+  /* Agenda */
+  #agenda-view-kanban, #agenda-view-timeline, #agenda-view-calendario { flex: 1 1 0; min-height: 0; overflow: auto; }
+  #agenda-view-kanban > div { min-height: 0 !important; }
+  #agenda-view-timeline .h-\[600px\] { height: 100% !important; }
+  /* Egresos (formulario) y Distribución */
+  #view-finanzas > div > div:nth-child(2) { flex: 1 1 0; min-height: 0; overflow: auto; }
+  #view-gastos > div > div:has(#gx-tabla) { flex: 1 1 0; min-height: 0; }
+  #view-gastos .grid.lg\:grid-cols-4 > div { padding: 12px 16px !important; }
+}
+#panel-historial.flex, #panel-movimientos.flex { display: flex; }
+#panel-historial > div:last-child > div, #panel-movimientos > div:last-child > div { min-height: 0; }
+@media (min-width: 1024px) {
+  /* Menú lateral más compacto para que quepan todos los accesos sin desplazamiento */
+  aside nav { gap: 2px !important; padding-bottom: 6px !important; }
+  aside nav > button { padding-top: .5rem !important; padding-bottom: .5rem !important; }
+  aside nav > div.text-\[10px\] { margin-top: .6rem !important; }
+  #sidebar > div:first-child { padding-top: 1.1rem !important; padding-bottom: 1rem !important; }
+  /* Inventario: tabla más densa */
+  #view-inventario table th, #view-inventario table td { padding-left: .7rem !important; padding-right: .7rem !important; }
+  #view-inventario table { min-width: 860px !important; }
+  /* POS: espaciado interno del formulario */
+  #view-ventas form.space-y-6 > * + * { margin-top: .75rem !important; }
+  #view-ventas .space-y-4 > * + * { margin-top: .6rem !important; }
+  #view-ventas .pt-4.mt-4 { padding-top: .6rem !important; margin-top: .6rem !important; }
+  #view-ventas h3.text-2xl { margin-bottom: .6rem !important; }
+  /* Marketing: botones de tarjeta en una línea */
+  #campanas-grid button { white-space: nowrap; }
+}
+
     </style>
 </head>
 <body class="h-screen w-screen relative selection:bg-indigo-200 antialiased flex text-slate-800">
@@ -71,7 +142,6 @@
             </div>
             <div>
                 <span class="font-black text-2xl text-slate-800 tracking-tight block leading-none">El Bien.</span>
-                <span class="text-[9px] font-black text-indigo-600 uppercase tracking-widest bg-indigo-50 px-2 py-0.5 rounded mt-1.5 inline-block border border-indigo-100">Suite Directiva</span>
             </div>
         </div>
 
@@ -88,16 +158,11 @@
                 <span class="relative z-10">Estrategia & Metas</span>
             </button>
 
-            <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-4 mb-1 px-3">📦 Activos y Catálogo</div>
+            <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-4 mb-1 px-3">📦 Inventario</div>
             <button onclick="navigate('inventario')" id="nav-inventario" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-black transition-all duration-300 relative group text-slate-500 hover:text-slate-900 hover:bg-slate-50">
                 <div class="nav-bg absolute inset-0 bg-slate-900 rounded-2xl shadow-lg shadow-slate-900/20 -z-10 transition-all duration-300 opacity-0 scale-95"></div>
                 <i data-lucide="layers" class="relative z-10 w-5 h-5 transition-transform duration-300 group-hover:scale-110 group-hover:text-indigo-500"></i>
                 <span class="relative z-10">Inventario</span>
-            </button>
-            <button onclick="navigate('catalogo')" id="nav-catalogo" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-black transition-all duration-300 relative group text-slate-500 hover:text-slate-900 hover:bg-slate-50">
-                <div class="nav-bg absolute inset-0 bg-slate-900 rounded-2xl shadow-lg shadow-slate-900/20 -z-10 transition-all duration-300 opacity-0 scale-95"></div>
-                <i data-lucide="tags" class="relative z-10 w-5 h-5 transition-transform duration-300 group-hover:scale-110 group-hover:text-indigo-500"></i>
-                <span class="relative z-10">Productos</span>
             </button>
 
             <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-4 mb-1 px-3">🔄 Operaciones & CRM</div>
@@ -114,7 +179,7 @@
             <button onclick="navigate('crm')" id="nav-crm" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-black transition-all duration-300 relative group text-slate-500 hover:text-slate-900 hover:bg-slate-50">
                 <div class="nav-bg absolute inset-0 bg-slate-900 rounded-2xl shadow-lg shadow-slate-900/20 -z-10 transition-all duration-300 opacity-0 scale-95"></div>
                 <i data-lucide="users" class="relative z-10 w-5 h-5 transition-transform duration-300 group-hover:scale-110 group-hover:text-indigo-500"></i>
-                <span class="relative z-10">Cuentas Clave B2B</span>
+                <span class="relative z-10">Clientes</span>
             </button>
 
             <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-4 mb-1 px-3">🚀 Crecimiento</div>
@@ -125,11 +190,6 @@
             </button>
 
             <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-4 mb-1 px-3">💼 Finanzas</div>
-            <button onclick="navigate('finanzas')" id="nav-finanzas" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-black transition-all duration-300 relative group text-slate-500 hover:text-slate-900 hover:bg-slate-50">
-                <div class="nav-bg absolute inset-0 bg-slate-900 rounded-2xl shadow-lg shadow-slate-900/20 -z-10 transition-all duration-300 opacity-0 scale-95"></div>
-                <i data-lucide="wallet" class="relative z-10 w-5 h-5 transition-transform duration-300 group-hover:scale-110 group-hover:text-indigo-500"></i>
-                <span class="relative z-10">Egresos</span>
-            </button>
             <button onclick="navigate('gastos')" id="nav-gastos" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-black transition-all duration-300 relative group text-slate-500 hover:text-slate-900 hover:bg-slate-50">
                 <div class="nav-bg absolute inset-0 bg-slate-900 rounded-2xl shadow-lg shadow-slate-900/20 -z-10 transition-all duration-300 opacity-0 scale-95"></div>
                 <i data-lucide="pie-chart" class="relative z-10 w-5 h-5 transition-transform duration-300 group-hover:scale-110 group-hover:text-indigo-500"></i>
@@ -171,10 +231,6 @@
 
             <div id="view-dashboard" class="view-section active">
                 <div class="max-w-7xl mx-auto space-y-6">
-                    <div class="flex flex-col gap-1 border-b border-slate-200/60 pb-5">
-                        <h2 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter">Inteligencia Financiera</h2>
-                        <p class="text-slate-500 font-bold text-sm mt-1">Resumen del negocio: ingresos, egresos y neto, por nicho de mercado.</p>
-                    </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-5">
                         <div class="bg-white/90 p-6 rounded-[2rem] shadow-sm border border-white flex flex-col justify-between min-h-[10rem]">
@@ -225,9 +281,9 @@
                             <h2 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter">Inventario de Activos</h2>
                             <p class="text-slate-500 font-bold text-sm mt-2 max-w-xl">Audita el valor de tu almacén segmentado por Nicho de Mercado.</p>
                         </div>
-                        <button onclick="abrirKardexGeneral()" class="bg-slate-900 text-white px-8 py-4 rounded-[1.25rem] font-black shadow-xl shadow-slate-900/20 hover:bg-black hover:scale-105 active:scale-95 transition-all duration-300 flex items-center gap-3">
+                        <div class="flex flex-wrap items-center gap-3"><button onclick="navigate('catalogo')" class="bg-white border border-slate-200 text-indigo-600 px-6 py-4 rounded-[1.25rem] font-black shadow-sm hover:bg-slate-50 transition-all flex items-center gap-3"><i data-lucide="tags" class="w-5 h-5"></i> Productos</button><button onclick="abrirKardexGeneral()" class="bg-slate-900 text-white px-8 py-4 rounded-[1.25rem] font-black shadow-xl shadow-slate-900/20 hover:bg-black hover:scale-105 active:scale-95 transition-all duration-300 flex items-center gap-3">
                             <i data-lucide="list" class="w-5 h-5 text-indigo-400"></i> Auditoría Kardex Global
-                        </button>
+                        </button></div>
                     </div>
 
                     <!-- Filtros Dinámicos Multi-Nicho -->
@@ -245,35 +301,28 @@
                         </div>
                     </div>
 
-                    <!-- KPIs Dinámicos -->
-                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-                        <div class="bg-white/80 backdrop-blur-xl p-8 rounded-[2.5rem] shadow-[0_10px_40px_-10px_rgba(0,0,0,0.05)] border border-white flex flex-col justify-center relative overflow-hidden group hover-lift">
-                            <div class="absolute right-[-10%] top-[-10%] w-32 h-32 bg-indigo-50 rounded-full group-hover:scale-150 transition-transform duration-500 z-0"></div>
-                            <div class="relative z-10">
-                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2"><i data-lucide="box" class="w-4 h-4 text-indigo-500"></i> Stock Físico Total</p>
-                                <p id="inv-kpi-prods" class="text-4xl font-black text-slate-800 tracking-tight">0</p>
-                            </div>
+                    <!-- Tarjetas estilo Kardex -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+                        <div class="rounded-[2rem] border border-emerald-100 bg-emerald-50/70 p-6 flex flex-col justify-center">
+                            <p class="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-2 flex items-center gap-2"><i data-lucide="arrow-down-to-line" class="w-4 h-4"></i> Entradas</p>
+                            <p id="inv-kpi-ent" class="text-4xl font-black text-emerald-600 tracking-tight">0</p>
+                            <p class="text-[11px] font-bold text-emerald-700/70 mt-1">Unidades ingresadas</p>
                         </div>
-                        <div class="bg-white/80 backdrop-blur-xl p-8 rounded-[2.5rem] shadow-[0_10px_40px_-10px_rgba(0,0,0,0.05)] border border-white flex flex-col justify-center relative overflow-hidden group hover-lift">
-                            <div class="absolute right-[-10%] top-[-10%] w-32 h-32 bg-rose-50 rounded-full group-hover:scale-150 transition-transform duration-500 z-0"></div>
-                            <div class="relative z-10">
-                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2"><i data-lucide="dollar-sign" class="w-4 h-4 text-rose-500"></i> Inversión Real</p>
-                                <p id="inv-kpi-costo" class="text-2xl font-black text-slate-800 tracking-tight">RD$ 0.00</p>
-                            </div>
+                        <div class="rounded-[2rem] border border-rose-100 bg-rose-50/70 p-6 flex flex-col justify-center">
+                            <p class="text-[10px] font-black text-rose-600 uppercase tracking-widest mb-2 flex items-center gap-2"><i data-lucide="arrow-up-from-line" class="w-4 h-4"></i> Salidas</p>
+                            <p id="inv-kpi-sal" class="text-4xl font-black text-rose-600 tracking-tight">0</p>
+                            <p class="text-[11px] font-bold text-rose-700/70 mt-1">Unidades vendidas (netas)</p>
                         </div>
-                        <div class="bg-white/80 backdrop-blur-xl p-8 rounded-[2.5rem] shadow-[0_10px_40px_-10px_rgba(0,0,0,0.05)] border border-white flex flex-col justify-center relative overflow-hidden group hover-lift">
-                            <div class="absolute right-[-10%] top-[-10%] w-32 h-32 bg-amber-50 rounded-full group-hover:scale-150 transition-transform duration-500 z-0"></div>
-                            <div class="relative z-10">
-                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2"><i data-lucide="trending-down" class="w-4 h-4 text-amber-500"></i> CPP Global</p>
-                                <p id="inv-kpi-cpp" class="text-2xl font-black text-slate-800 tracking-tight">RD$ 0.00</p>
-                            </div>
+                        <div class="rounded-[2rem] border border-slate-200 bg-slate-50 p-6 flex flex-col justify-center">
+                            <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 flex items-center gap-2"><i data-lucide="box" class="w-4 h-4"></i> Existencia</p>
+                            <p id="inv-kpi-prods" class="text-4xl font-black text-slate-800 tracking-tight">0</p>
+                            <p class="text-[11px] font-bold text-slate-500 mt-1">Stock físico total (entradas − salidas)</p>
                         </div>
-                        <div class="bg-[#0f172a] p-8 rounded-[2.5rem] shadow-[0_20px_50px_-12px_rgba(79,70,229,0.3)] flex flex-col justify-center relative overflow-hidden border border-slate-800 hover-lift">
-                            <div class="absolute right-[-10%] top-[-10%] w-40 h-40 bg-indigo-500/20 rounded-full blur-[40px] z-0"></div>
-                            <div class="relative z-10">
-                                <p class="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-2 flex items-center gap-2"><i data-lucide="gem" class="w-4 h-4 text-white"></i> Proyección Ventas</p>
-                                <p id="inv-kpi-potencial" class="text-2xl font-black text-white tracking-tighter">RD$ 0.00</p>
-                            </div>
+                        <div class="rounded-[2rem] border border-slate-200 bg-white p-6 flex flex-col justify-center gap-1.5">
+                            <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1 flex items-center gap-2"><i data-lucide="scale" class="w-4 h-4"></i> Valorización</p>
+                            <div class="flex justify-between text-xs font-bold text-slate-500"><span>Inversión real</span><span id="inv-kpi-costo" class="font-black text-slate-800">RD$ 0.00</span></div>
+                            <div class="flex justify-between text-xs font-bold text-slate-500"><span>CPP global</span><span id="inv-kpi-cpp" class="font-black text-slate-800">RD$ 0.00</span></div>
+                            <div class="flex justify-between text-xs font-bold text-slate-500"><span>Proyección ventas</span><span id="inv-kpi-potencial" class="font-black text-slate-800">RD$ 0.00</span></div>
                         </div>
                     </div>
 
@@ -283,12 +332,14 @@
                             <h3 class="font-black text-2xl text-slate-800 tracking-tight flex items-center gap-3"><i data-lucide="layers" class="text-indigo-600 w-6 h-6"></i> Listado de Existencias</h3>
                         </div>
                         <div class="w-full overflow-x-auto p-4 sm:p-6 custom-scrollbar">
-                            <table class="w-full text-left text-sm whitespace-nowrap min-w-[900px]">
+                            <table class="w-full text-left text-sm whitespace-nowrap min-w-[1000px]">
                                 <thead class="text-[10px] text-slate-500 uppercase tracking-widest bg-slate-50/80">
                                     <tr>
                                         <th class="px-6 py-4 font-black rounded-l-[1rem]">Producto / Referencia</th>
                                         <th class="px-4 py-4 font-black">Jerarquía de Mercado</th>
-                                        <th class="px-4 py-4 font-black text-center">Stock Físico</th>
+                                        <th class="px-4 py-4 font-black text-right text-emerald-600">Entradas</th>
+                                        <th class="px-4 py-4 font-black text-right text-rose-500">Salidas</th>
+                                        <th class="px-4 py-4 font-black text-right">Saldo</th>
                                         <th class="px-4 py-4 font-black text-right text-rose-500">Costo Promedio</th>
                                         <th class="px-4 py-4 font-black text-right text-indigo-600">PVP Sugerido</th>
                                         <th class="px-6 py-4 font-black text-center rounded-r-[1rem]">Acción</th>
@@ -308,9 +359,9 @@
                             <h2 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter">Catálogo de Productos</h2>
                             <p class="text-slate-500 font-bold text-sm mt-2 max-w-xl">Crea perfiles de productos y define su stock inicial de forma sencilla.</p>
                         </div>
-                        <button onclick="toggleTablaCatalogo()" class="bg-white border border-slate-200 text-indigo-600 px-6 py-3 rounded-2xl font-black shadow-sm hover:bg-slate-50 transition-colors flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-3"><button onclick="navigate('inventario')" class="bg-slate-900 text-white px-6 py-3 rounded-2xl font-black shadow-sm hover:bg-black transition-all flex items-center gap-2"><i data-lucide="arrow-left" class="w-5 h-5"></i> Volver a Inventario</button><button onclick="toggleTablaCatalogo()" class="bg-white border border-slate-200 text-indigo-600 px-6 py-3 rounded-2xl font-black shadow-sm hover:bg-slate-50 transition-colors flex items-center gap-2">
                             <i data-lucide="list" class="w-5 h-5"></i> Ver Directorio Completo
-                        </button>
+                        </button></div>
                     </div>
 
                     <div class="bg-white/90 backdrop-blur-3xl rounded-[3rem] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.1)] border border-white p-8 md:p-12 relative overflow-hidden group w-full">
@@ -421,6 +472,7 @@
                             <h2 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter">Terminal POS</h2>
                             <p class="text-slate-500 font-bold text-sm mt-2 max-w-xl">Punto de venta rápido, logística de entregas y vinculación publicitaria.</p>
                         </div>
+                        <button type="button" onclick="toggleHistorial(true)" class="bg-white border border-slate-200 text-indigo-600 px-6 py-3 rounded-2xl font-black shadow-sm hover:bg-slate-50 transition-colors flex items-center gap-2"><i data-lucide="history" class="w-5 h-5"></i> Historial de facturación</button>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -440,7 +492,7 @@
                                                 <input type="date" id="vent-fecha" required class="input-premium !py-3 !text-sm">
                                             </div>
                                             <div>
-                                                <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Cliente B2B (Opcional)</label>
+                                                <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Cliente (opcional)</label>
                                                 <select id="vent-cliente" class="input-premium !py-3 !text-sm appearance-none bg-white truncate"></select>
                                             </div>
                                         </div>
@@ -575,17 +627,18 @@
                         </div>
                     </div>
 
-                    <!-- TABLA HISTORIAL DE VENTAS -->
-                    <div class="bg-white/80 backdrop-blur-xl rounded-[3rem] shadow-[0_10px_40px_-10px_rgba(0,0,0,0.08)] border border-white overflow-hidden flex flex-col mt-8">
+                    <!-- HISTORIAL DE FACTURACIÓN (panel) -->
+<div id="panel-historial" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 sm:p-8"><div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onclick="toggleHistorial(false)"></div><div class="relative w-full max-w-6xl max-h-[90vh] flex flex-col min-h-0">
+                    <div class="bg-white/80 backdrop-blur-xl rounded-[3rem] shadow-[0_10px_40px_-10px_rgba(0,0,0,0.08)] border border-white overflow-hidden flex flex-col">
                         <div class="px-8 py-6 border-b border-slate-100 bg-white/50 shrink-0">
-                            <h3 class="font-black text-2xl text-slate-800 tracking-tight flex items-center gap-3"><i data-lucide="history" class="text-indigo-600 w-6 h-6"></i> Historial de Facturación</h3>
+                            <div class="flex items-center justify-between gap-4"><h3 class="font-black text-2xl text-slate-800 tracking-tight flex items-center gap-3"><i data-lucide="history" class="text-indigo-600 w-6 h-6"></i> Historial de Facturación</h3><button type="button" onclick="toggleHistorial(false)" aria-label="Cerrar historial" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-900 text-xl leading-none">×</button></div>
                         </div>
                         <div class="w-full flex-1 overflow-auto custom-scrollbar p-6">
                             <table class="w-full text-left text-sm whitespace-nowrap min-w-[950px]">
                                 <thead class="text-[10px] text-slate-400 uppercase tracking-widest bg-slate-50/80 sticky top-0 z-10 backdrop-blur-md">
                                     <tr>
                                         <th class="px-6 py-4 font-black rounded-l-[1rem]">Ticket / Fecha</th>
-                                        <th class="px-4 py-4 font-black">Cliente B2B</th>
+                                        <th class="px-4 py-4 font-black">Cliente</th>
                                         <th class="px-4 py-4 font-black">Status / Modalidad</th>
                                         <th class="px-4 py-4 font-black">Detalle de Artículos</th>
                                         <th class="px-4 py-4 font-black text-right">Venta Total</th>
@@ -595,7 +648,7 @@
                                 <tbody id="ventas-body" class="divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
-                    </div>
+                    </div></div></div>
                 </div>
             </div>
 
@@ -640,9 +693,10 @@
                     </div>
 
                     <!-- TABS de Vistas -->
-                    <div class="flex bg-slate-200/50 p-1.5 rounded-[1.25rem] border border-slate-200 w-full max-w-sm">
+                    <div class="flex bg-slate-200/50 p-1.5 rounded-[1.25rem] border border-slate-200 w-full max-w-lg">
                         <button type="button" id="tab-agenda-kanban" onclick="setAgendaView('KANBAN')" class="flex-1 py-2 text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-sm bg-white text-indigo-600 border border-slate-200 scale-[1.02]">Board (Kanban)</button>
                         <button type="button" id="tab-agenda-timeline" onclick="setAgendaView('TIMELINE')" class="flex-1 py-2 text-xs font-black uppercase tracking-widest rounded-xl transition-all text-slate-500 hover:text-slate-800">Timeline</button>
+                        <button type="button" id="tab-agenda-calendario" onclick="setAgendaView('CALENDARIO')" class="flex-1 py-2 text-xs font-black uppercase tracking-widest rounded-xl transition-all text-slate-500 hover:text-slate-800 flex items-center justify-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4"></i> Calendario</button>
                     </div>
 
                     <!-- VISTA KANBAN (DRAG & DROP READY) -->
@@ -682,6 +736,16 @@
                     </div>
 
                     <!-- VISTA TIMELINE DIARIO -->
+                    <div id="agenda-view-calendario" class="hidden bg-white/80 backdrop-blur-xl rounded-[3rem] shadow-sm border border-white p-6 md:p-8">
+                        <div class="flex items-center justify-between gap-3 mb-5">
+                            <button type="button" onclick="agendaCalNav(-1)" aria-label="Mes anterior" class="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 font-black text-lg leading-none">‹</button>
+                            <div class="flex items-center gap-3"><h3 id="agenda-cal-titulo" class="font-black text-xl text-slate-800 capitalize"></h3><button type="button" onclick="agendaCalHoy()" class="text-xs font-black text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg">Hoy</button></div>
+                            <button type="button" onclick="agendaCalNav(1)" aria-label="Mes siguiente" class="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 font-black text-lg leading-none">›</button>
+                        </div>
+                        <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
+                        <div id="agenda-cal-grid" class="grid grid-cols-7 gap-1.5"></div>
+                    </div>
+
                     <div id="agenda-view-timeline" class="hidden bg-white/80 backdrop-blur-xl rounded-[3rem] shadow-sm border border-white p-8">
                         <div class="relative w-full overflow-y-auto custom-scrollbar h-[600px] pr-4">
                             <div class="absolute left-[80px] top-0 bottom-0 w-px bg-slate-200"></div>
@@ -747,16 +811,18 @@
                                 <div id="bloque-gasto-operativo" class="space-y-6 p-6 bg-slate-50 border border-slate-200 rounded-[2rem] shadow-inner mt-4 hidden w-full">
                                     <div class="grid md:grid-cols-2 gap-6 w-full">
                                         <div class="w-full">
-                                            <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Plan de Cuentas (Categoría)</label>
-                                            <div class="flex gap-2 w-full">
-                                                <select id="egre-categoria" class="input-premium !bg-white truncate appearance-none !py-4 !text-base shadow-sm w-full"></select>
-                                                <button type="button" onclick="nuevaCategoriaGasto()" class="bg-white border border-slate-200 px-5 rounded-2xl text-indigo-600 hover:bg-slate-50 transition-colors shrink-0 shadow-sm"><i data-lucide="plus" class="w-5 h-5"></i></button>
-                                            </div>
+                                            <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Categoría</label>
+                                            <div class="w-full"><select id="egre-categoria" class="input-premium !bg-white truncate appearance-none !py-4 !text-base shadow-sm w-full"></select></div>
                                         </div>
                                         <div class="w-full">
-                                            <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Concepto Detallado</label>
+                                            <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Detalle del gasto</label>
                                             <input type="text" id="egre-concepto" placeholder="Justificación del gasto..." class="input-premium !bg-white !py-4 !text-base shadow-sm w-full">
                                         </div>
+                                    </div>
+                                    <div class="w-full">
+                                        <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Concepto (naturaleza del gasto)</label>
+                                        <div class="flex gap-2 w-full"><select id="egre-naturaleza" class="input-premium !bg-white truncate appearance-none !py-4 !text-base shadow-sm w-full"></select>
+                                        <button type="button" onclick="nuevaNaturalezaGasto()" title="Nuevo concepto" class="bg-white border border-slate-200 px-5 rounded-2xl text-indigo-600 hover:bg-slate-50 transition-colors font-black shadow-sm text-xl">+</button></div>
                                     </div>
                                     <div class="w-full">
                                         <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Nicho al que pertenece (opcional)</label>
@@ -783,9 +849,10 @@
                     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200/60 pb-5">
                         <div>
                             <h2 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter">Distribución de Egresos</h2>
-                            <p class="text-slate-500 font-bold text-sm mt-1">En qué se va el dinero: por categoría, por mes y cada movimiento.</p>
+                            <p class="text-slate-500 font-bold text-sm mt-1">En qué se va el dinero: por categoría y concepto.</p>
                         </div>
                         <div class="flex items-center gap-2">
+                            <button type="button" onclick="togglePanelMov(true)" class="bg-white border border-slate-200 text-slate-700 px-5 py-3 rounded-2xl font-black shadow-sm hover:bg-slate-50 transition-colors flex items-center gap-2 text-sm"><i data-lucide="history" class="w-4 h-4"></i> Historial de movimientos</button>
                             <button type="button" onclick="navigate('finanzas')" class="bg-white border border-slate-200 text-slate-700 px-5 py-3 rounded-2xl font-black shadow-sm hover:bg-slate-50 transition-colors flex items-center gap-2 text-sm"><i data-lucide="plus" class="w-4 h-4"></i> Registrar egreso</button>
                         </div>
                     </div>
@@ -799,38 +866,37 @@
                         <div class="bg-white/90 p-6 rounded-[2rem] shadow-sm border border-white"><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Mayor categoría</p><h4 id="gx-top" class="text-xl leading-tight font-black text-slate-800 tracking-tight">—</h4><p id="gx-top-sub" class="text-[11px] font-bold text-slate-500 mt-1.5">—</p></div>
                     </div>
 
-                    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
-                        <div class="lg:col-span-3 bg-white/90 rounded-[2.5rem] shadow-sm border border-white p-7 md:p-8">
-                            <div class="flex items-center justify-between mb-5"><h3 class="font-black text-xl text-slate-800">Por categoría</h3><button id="gx-limpiar" type="button" onclick="setGastoCat('ALL')" class="hidden text-[11px] font-black text-indigo-600 hover:underline">Quitar filtro de categoría</button></div>
-                            <div id="gx-categorias" class="space-y-2"></div>
-                        </div>
-                        <div class="lg:col-span-2 bg-white/90 rounded-[2.5rem] shadow-sm border border-white p-7 md:p-8 flex flex-col min-h-[320px]">
-                            <h3 class="font-black text-xl text-slate-800 mb-4">Proporción</h3>
-                            <div class="relative w-full flex-1 min-h-[240px] flex justify-center"><canvas id="chart-gastos"></canvas></div>
-                        </div>
-                    </div>
-
-                    <div class="bg-white/90 rounded-[2.5rem] shadow-sm border border-white p-7 md:p-8 flex flex-col min-h-[420px]">
-                        <h3 class="font-black text-xl text-slate-800 mb-1">Por mes</h3>
-                        <p class="text-[11px] font-bold text-slate-500 mb-4">Últimos 6 meses, según el tipo elegido.</p>
-                        <div class="relative w-full flex-1 min-h-[300px]"><canvas id="chart-gastos-mes"></canvas></div>
-                    </div>
-
                     <div class="bg-white/90 rounded-[2.5rem] shadow-sm border border-white overflow-hidden flex flex-col">
-                        <div class="px-7 py-5 border-b border-slate-100 flex justify-between items-center gap-4">
+                        <div class="px-7 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+                            <h3 class="font-black text-xl text-slate-800">Distribución por categoría y concepto</h3>
+                            <button id="gx-limpiar" type="button" onclick="setGastoCat('ALL')" class="hidden text-xs font-black text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg">Quitar filtro</button>
+                        </div>
+                        <div class="overflow-auto custom-scrollbar flex-1">
+                            <table class="w-full text-left text-sm min-w-[640px]">
+                                <thead class="text-[10px] text-slate-400 uppercase tracking-widest bg-slate-50/80 sticky top-0"><tr><th class="px-6 py-3 font-black">Categoría</th><th class="px-4 py-3 font-black">Concepto</th><th class="px-4 py-3 font-black text-right">Mov.</th><th class="px-4 py-3 font-black text-right">Monto</th><th class="px-6 py-3 font-black w-48">% del total</th></tr></thead>
+                                <tbody id="gx-tabla" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- HISTORIAL DE MOVIMIENTOS (panel) -->
+                    <div id="panel-movimientos" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 sm:p-8"><div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onclick="togglePanelMov(false)"></div><div class="relative w-full max-w-5xl max-h-[90vh] flex flex-col min-h-0">
+                    <div class="bg-white/90 rounded-[2.5rem] shadow-sm border border-white overflow-hidden flex flex-col">
+                        <div class="px-7 py-5 border-b border-slate-100 flex justify-between items-center gap-4"><button type="button" onclick="togglePanelMov(false)" aria-label="Cerrar" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-900 text-xl leading-none order-last">×</button>
                             <h3 class="font-black text-xl text-slate-800 flex items-center gap-3"><i data-lucide="file-text" class="text-rose-500 w-5 h-5"></i> Movimientos <span id="gx-n" class="text-sm font-bold text-slate-400"></span></h3>
                             <div class="text-right"><p class="text-[9px] text-slate-400 font-black uppercase tracking-widest">Total mostrado</p><p id="egresos-total-mes" class="text-xl font-black text-rose-500 leading-none mt-1">RD$ 0.00</p></div>
                         </div>
                         <div class="w-full overflow-auto custom-scrollbar p-4 md:p-6">
                             <table class="w-full text-left text-sm min-w-[720px]">
                                 <thead class="text-[10px] text-slate-400 uppercase tracking-widest bg-slate-50/80"><tr>
-                                    <th class="px-4 py-3 font-black rounded-l-xl">Fecha / Ref.</th><th class="px-4 py-3 font-black">Categoría</th><th class="px-4 py-3 font-black w-full">Concepto</th><th class="px-4 py-3 font-black text-right text-rose-500">Monto (DOP)</th><th class="px-4 py-3 font-black text-center rounded-r-xl">Acción</th>
+                                    <th class="px-4 py-3 font-black rounded-l-xl">Fecha / Ref.</th><th class="px-4 py-3 font-black">Categoría / Concepto</th><th class="px-4 py-3 font-black w-full">Detalle</th><th class="px-4 py-3 font-black text-right text-rose-500">Monto (DOP)</th><th class="px-4 py-3 font-black text-center rounded-r-xl">Acción</th>
                                 </tr></thead>
                                 <tbody id="egresos-body" class="divide-y divide-slate-100"></tbody>
                             </table>
                             <div id="gx-mas" class="hidden text-center pt-4"><button type="button" onclick="gastoLimite+=50;renderEgresos()" class="text-sm font-black text-indigo-600 hover:underline">Mostrar 50 más</button></div>
                         </div>
                     </div>
+                    </div></div>
                 </div>
             </div>
 
@@ -842,18 +908,22 @@
                             <h2 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter">Estrategia & Metas</h2>
                             <p class="text-slate-500 font-bold text-sm mt-2 max-w-xl">Planner inteligente y medición de velocidad de ventas (Pacing Diario).</p>
                         </div>
-                        <button onclick="abrirModalPlanner()" class="bg-slate-900 text-white px-8 py-4 rounded-[1.25rem] font-black shadow-xl shadow-slate-900/20 hover:bg-black hover:scale-105 active:scale-95 transition-all duration-300 flex items-center gap-3">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div class="flex bg-slate-200/50 p-1 rounded-[1rem] border border-slate-200"><button type="button" id="metas-modo-DIA" onclick="setMetasModo('DIA')" class="px-4 py-2 text-xs font-black uppercase tracking-widest rounded-xl">Día</button><button type="button" id="metas-modo-MES" onclick="setMetasModo('MES')" class="px-4 py-2 text-xs font-black uppercase tracking-widest rounded-xl">Mes</button></div>
+                            <input id="metas-fecha" type="date" onchange="setMetasFecha(this.value)" class="bg-white border border-slate-200 shadow-sm rounded-xl px-4 py-2.5 text-sm font-bold text-slate-700 outline-none">
+                            <button onclick="abrirModalPlanner()" class="bg-slate-900 text-white px-8 py-4 rounded-[1.25rem] font-black shadow-xl shadow-slate-900/20 hover:bg-black hover:scale-105 active:scale-95 transition-all duration-300 flex items-center gap-3">
                             <i data-lucide="rocket" class="w-5 h-5 text-indigo-400"></i> Planner Corporativo
-                        </button>
+                        </button></div>
                     </div>
                     <div class="bg-[#0f172a] p-8 md:p-12 rounded-[3rem] shadow-xl border border-slate-800 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-10">
                         <div class="flex-1 w-full relative z-10">
-                            <p class="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-4 flex items-center gap-2"><i data-lucide="target" class="w-4 h-4"></i> Progreso Acumulado del Mes</p>
+                            <p class="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-4 flex items-center gap-2"><i data-lucide="target" class="w-4 h-4"></i> <span id="metas-hero-label">Progreso Acumulado del Mes</span></p>
                             <div class="flex items-end gap-6 mb-8">
                                 <p class="text-6xl md:text-8xl font-black text-white tracking-tighter drop-shadow-lg" id="metas-global-pct">0<span class="text-4xl text-slate-500">%</span></p>
                                 <div class="pb-3">
                                     <p class="font-bold text-2xl text-slate-300"><span id="metas-global-sold">0</span> <span class="text-sm text-slate-500">vendidas</span></p>
                                     <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mt-1">Meta Acum: <span id="metas-global-target">0</span> uds.</p>
+                                    <p class="text-[10px] font-black text-amber-400 uppercase tracking-widest mt-1">Pendiente: <span id="metas-global-pend">0</span> uds.</p>
                                 </div>
                             </div>
                             <div class="w-full bg-slate-800/50 rounded-full h-4 overflow-hidden border border-white/5 shadow-inner backdrop-blur-md">
@@ -874,8 +944,8 @@
                 <div class="max-w-7xl mx-auto space-y-8">
                     <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-slate-200/60 pb-6">
                         <div>
-                            <h2 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter">Directorio B2B (CRM)</h2>
-                            <p class="text-slate-500 font-bold text-sm mt-2 max-w-xl">Administra cuentas clave, límites de crédito y volumen histórico.</p>
+                            <h2 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter">Clientes</h2>
+                            <p class="text-slate-500 font-bold text-sm mt-2 max-w-xl">Clientes registrados, historial de compras e importe total comprado.</p>
                         </div>
                         <button onclick="abrirModalCRM()" class="bg-slate-900 text-white px-8 py-4 rounded-[1.25rem] font-black shadow-xl shadow-slate-900/20 hover:bg-black hover:scale-105 active:scale-95 transition-all duration-300 flex items-center gap-3">
                             <i data-lucide="user-plus" class="w-5 h-5 text-indigo-400"></i> Registrar Cliente
@@ -1019,6 +1089,10 @@
                             <option value="Archivada">Archivada</option>
                         </select>
                     </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Campaña principal (opcional)</label>
+                        <select id="campana-padre" class="input-premium !py-3.5 !text-sm appearance-none bg-white"><option value="">— Es una campaña principal —</option></select>
+                    </div>
                 </div>
 
                 <div>
@@ -1033,7 +1107,7 @@
 
                 <div class="bg-blue-50 p-4 rounded-xl border border-blue-100 text-xs text-blue-700 font-bold flex items-start gap-3">
                     <i data-lucide="info" class="w-5 h-5 shrink-0 text-blue-500"></i>
-                    <p>La inversión real no se pone aquí. Se registra entrando a los <b>Anuncios</b> de esta campaña e inyectando dólares. El sistema consolidará automáticamente los totales de la campaña.</p>
+                    <p>La inversión real no se pone aquí. Se registra con <b>Registrar gasto</b> en la campaña o entrando a sus <b>Anuncios</b>. Cada importe se suma al acumulado (nunca reemplaza los anteriores) y las subcampañas se consolidan en su campaña principal.</p>
                 </div>
 
                 <button type="submit" class="w-full bg-slate-900 text-white font-black rounded-2xl py-4 shadow-xl shadow-slate-900/20 hover:bg-black transition-all active:scale-[0.98] flex justify-center items-center gap-2">
@@ -1204,8 +1278,8 @@
         const formatMoney = (amount) => new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount || 0);
         
         let state = { 
-            catalogo: [], compras: [], ventas: [], egresos: [], formAtributos: [{ clave: '', valor: '' }], 
-            categoriasGastos: ['Operativo', 'Marketing', 'Logística', 'Nómina', 'Servicios Públicos', 'Mantenimiento'], clientes: [], 
+            catalogo: [], compras: [], ventas: [], anulaciones: [], egresos: [], formAtributos: [{ clave: '', valor: '' }], 
+            categoriasGastos: ['Operativo', 'Marketing', 'Logística'], naturalezasGasto: ['Nómina', 'Servicios públicos', 'Publicidad', 'Transporte', 'Otros'], clientes: [], 
             metasGlobales: {}, formComprasItems: [],
             campanas: [], anuncios: [], balance: { activos: [], pasivos: [] } 
         };
@@ -1243,14 +1317,14 @@
                 const bg = el.querySelector('.nav-bg'); if(bg) { bg.classList.remove('opacity-100', 'scale-100'); bg.classList.add('opacity-0', 'scale-95'); }
                 const icon = el.querySelector('i'); if(icon) icon.classList.remove('text-indigo-400');
             });
-            const activeBtn = document.getElementById('nav-' + viewId);
+            const activeBtn = document.getElementById('nav-' + ({ catalogo: 'inventario', finanzas: 'gastos' }[viewId] || viewId));
             if(activeBtn) { 
                 activeBtn.classList.remove('text-slate-500', 'hover:bg-slate-50', 'hover:text-slate-900'); activeBtn.classList.add('text-white'); 
                 const bg = activeBtn.querySelector('.nav-bg'); if(bg) { bg.classList.remove('opacity-0', 'scale-95'); bg.classList.add('opacity-100', 'scale-100'); }
                 const icon = activeBtn.querySelector('i'); if(icon) icon.classList.add('text-indigo-400');
             }
             
-            const titles = { 'ventas': 'Terminal POS', 'dashboard': 'Inteligencia Financiera', 'catalogo': 'Catálogo de Productos', 'finanzas': 'Egresos', 'gastos': 'Distribución de Egresos', 'instrucciones': 'Configuración Core', 'inventario': 'Inventario de Activos', 'metas': 'Estrategia de Ventas', 'crm': 'Cuentas Clave B2B', 'campanas': 'Marketing & ROI', 'agenda': 'Logística y Agenda' };
+            const titles = { 'ventas': 'Terminal POS', 'dashboard': 'Inteligencia Financiera', 'catalogo': 'Catálogo de Productos', 'finanzas': 'Egresos', 'gastos': 'Distribución de Egresos', 'instrucciones': 'Configuración Core', 'inventario': 'Inventario de Activos', 'metas': 'Estrategia de Ventas', 'crm': 'Clientes', 'campanas': 'Marketing & ROI', 'agenda': 'Logística y Agenda' };
             const pageTitleEl = document.getElementById('page-title');
             if(pageTitleEl) pageTitleEl.innerText = titles[viewId] || '';
             const icons = { 'ventas': 'shopping-cart', 'dashboard': 'pie-chart', 'catalogo': 'tags', 'finanzas': 'wallet', 'gastos': 'pie-chart', 'instrucciones': 'database', 'inventario': 'layers', 'metas': 'target', 'crm': 'users', 'campanas': 'megaphone', 'agenda': 'calendar-clock' };
@@ -1280,6 +1354,7 @@
         const emptyStateHTML = (icon, title, desc, colspan) => `<tr><td colspan="${colspan}"><div class="flex flex-col items-center justify-center py-16 text-center"><div class="w-16 h-16 bg-slate-50 rounded-[1.25rem] flex items-center justify-center mb-4 text-slate-400 border border-slate-100 shadow-inner"><i data-lucide="${icon}" class="w-8 h-8"></i></div><p class="text-sm font-black text-slate-700 tracking-tight">${title}</p><p class="text-xs font-bold text-slate-400 mt-1">${desc}</p></div></td></tr>`;
 
         function eliminarRegistro(tipo, id, sheetName) {
+            if (tipo === 'CAMPANA' && state.campanas.some(x => x.padreId === id)) return showToast('Esta campaña tiene subcampañas: elimínalas o reasígnalas primero.', 'error');
             if(!confirm(`¿Estás seguro de eliminar este registro?`)) return;
             
             if(tipo === 'VENTA') state.ventas = state.ventas.filter(x => x.id !== id);
@@ -1299,6 +1374,7 @@
             if(modalAnuncios && !modalAnuncios.classList.contains('opacity-0')) renderAnunciosCampana(document.getElementById('anuncio-campana-id').value);
         }
 
+        function toggleHistorial(on) { const m = document.getElementById('panel-historial'); m.classList.toggle('hidden', !on); m.classList.toggle('flex', on); if (on) renderVentas(); }
         function toggleVentAgenda() {
             const p = document.getElementById('panel-vent-agenda');
             if(document.getElementById('vent-has-agenda').checked) p.classList.remove('hidden'); 
@@ -1339,24 +1415,28 @@
             }
 
             let costoTotalTicketFIFO = 0; let totalVentaBruta = 0;
+            // Validación previa: nunca vender más de lo que hay en lotes (evita existencias negativas)
+            const pedido = {}; carritoPOS.forEach(i => { if (!(i.cantidad > 0) || !Number.isInteger(i.cantidad)) pedido.__mal = true; pedido[i.productoId] = (pedido[i.productoId] || 0) + i.cantidad; });
+            if (pedido.__mal) return showToast("Hay cantidades inválidas en la orden.", "error");
+            for (const [pid, q] of Object.entries(pedido)) { if (q > stockDe(pid)) return showToast(`Stock insuficiente de ${(prodPorId(pid) || {}).nombre || pid}: disponible ${stockDe(pid)}.`, "error"); }
             let comprasVirt = JSON.parse(JSON.stringify(state.compras)); 
             comprasVirt.sort((a, b) => { const d = new Date(a.fecha) - new Date(b.fecha); return d === 0 ? a.id.localeCompare(b.id) : d; });
             
             let detalle = carritoPOS.map(item => {
-                let qty = item.cantidad; let costoItemTotal = 0;
+                let qty = item.cantidad; let costoItemTotal = 0; const usados = [];
                 for (let lote of comprasVirt) {
-                    if (lote.productoId === item.productoId && lote.cantidad_restante > 0) {
-                        if (lote.cantidad_restante >= qty) { lote.cantidad_restante -= qty; costoItemTotal += qty * lote.costo; qty = 0; break; } 
-                        else { costoItemTotal += lote.cantidad_restante * lote.costo; qty -= lote.cantidad_restante; lote.cantidad_restante = 0; }
+                    if (lote.productoId === item.productoId && lote.cantidad_restante > 0 && qty > 0) {
+                        const t = Math.min(qty, lote.cantidad_restante);
+                        lote.cantidad_restante -= t; costoItemTotal += t * lote.costo; qty -= t; usados.push({ id: lote.id, cantidad: t, costo: lote.costo });
                     }
                 }
                 costoTotalTicketFIFO += costoItemTotal; totalVentaBruta += (item.cantidad * item.precio);
-                return { productoId: item.productoId, nombre: item.nombre, cantidad: item.cantidad, precio: item.precio, costo_fifo: costoItemTotal };
+                return { productoId: item.productoId, nombre: item.nombre, cantidad: item.cantidad, precio: item.precio, costo_fifo: costoItemTotal, lotes: usados };
             });
             
             const gananciaPura = totalVentaBruta - costoTotalTicketFIFO; const montoFinal = totalVentaBruta + costoEnvio;
 
-            const vId = `VNT-${Date.now().toString().slice(-6)}`;
+            let vId = `VNT-${Date.now().toString().slice(-6)}`; while (state.ventas.some(x => x.id === vId)) vId += 'b';
             const historial = isAgendada ? [{estado: 'Pendiente', fecha: new Date().toISOString(), nota: 'Orden Creada'}] : [];
 
             const obj = { 
@@ -1379,19 +1459,39 @@
         }
 
         function setAgendaView(view) {
-            const btnKanban = document.getElementById('tab-agenda-kanban'); const btnTime = document.getElementById('tab-agenda-timeline');
-            const secKanban = document.getElementById('agenda-view-kanban'); const secTime = document.getElementById('agenda-view-timeline');
-            
-            if(view === 'KANBAN') {
-                btnKanban.className = "flex-1 py-2 text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-sm bg-white text-indigo-600 border border-slate-200 scale-[1.02]";
-                btnTime.className = "flex-1 py-2 text-xs font-black uppercase tracking-widest rounded-xl transition-all text-slate-500 hover:text-slate-800";
-                secKanban.classList.remove('hidden'); secTime.classList.add('hidden');
-            } else {
-                btnTime.className = "flex-1 py-2 text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-sm bg-white text-indigo-600 border border-slate-200 scale-[1.02]";
-                btnKanban.className = "flex-1 py-2 text-xs font-black uppercase tracking-widest rounded-xl transition-all text-slate-500 hover:text-slate-800";
-                secTime.classList.remove('hidden'); secKanban.classList.add('hidden');
-                renderTimeline();
+            const modos = { KANBAN: ['tab-agenda-kanban', 'agenda-view-kanban'], TIMELINE: ['tab-agenda-timeline', 'agenda-view-timeline'], CALENDARIO: ['tab-agenda-calendario', 'agenda-view-calendario'] };
+            const on = "flex-1 py-2 text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-sm bg-white text-indigo-600 border border-slate-200 scale-[1.02]";
+            const off = "flex-1 py-2 text-xs font-black uppercase tracking-widest rounded-xl transition-all text-slate-500 hover:text-slate-800";
+            Object.entries(modos).forEach(([k, [b, s]]) => {
+                const btn = document.getElementById(b), sec = document.getElementById(s);
+                btn.className = (k === view ? on : off) + (k === 'CALENDARIO' ? ' flex items-center justify-center gap-2' : '');
+                sec.classList.toggle('hidden', k !== view);
+            });
+            if (view === 'TIMELINE') renderTimeline();
+            if (view === 'CALENDARIO') renderCalendarioAgenda();
+            if (window.lucide) lucide.createIcons();
+        }
+        let agendaCalMes = new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0');
+        const isoLocalDia = (y, m, d) => y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        function agendaCalNav(d) { const [y, m] = agendaCalMes.split('-').map(Number); const dt = new Date(y, m - 1 + d, 1); agendaCalMes = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0'); renderCalendarioAgenda(); }
+        function agendaCalHoy() { const n = new Date(); agendaCalMes = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0'); renderCalendarioAgenda(); }
+        function agendaIrDia(iso) { document.getElementById('agenda-date-filter').value = iso; setAgendaView('KANBAN'); renderAgenda(); }
+        function renderCalendarioAgenda() {
+            const grid = document.getElementById('agenda-cal-grid'); if (!grid) return;
+            const [y, m] = agendaCalMes.split('-').map(Number), primero = new Date(y, m - 1, 1), diasMes = new Date(y, m, 0).getDate(), offset = (primero.getDay() + 6) % 7;
+            document.getElementById('agenda-cal-titulo').innerText = primero.toLocaleDateString('es-DO', { month: 'long', year: 'numeric' });
+            const hoyISO = isoLocalDia(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate());
+            const col = { 'Pendiente': 'bg-amber-50 text-amber-700', 'Reprogramada': 'bg-amber-50 text-amber-700', 'Preparándose': 'bg-purple-50 text-purple-700', 'En ruta': 'bg-blue-50 text-blue-700', 'Entregada': 'bg-emerald-50 text-emerald-700', 'Cancelada': 'bg-slate-100 text-slate-500' };
+            let html = '';
+            for (let i = 0; i < offset; i++) html += '<div class="rounded-xl bg-slate-50/40 min-h-[84px]"></div>';
+            for (let d = 1; d <= diasMes; d++) {
+                const iso = isoLocalDia(y, m, d), es = state.ventas.filter(v => v.is_agendada && v.fecha_entrega === iso).sort((a, b) => (a.hora_entrega || '99').localeCompare(b.hora_entrega || '99'));
+                html += `<div onclick="agendaIrDia('${iso}')" class="rounded-xl border ${iso === hoyISO ? 'border-indigo-300 bg-indigo-50/40' : 'border-slate-100 bg-white'} min-h-[84px] p-1.5 text-left cursor-pointer hover:border-indigo-300 transition-colors">
+                    <p class="text-[11px] font-black ${iso === hoyISO ? 'text-indigo-600' : 'text-slate-500'} mb-1">${d}</p>
+                    ${es.slice(0, 2).map(e => `<button type="button" onclick="event.stopPropagation();abrirModalAgenda('${e.id}')" class="block w-full text-left truncate text-[9.5px] font-bold px-1.5 py-0.5 rounded mb-0.5 ${col[e.estado] || col.Pendiente}">${esc((e.hora_entrega || '') + ' ' + (e.cliente || 'Consumidor Final'))}</button>`).join('')}
+                    ${es.length > 2 ? `<p class="text-[9.5px] font-black text-indigo-600 px-1">+${es.length - 2} más</p>` : ''}</div>`;
             }
+            grid.innerHTML = html;
         }
 
         function renderAgenda() {
@@ -1459,6 +1559,7 @@
             if(window.lucide) lucide.createIcons();
             
             if(!document.getElementById('agenda-view-timeline').classList.contains('hidden')) renderTimeline();
+            if(!document.getElementById('agenda-view-calendario').classList.contains('hidden')) renderCalendarioAgenda();
         }
 
         function renderTimeline() {
@@ -1553,7 +1654,7 @@
 
         function renderCampanasSelects() {
             const activasOPausadas = state.campanas.filter(c => c.estado === 'Activa' || c.estado === 'Pausada');
-            const options = activasOPausadas.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
+            const options = activasOPausadas.map(c => { const pa = c.padreId ? state.campanas.find(x => x.id === c.padreId) : null; return `<option value="${c.id}">${pa ? esc(pa.nombre) + ' › ' : ''}${esc(c.nombre)}</option>`; }).join('');
             const html = options ? `<option value="" disabled selected>-- Elige una estrategia --</option>${options}` : '<option value="" disabled selected>No hay campañas macro activas</option>';
             if(document.getElementById('vent-campana-select')) { document.getElementById('vent-campana-select').innerHTML = html; actualizarAnunciosVenta(); }
         }
@@ -1566,8 +1667,8 @@
             select.innerHTML = ads.length ? `<option value="" disabled selected>-- Selecciona un Ad --</option>` + ads.map(a => `<option value="${a.id}">${a.nombre}</option>`).join('') : '<option value="" disabled selected>Esta campaña no tiene Ads activos</option>';
         }
 
-        function abrirModalFormCampana(id = null) {
-            const modal = document.getElementById('modal-form-campana');
+        function abrirModalFormCampana(id = null, padre = '') {
+            const modal = document.getElementById('modal-form-campana'); llenarPadres(id, padre);
             document.getElementById('campana-id').value = id || '';
             if(id) {
                 const c = state.campanas.find(x => x.id === id);
@@ -1592,6 +1693,9 @@
             e.preventDefault();
             const id = document.getElementById('campana-id').value || `MKT-${Date.now().toString().slice(-6)}`;
             const obj = { id, nombre: document.getElementById('campana-nombre').value.trim(), objetivo: document.getElementById('campana-objetivo').value.trim(), presupuesto: 0, estado: document.getElementById('campana-estado').value, horas: parseInt(document.getElementById('campana-horas').value) || 0, notas: document.getElementById('campana-notas').value.trim() };
+            const padre = document.getElementById('campana-padre').value;
+            if (padre && (padre === id || state.campanas.some(c => c.padreId === id))) return showToast('Una campaña con subcampañas no puede ser, a la vez, subcampaña.', 'error');
+            obj.padreId = padre || '';
             const idx = state.campanas.findIndex(c => c.id === id);
             if(idx >= 0) state.campanas[idx] = obj; else state.campanas.push(obj);
             persistir("GUARDAR_CAMPANA", obj); cerrarModalFormCampana(); renderCampanas(); renderCampanasSelects(); showToast('Estrategia guardada con éxito.');
@@ -1617,22 +1721,61 @@
             return { ingresos, costosProd, inversion, gananciaNeta, roas, roi, pedidos, items, ticket, margen };
         }
 
-        function calcularMetricasCampana(campanaId) {
-            const anunciosDeCampana = state.anuncios.filter(a => a.campanaId === campanaId);
+        const idsArbol = (id) => [id, ...state.campanas.filter(c => c.padreId === id).map(c => c.id)];
+        /* Consolida la campaña con sus subcampañas: la inversión acumulada sale de TODOS los egresos de marketing vinculados (anuncio, conjunto o campaña). */
+        function calcularMetricasCampana(campanaId, soloPropia) {
+            const ids = soloPropia ? [campanaId] : idsArbol(campanaId);
             let consol = { ingresos: 0, costosProd: 0, inversion: 0, gananciaNeta: 0, roas: 0, roi: 0, pedidos: 0, items: 0, ticket: 0, margen: 0 };
-            
-            anunciosDeCampana.forEach(a => {
-                const m = calcularMetricasAnuncio(a.id);
-                consol.ingresos += m.ingresos; consol.costosProd += m.costosProd; consol.inversion += m.inversion; consol.pedidos += m.pedidos; consol.items += m.items;
-            });
-            
+            state.anuncios.filter(a => ids.includes(a.campanaId)).forEach(a => { const m = calcularMetricasAnuncio(a.id); consol.ingresos += m.ingresos; consol.costosProd += m.costosProd; consol.pedidos += m.pedidos; consol.items += m.items; });
+            consol.inversion = sumBy(state.egresos.filter(e => e.categoria_gasto === 'Marketing' && ids.includes(e.campanaId)), e => e.monto);
             consol.gananciaNeta = consol.ingresos - consol.costosProd - consol.inversion;
             consol.roas = consol.inversion > 0 ? (consol.ingresos / consol.inversion) : 0;
             consol.roi = consol.inversion > 0 ? ((consol.gananciaNeta / consol.inversion) * 100) : 0;
             consol.ticket = consol.pedidos > 0 ? (consol.ingresos / consol.pedidos) : 0;
             consol.margen = consol.ingresos > 0 ? ((consol.gananciaNeta / consol.ingresos) * 100) : 0;
-            
             return consol;
+        }
+        const ordenCampanas = () => { const ps = state.campanas.filter(c => !c.padreId).slice().reverse(); return ps.flatMap(c => [c, ...state.campanas.filter(s => s.padreId === c.id)]).concat(state.campanas.filter(c => c.padreId && !state.campanas.some(x => x.id === c.padreId))); };
+        function llenarPadres(id, padre) {
+            const sel = document.getElementById('campana-padre'); if (!sel) return;
+            const c = id ? state.campanas.find(x => x.id === id) : null, tieneSubs = id && state.campanas.some(x => x.padreId === id);
+            sel.innerHTML = '<option value="">— Es una campaña principal —</option>' + (tieneSubs ? '' : state.campanas.filter(x => !x.padreId && x.id !== id).map(x => `<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join(''));
+            sel.value = c ? (c.padreId || '') : (padre || ''); sel.disabled = !!tieneSubs;
+        }
+        /* Gasto adicional: se SUMA al acumulado de la campaña/subcampaña/anuncio; no sustituye importes anteriores */
+        function abrirGastoCampana(id) {
+            const c = state.campanas.find(x => x.id === id); if (!c) return;
+            if (c.estado !== 'Activa') return showToast('Solo se pueden registrar gastos mientras la campaña está Activa.', 'error');
+            const destinos = [c, ...state.campanas.filter(s => s.padreId === id && s.estado === 'Activa')];
+            const ult = state.egresos.filter(e => e.tasa_usd).slice(-1)[0];
+            abrirModal(`Registrar gasto · ${c.nombre}`, `<form onsubmit="guardarGastoCampana(event)" class="space-y-4">
+              <div><label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">Aplicar a</label><select id="gc-camp" onchange="gcAnuncios()" class="input-premium appearance-none bg-white">${destinos.map(d => `<option value="${esc(d.id)}">${d.padreId ? 'Subcampaña · ' : 'Campaña · '}${esc(d.nombre)}</option>`).join('')}</select></div>
+              <div><label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">Anuncio (opcional)</label><select id="gc-ad" class="input-premium appearance-none bg-white"></select></div>
+              <div class="grid grid-cols-3 gap-3"><div><label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">Fecha</label><input type="date" id="gc-fecha" value="${hoyISO()}" required class="input-premium"></div>
+                <div><label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">Monto (USD)</label><input type="number" id="gc-usd" min="0.01" step="0.01" required placeholder="0.00" class="input-premium"></div>
+                <div><label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">Tasa (DOP)</label><input type="number" id="gc-tasa" min="0.01" step="0.01" required value="${ult ? ult.tasa_usd : ''}" placeholder="62.00" class="input-premium"></div></div>
+              <div><label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">Nota (opcional)</label><input type="text" id="gc-nota" placeholder="Ej: Refuerzo de presupuesto fin de semana" class="input-premium"></div>
+              <p class="text-xs font-bold text-blue-700 bg-blue-50 border border-blue-100 rounded-xl p-3">Este importe se suma a lo ya invertido. El acumulado de la campaña, la subcampaña y Egresos se actualiza automáticamente.</p>
+              <button type="submit" class="${BTN_DARK} w-full !py-4">Registrar gasto</button></form>`, 'max-w-xl');
+            gcAnuncios();
+        }
+        function gcAnuncios() { const cid = document.getElementById('gc-camp').value; document.getElementById('gc-ad').innerHTML = '<option value="">Toda la campaña (sin anuncio específico)</option>' + state.anuncios.filter(a => a.campanaId === cid).map(a => `<option value="${esc(a.id)}">${esc(a.nombre)}</option>`).join(''); }
+        function guardarGastoCampana(e) {
+            e.preventDefault();
+            const cid = document.getElementById('gc-camp').value, aid = document.getElementById('gc-ad').value, usd = parseFloat(document.getElementById('gc-usd').value), tasa = parseFloat(document.getElementById('gc-tasa').value), fecha = document.getElementById('gc-fecha').value, nota = document.getElementById('gc-nota').value.trim();
+            const c = state.campanas.find(x => x.id === cid), a = aid ? state.anuncios.find(x => x.id === aid) : null;
+            if (!c || c.estado !== 'Activa') return showToast('La campaña debe estar Activa.', 'error');
+            if (!(usd > 0) || !(tasa > 0) || !fecha) return showToast('Monto, tasa y fecha son obligatorios.', 'error');
+            let idE = `EGR-${Date.now().toString().slice(-6)}`; while (state.egresos.some(x => x.id === idE)) idE += 'b';
+            const eg = { id: idE, fecha, concepto: `Inversión Marketing: ${c.nombre}${a ? ' -> ' + a.nombre : ''} (USD $${usd.toFixed(2)} x ${tasa.toFixed(2)})${nota ? ' · ' + nota : ''}`, monto: usd * tasa, categoria_gasto: 'Marketing', naturaleza: 'Publicidad', metodoPago: 'Efectivo', campanaId: cid, anuncioId: aid || null, monto_usd: usd, tasa_usd: tasa };
+            state.egresos.push(eg); persistir("EGRESO", eg); cerrarModal(); renderAll(); showToast(`Gasto registrado (RD$ ${formatMoney(eg.monto)}). Acumulado actualizado.`);
+        }
+        function abrirHistorialInversion(id) {
+            const c = state.campanas.find(x => x.id === id); if (!c) return; const ids = idsArbol(id);
+            const es = state.egresos.filter(e => e.categoria_gasto === 'Marketing' && ids.includes(e.campanaId)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || String(b.id).localeCompare(String(a.id))), total = sumBy(es, e => e.monto);
+            const porCamp = ids.map(i => ({ c: state.campanas.find(x => x.id === i), m: sumBy(es.filter(e => e.campanaId === i), e => e.monto) }));
+            abrirModal(`Historial de inversión · ${c.nombre}`, `<div class="flex flex-wrap gap-3 mb-5"><div class="bg-slate-50 rounded-2xl p-4 flex-1 min-w-[160px]"><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Inversión acumulada</p><p class="text-xl font-black text-slate-800">${rd(total)}</p></div>${porCamp.map(x => `<div class="bg-slate-50 rounded-2xl p-4 flex-1 min-w-[160px]"><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest truncate">${x.c.padreId ? 'Sub · ' : ''}${esc(x.c.nombre)}</p><p class="text-lg font-black text-slate-700">${rd(x.m)}</p></div>`).join('')}</div>
+              <div class="overflow-auto custom-scrollbar max-h-[48vh]"><table class="w-full text-left text-sm min-w-[720px]"><thead class="text-[10px] text-slate-400 uppercase tracking-widest bg-slate-50 sticky top-0"><tr><th class="px-4 py-3 font-black">Fecha</th><th class="px-4 py-3 font-black">Campaña / Anuncio</th><th class="px-4 py-3 font-black text-right">USD</th><th class="px-4 py-3 font-black text-right">Tasa</th><th class="px-4 py-3 font-black text-right">Monto (DOP)</th></tr></thead><tbody class="divide-y divide-slate-100">${es.map(e => { const cc = state.campanas.find(x => x.id === e.campanaId), aa = e.anuncioId ? state.anuncios.find(x => x.id === e.anuncioId) : null; return `<tr><td class="px-4 py-3 font-bold text-slate-600 whitespace-nowrap">${esc(String(e.fecha).slice(0, 10))}<span class="block text-[10px] text-slate-400">${esc(e.id)}</span></td><td class="px-4 py-3 text-slate-600 font-medium">${cc && cc.padreId ? '<span class="text-[10px] font-black text-indigo-500">SUB · </span>' : ''}${esc(cc ? cc.nombre : '—')}${aa ? ` <span class="text-slate-400">→ ${esc(aa.nombre)}</span>` : ''}</td><td class="px-4 py-3 text-right font-bold text-slate-500">${e.monto_usd ? '$' + formatMoney(e.monto_usd) : '—'}</td><td class="px-4 py-3 text-right font-bold text-slate-500">${e.tasa_usd ? formatMoney(e.tasa_usd) : '—'}</td><td class="px-4 py-3 text-right font-black text-rose-600 whitespace-nowrap">${rd(e.monto)}</td></tr>`; }).join('') || '<tr><td colspan="5" class="px-4 py-8 text-center font-bold text-slate-400">Aún no hay inversiones registradas.</td></tr>'}</tbody></table></div>`, 'max-w-4xl');
         }
 
         function renderCampanas() {
@@ -1646,9 +1789,10 @@
                 return; 
             }
             
-            grid.innerHTML = state.campanas.slice().reverse().map((c, i) => {
+            grid.innerHTML = ordenCampanas().map((c, i) => {
+                const subs = state.campanas.filter(s => s.padreId === c.id), padreC = c.padreId ? state.campanas.find(x => x.id === c.padreId) : null;
                 const met = calcularMetricasCampana(c.id);
-                if (c.estado === 'Activa' || c.estado === 'Pausada') { globalInversion += met.inversion; globalIngresos += met.ingresos; globalCostosProd += met.costosProd; }
+                if (!c.padreId && (c.estado === 'Activa' || c.estado === 'Pausada')) { globalInversion += met.inversion; globalIngresos += met.ingresos; globalCostosProd += met.costosProd; }
 
                 const statusColor = c.estado === 'Activa' ? 'text-emerald-500 bg-emerald-50 border-emerald-100' : (c.estado === 'Pausada' ? 'text-amber-500 bg-amber-50 border-amber-100' : (c.estado === 'Desactivada' || c.estado === 'Archivada' ? 'text-rose-500 bg-rose-50 border-rose-100' : 'text-slate-500 bg-slate-100 border-slate-200'));
                 const roiColor = met.roi > 0 ? 'text-emerald-500' : (met.roi < 0 ? 'text-rose-500' : 'text-slate-500');
@@ -1657,10 +1801,10 @@
                 <div class="bg-white/90 backdrop-blur-xl rounded-[2.5rem] p-8 shadow-sm border border-slate-100 hover:shadow-xl hover:border-indigo-100 transition-all hover:-translate-y-1 relative group animate-in slide-in-from-bottom-4 fade-in" style="animation-delay: ${i*50}ms">
                     <button onclick="eliminarRegistro('CAMPANA', '${c.id}', 'Campanas')" class="absolute top-6 right-6 p-2 text-slate-300 hover:text-rose-500 bg-white shadow-sm border border-slate-100 rounded-lg opacity-0 group-hover:opacity-100 transition-all z-20"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                     
-                    <div class="mb-5"><span class="text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-md border ${statusColor}">${c.estado}</span><h3 class="font-black text-lg text-slate-800 leading-tight mt-3 truncate">${c.nombre}</h3></div>
+                    <div class="mb-5"><span class="text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-md border ${statusColor}">${c.estado}</span><h3 class="font-black text-lg text-slate-800 leading-tight mt-3 truncate">${c.nombre}</h3>${padreC ? `<p class="text-[10px] font-black text-indigo-500 uppercase tracking-widest mt-1">Subcampaña de ${esc(padreC.nombre)}</p>` : (subs.length ? `<p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Consolida ${subs.length} subcampaña${subs.length === 1 ? '' : 's'}</p>` : '')}</div>
                     <div class="space-y-4 mb-6">
                         <div class="flex justify-between items-end border-b border-slate-100 pb-3">
-                            <div><p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Inversión (Suma Ads)</p><p class="font-black text-slate-700">RD$ ${formatMoney(met.inversion)}</p></div>
+                            <div><p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Inversión acumulada</p><p class="font-black text-slate-700">RD$ ${formatMoney(met.inversion)}</p></div>
                             <div class="text-right"><p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Ingresos Venta</p><p class="font-black text-indigo-600">RD$ ${formatMoney(met.ingresos)}</p></div>
                         </div>
                         <div class="flex justify-between items-center">
@@ -1671,6 +1815,11 @@
                     <div class="flex gap-2">
                         <button onclick="abrirModalReporteCampana('${c.id}')" class="flex-1 bg-indigo-50 text-indigo-600 border border-indigo-100 hover:bg-indigo-600 hover:text-white py-2.5 rounded-xl text-xs font-black transition-colors flex justify-center items-center gap-2"><i data-lucide="bar-chart" class="w-4 h-4"></i> Reporte Macro</button>
                         <button onclick="abrirModalFormCampana('${c.id}')" class="px-4 bg-slate-50 text-slate-500 border border-slate-200 hover:bg-slate-200 py-2.5 rounded-xl transition-colors"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                    </div>
+                    <div class="flex gap-2 mt-2">
+                        <button onclick="abrirGastoCampana('${c.id}')" class="flex-1 bg-emerald-50 text-emerald-700 border border-emerald-100 hover:bg-emerald-100 py-2.5 rounded-xl text-[11px] font-black transition-colors flex justify-center items-center gap-1.5"><i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Registrar gasto</button>
+                        <button onclick="abrirHistorialInversion('${c.id}')" class="flex-1 bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100 py-2.5 rounded-xl text-[11px] font-black transition-colors flex justify-center items-center gap-1.5"><i data-lucide="history" class="w-3.5 h-3.5"></i> Historial</button>
+                        ${!c.padreId ? `<button onclick="abrirModalFormCampana(null,'${c.id}')" title="Crear subcampaña" class="px-3 bg-indigo-50 text-indigo-600 border border-indigo-100 hover:bg-indigo-100 rounded-xl text-xs font-black">+ Sub</button>` : ''}
                     </div>
                     <div class="mt-2">
                         <button onclick="abrirModalAnuncios('${c.id}')" class="w-full bg-slate-900 text-white hover:bg-black py-3 rounded-xl text-xs font-black transition-all flex justify-center items-center gap-2 shadow-lg shadow-slate-900/20 active:scale-[0.98]"><i data-lucide="layout" class="w-4 h-4"></i> Entrar a los Ads (Tácticas)</button>
@@ -1828,7 +1977,12 @@
         const mesLabel = (k) => { const [y, m] = k.split('-'); return MESES[+m - 1].charAt(0).toUpperCase() + MESES[+m - 1].slice(1) + ' ' + y; };
         const mesCorto = (k) => { const [y, m] = k.split('-'); return MESES[+m - 1].slice(0, 3) + ' ' + y.slice(2); };
         const esStock = (e) => e.categoria_gasto === 'Inventario';
-        const catNombre = (e) => esStock(e) ? 'Compras de stock' : (e.categoria_gasto || 'General');
+        /* Tres categorías principales de gasto + compras de stock (que no es gasto) */
+        const GRUPOS_GASTO = { 'Operativo': 'Gastos operativos', 'Marketing': 'Gastos de marketing', 'Logística': 'Gastos de logística' };
+        const ORDEN_GRUPOS = ['Gastos operativos', 'Gastos de marketing', 'Gastos de logística', 'Compras de stock'];
+        const grupoGasto = (e) => GRUPOS_GASTO[e.categoria_gasto] || 'Gastos operativos';
+        const conceptoGasto = (e) => esStock(e) ? 'Mercancía' : (e.naturaleza || ({ 'Nómina': 'Nómina', 'Servicios Públicos': 'Servicios públicos', 'Mantenimiento': 'Mantenimiento', 'Marketing': 'Publicidad', 'Logística': 'Transporte', 'Operativo': 'Otros gastos operativos' }[e.categoria_gasto]) || e.categoria_gasto || 'Otros');
+        const catNombre = (e) => esStock(e) ? 'Compras de stock' : grupoGasto(e);
         const PALETA = ['#4f46e5', '#e11d48', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4', '#ec4899', '#84cc16', '#64748b'];
         let periodo = 'ALL', gastoTipo = 'ALL', gastoCat = 'ALL', gastoLimite = 50;
 
@@ -1836,7 +1990,7 @@
         const LS_KEY = 'elbien_demo_v2';
         const guardarLocal = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { console.warn('No se pudo guardar', e); } };
         const persistir = () => guardarLocal();
-        function cargarEstado() { try { const raw = localStorage.getItem(LS_KEY); if (raw) { state = { ...state, ...JSON.parse(raw) }; return true; } } catch (e) { } return false; }
+        function cargarEstado() { try { const raw = localStorage.getItem(LS_KEY); if (raw) { state = { ...state, ...JSON.parse(raw) }; (state.clientes || []).forEach(c => { delete c.limite; }); return true; } } catch (e) { } return false; }
         function restablecerDemo() {
             if (!confirm('¿Restablecer los datos de demostración? Se pierden los cambios que hayas hecho.')) return;
             localStorage.removeItem(LS_KEY); cargarDemo(); guardarLocal(); navigate('dashboard'); showToast('Datos de demostración restablecidos.', 'info');
@@ -1991,8 +2145,15 @@
 
         /* ── Egresos: formulario ── */
         function renderSelectCategoriasGastos() {
-            const s = $id('egre-categoria'); if (!s) return; const cur = s.value; s.innerHTML = state.categoriasGastos.filter(c => c !== 'Inventario').map(c => `<option>${esc(c)}</option>`).join(''); if (cur) s.value = cur;
+            const s = $id('egre-categoria'); if (s) { const cur = s.value; s.innerHTML = Object.entries(GRUPOS_GASTO).map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join(''); if (cur) s.value = cur; }
+            const nt = $id('egre-naturaleza'); if (nt) { const cur = nt.value, lista = uniq([...(state.naturalezasGasto || []), ...state.egresos.filter(e => !esStock(e) && e.naturaleza).map(e => e.naturaleza)]); nt.innerHTML = lista.map(c => `<option>${esc(c)}</option>`).join(''); if (cur) nt.value = cur; }
             const n = $id('egre-nicho'); if (n) { const c2 = n.value; n.innerHTML = '<option value="">General (compartido)</option>' + uniq(state.catalogo.map(p => p.nicho)).map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join(''); n.value = c2; }
+        }
+        function nuevaNaturalezaGasto() {
+            const n = (prompt('Nombre del nuevo concepto de gasto (ej: Alquiler):') || '').trim(); if (!n) return;
+            state.naturalezasGasto = state.naturalezasGasto || [];
+            if ([...state.naturalezasGasto, ...Array.from($id('egre-naturaleza').options).map(o => o.value)].some(c => c.toLowerCase() === n.toLowerCase())) return showToast('Ese concepto ya existe.', 'info');
+            state.naturalezasGasto.push(n); guardarLocal(); renderSelectCategoriasGastos(); $id('egre-naturaleza').value = n; showToast('Concepto creado.');
         }
         function nuevaCategoriaGasto() {
             const n = (prompt('Nombre de la nueva categoría de gasto:') || '').trim(); if (!n) return;
@@ -2047,7 +2208,7 @@
                 const monto = parseFloat($id('egre-monto').value), concepto = $id('egre-concepto').value.trim(), cat = $id('egre-categoria').value;
                 if (!(monto > 0)) return showToast('El monto debe ser mayor que cero.', 'error');
                 if (!cat) return showToast('Elige una categoría.', 'error');
-                const eg = { id: `EGR-${t}`, fecha, concepto: concepto || cat, monto, categoria_gasto: cat, nicho: ($id('egre-nicho').value || ''), metodoPago: 'Efectivo' };
+                const eg = { id: `EGR-${t}`, fecha, concepto: concepto || cat, monto, categoria_gasto: cat, naturaleza: ($id('egre-naturaleza').value || 'Otros'), nicho: ($id('egre-nicho').value || ''), metodoPago: 'Efectivo' };
                 state.egresos.push(eg); persistir();
                 $id('egre-monto').value = ''; $id('egre-concepto').value = ''; showToast(`Gasto registrado: ${rd(monto)}.`);
             }
@@ -2063,6 +2224,7 @@
             guardarLocal(); renderAll(); showToast('Egreso eliminado.', 'info');
         }
         function toggleTablaEgresos() { navigate('gastos'); }
+        function togglePanelMov(on) { const m = $id('panel-movimientos'); m.classList.toggle('hidden', !on); m.classList.toggle('flex', on); if (on) renderEgresos(); }
 
         /* ── Distribución de Egresos (menú nuevo) ── */
         function setGastoTipo(t) { gastoTipo = t; gastoCat = 'ALL'; gastoLimite = 50; renderEgresos(); }
@@ -2081,21 +2243,17 @@
             $id('gx-opex').innerText = rd(opexT); $id('gx-stock').innerText = rd(stockT);
             $id('gx-top').innerText = rows[0] ? rows[0][0] : '—'; $id('gx-top-sub').innerText = rows[0] ? `${rd(rows[0][1].m)} · ${pctTxt(100 * rows[0][1].m / total)}` : 'Sin egresos';
             $id('gx-limpiar').classList.toggle('hidden', gastoCat === 'ALL');
-            $id('gx-categorias').innerHTML = rows.length ? rows.map(([k, r], i) => `<button type="button" onclick="setGastoCat(this.dataset.c)" data-c="${esc(k)}" aria-pressed="${gastoCat === k}" class="w-full text-left p-3 rounded-2xl transition-colors ${gastoCat === k ? 'bg-indigo-50 ring-1 ring-indigo-200' : 'hover:bg-slate-50'}">
-                <div class="flex items-baseline justify-between gap-3"><span class="font-bold text-sm text-slate-700 truncate flex items-center gap-2"><i class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${PALETA[i % PALETA.length]}"></i>${esc(k)}</span><span class="font-black text-sm text-slate-900 shrink-0">${rd(r.m)}</span></div>
-                <div class="h-2 bg-slate-100 rounded-full mt-2 overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(2, 100 * r.m / max)}%;background:${PALETA[i % PALETA.length]}"></div></div>
-                <div class="flex justify-between mt-1.5 text-[11px] font-bold text-slate-400"><span>${pctTxt(100 * r.m / total)} del total</span><span>${r.n} movimiento${r.n === 1 ? '' : 's'}</span></div></button>`).join('') : '<p class="text-sm font-bold text-slate-400 py-8 text-center">Sin egresos en este período.</p>';
+            const gr = new Map(); base.forEach(e => { const g = catNombre(e), c = conceptoGasto(e), G = gr.get(g) || { m: 0, n: 0, c: new Map() }; G.m += e.monto || 0; G.n++; const C = G.c.get(c) || { m: 0, n: 0 }; C.m += e.monto || 0; C.n++; G.c.set(c, C); gr.set(g, G); });
+            const orden = ORDEN_GRUPOS.filter(g => gr.has(g) || g !== 'Compras de stock');
+            const pbar = (m) => `<div class="flex items-center gap-2"><div class="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full rounded-full bg-indigo-500" style="width:${total ? Math.max(m > 0 ? 2 : 0, 100 * m / total) : 0}%"></div></div><span class="text-[11px] font-black text-slate-500 w-12 text-right">${total ? pctTxt(100 * m / total) : '—'}</span></div>`;
+            $id('gx-tabla').innerHTML = orden.map(g => { const G = gr.get(g) || { m: 0, n: 0, c: new Map() }, sel = gastoCat === g;
+                return `<tr onclick="setGastoCat(this.dataset.c)" data-c="${esc(g)}" class="cursor-pointer ${sel ? 'bg-indigo-50' : 'bg-slate-50/60 hover:bg-slate-100/70'}"><td class="px-6 py-3 font-black text-slate-800">${esc(g)}</td><td class="px-4 py-3 text-xs font-bold text-slate-400">${G.c.size} concepto${G.c.size === 1 ? '' : 's'}</td><td class="px-4 py-3 text-right font-black text-slate-600">${G.n}</td><td class="px-4 py-3 text-right font-black text-rose-600 whitespace-nowrap">${rd(G.m)}</td><td class="px-6 py-3">${pbar(G.m)}</td></tr>` +
+                [...G.c].sort((a, b) => b[1].m - a[1].m).map(([c, C]) => `<tr onclick="setGastoCat(this.dataset.c)" data-c="${esc(g)}" class="cursor-pointer hover:bg-slate-50"><td class="px-6 py-2"></td><td class="px-4 py-2 font-bold text-slate-600">${esc(c)}</td><td class="px-4 py-2 text-right font-bold text-slate-400">${C.n}</td><td class="px-4 py-2 text-right font-bold text-slate-700 whitespace-nowrap">${rd(C.m)}</td><td class="px-6 py-2">${pbar(C.m)}</td></tr>`).join(''); }).join('') +
+                `<tr class="bg-slate-900 text-white"><td class="px-6 py-3 font-black">Total</td><td></td><td class="px-4 py-3 text-right font-black">${base.length}</td><td class="px-4 py-3 text-right font-black whitespace-nowrap">${rd(total)}</td><td></td></tr>`;
             const lista = base.filter(e => gastoCat === 'ALL' || catNombre(e) === gastoCat).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || String(b.id).localeCompare(String(a.id)));
             $id('egresos-total-mes').innerText = rd(sumBy(lista, e => e.monto)); $id('gx-n').innerText = `(${lista.length})`;
-            $id('egresos-body').innerHTML = lista.length ? lista.slice(0, gastoLimite).map(e => `<tr class="hover:bg-slate-50/60"><td class="px-4 py-3 whitespace-nowrap"><p class="font-bold text-slate-700">${esc(String(e.fecha || '').slice(0, 10))}</p><p class="text-[10px] font-bold text-slate-400">${esc(e.id)}</p></td><td class="px-4 py-3 whitespace-nowrap"><span class="text-[11px] font-black px-2.5 py-1 rounded-lg ${esStock(e) ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${esc(catNombre(e))}</span></td><td class="px-4 py-3 text-slate-600 font-medium">${esc(e.concepto || '')}${e.nicho ? `<span class="block text-[10px] font-bold text-slate-400">Nicho: ${esc(e.nicho)}</span>` : ''}</td><td class="px-4 py-3 text-right font-black text-rose-600 whitespace-nowrap">${rd(e.monto)}</td><td class="px-4 py-3 text-center"><button type="button" onclick="eliminarEgreso('${esc(e.id)}')" aria-label="Eliminar ${esc(e.id)}" class="text-slate-300 hover:text-rose-500 font-black text-lg leading-none">×</button></td></tr>`).join('') : '<tr><td colspan="5" class="px-4 py-10 text-center text-sm font-bold text-slate-400">Sin movimientos con estos filtros.</td></tr>';
+            $id('egresos-body').innerHTML = lista.length ? lista.slice(0, gastoLimite).map(e => `<tr class="hover:bg-slate-50/60"><td class="px-4 py-3 whitespace-nowrap"><p class="font-bold text-slate-700">${esc(String(e.fecha || '').slice(0, 10))}</p><p class="text-[10px] font-bold text-slate-400">${esc(e.id)}</p></td><td class="px-4 py-3 whitespace-nowrap"><span class="text-[11px] font-black px-2.5 py-1 rounded-lg ${esStock(e) ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${esc(catNombre(e))}</span><span class="block text-[10px] font-bold text-slate-400 mt-1">${esc(conceptoGasto(e))}</span></td><td class="px-4 py-3 text-slate-600 font-medium">${esc(e.concepto || '')}${e.nicho ? `<span class="block text-[10px] font-bold text-slate-400">Nicho: ${esc(e.nicho)}</span>` : ''}</td><td class="px-4 py-3 text-right font-black text-rose-600 whitespace-nowrap">${rd(e.monto)}</td><td class="px-4 py-3 text-center"><button type="button" onclick="eliminarEgreso('${esc(e.id)}')" aria-label="Eliminar ${esc(e.id)}" class="text-slate-300 hover:text-rose-500 font-black text-lg leading-none">×</button></td></tr>`).join('') : '<tr><td colspan="5" class="px-4 py-10 text-center text-sm font-bold text-slate-400">Sin movimientos con estos filtros.</td></tr>';
             $id('gx-mas').classList.toggle('hidden', lista.length <= gastoLimite);
-            if (typeof Chart === 'undefined') return;
-            if (charts.gastos) charts.gastos.destroy();
-            const c1 = $id('chart-gastos'); if (c1 && rows.length) charts.gastos = new Chart(c1, { type: 'doughnut', data: { labels: rows.map(r => r[0]), datasets: [{ data: rows.map(r => r[1].m), backgroundColor: rows.map((_, i) => PALETA[i % PALETA.length]), borderWidth: 2, borderColor: '#fff' }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${c.label}: ${rd(c.parsed)}` } } } } });
-            const pm = {}; state.egresos.filter(tipoOk).forEach(e => { if (!e.fecha) return; const m = String(e.fecha).slice(0, 7); pm[m] = (pm[m] || 0) + (e.monto || 0); });
-            const ms = ultimosMeses(6);
-            if (charts.gastosMes) charts.gastosMes.destroy();
-            const c2 = $id('chart-gastos-mes'); if (c2) charts.gastosMes = barrasPildora(c2, ms.map(etiquetaMes), [{ label: 'Egresos', data: ms.map(m => pm[m] || 0), kind: 'fuerte' }]);
         }
 
         {
@@ -2210,13 +2368,14 @@
             $id('inv-cat-filters').innerHTML = chip('Todas', invC === 'ALL', 'setInvC', 'ALL') + cats.map(c => chip(c, invC === c, 'setInvC', c)).join('');
             const lista = state.catalogo.filter(p => (invN === 'ALL' || p.nicho === invN) && (invG === 'ALL' || p.grupo === invG) && (invC === 'ALL' || p.categoria === invC)).sort((a, b) => ruta(a).localeCompare(ruta(b), 'es') || a.nombre.localeCompare(b.nombre, 'es'));
             const unidades = sumBy(lista, p => stockDe(p.id)), inversion = sumBy(lista, p => stockDe(p.id) * costoPromedio(p.id)), potencial = sumBy(lista, p => stockDe(p.id) * p.precio);
-            $id('inv-kpi-prods').innerText = unidades.toLocaleString('es-DO'); $id('inv-kpi-costo').innerText = rd(inversion); $id('inv-kpi-cpp').innerText = unidades ? rd(inversion / unidades) : 'RD$ 0.00'; $id('inv-kpi-potencial').innerText = rd(potencial);
-            $id('inventario-body').innerHTML = lista.length ? lista.map(p => { const st = stockDe(p.id); return `<tr class="hover:bg-slate-50/60"><td class="px-6 py-4"><p class="font-black text-slate-800">${esc(p.nombre)}</p><p class="text-[11px] font-bold text-slate-400">${esc(p.id)}</p></td><td class="px-4 py-4 text-sm font-bold text-slate-500">${esc(ruta(p))}</td><td class="px-4 py-4 text-right whitespace-nowrap"><span class="font-black ${st <= 10 ? 'text-rose-600' : 'text-slate-800'}">${st}</span>${st <= 10 ? '<span class="block text-[10px] font-black text-rose-500 uppercase">Stock bajo</span>' : ''}</td><td class="px-4 py-4 text-right font-bold text-slate-600 whitespace-nowrap">${rd(costoPromedio(p.id))}</td><td class="px-4 py-4 text-right font-black text-slate-800 whitespace-nowrap">${rd(p.precio)}</td><td class="px-6 py-4 text-center"><button type="button" onclick="abrirKardex('${esc(p.id)}')" class="text-xs font-black text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-2 rounded-lg">Kardex</button></td></tr>`; }).join('') : '<tr><td colspan="6" class="px-6 py-10 text-center font-bold text-slate-400">Sin productos en este filtro.</td></tr>';
+            const movsF = lista.flatMap(x => movimientos(x.id)); $id('inv-kpi-ent').innerText = sumBy(movsF.filter(m => m.qty > 0), m => m.qty).toLocaleString('es-DO'); $id('inv-kpi-sal').innerText = (-sumBy(movsF.filter(m => m.qty < 0), m => m.qty)).toLocaleString('es-DO'); $id('inv-kpi-prods').innerText = unidades.toLocaleString('es-DO'); $id('inv-kpi-costo').innerText = rd(inversion); $id('inv-kpi-cpp').innerText = unidades ? rd(inversion / unidades) : 'RD$ 0.00'; $id('inv-kpi-potencial').innerText = rd(potencial);
+            $id('inventario-body').innerHTML = lista.length ? lista.map(p => { const st = stockDe(p.id), mv = movimientos(p.id), ent = sumBy(mv.filter(m => m.qty > 0), m => m.qty), sal = -sumBy(mv.filter(m => m.qty < 0), m => m.qty); return `<tr class="hover:bg-slate-50/60"><td class="px-6 py-4"><p class="font-black text-slate-800">${esc(p.nombre)}</p><p class="text-[11px] font-bold text-slate-400">${esc(p.id)}</p></td><td class="px-4 py-4 text-sm font-bold text-slate-500">${esc(ruta(p))}</td><td class="px-4 py-4 text-right font-black text-emerald-600 whitespace-nowrap">${ent}</td><td class="px-4 py-4 text-right font-black text-rose-600 whitespace-nowrap">${sal}</td><td class="px-4 py-4 text-right whitespace-nowrap"><span class="font-black ${st <= 10 ? 'text-rose-600' : 'text-slate-800'}">${st}</span>${st <= 10 ? '<span class="block text-[10px] font-black text-rose-500 uppercase">Stock bajo</span>' : ''}</td><td class="px-4 py-4 text-right font-bold text-slate-600 whitespace-nowrap">${rd(costoPromedio(p.id))}</td><td class="px-4 py-4 text-right font-black text-slate-800 whitespace-nowrap">${rd(p.precio)}</td><td class="px-6 py-4 text-center"><button type="button" onclick="abrirKardex('${esc(p.id)}')" class="text-xs font-black text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-2 rounded-lg">Kardex</button></td></tr>`; }).join('') : '<tr><td colspan="8" class="px-6 py-10 text-center font-bold text-slate-400">Sin productos en este filtro.</td></tr>';
         }
         function movimientos(prodId) {
             const mv = [];
             state.compras.filter(l => !prodId || l.productoId === prodId).forEach(l => mv.push({ fecha: l.fecha, ref: l.id, tipo: l.origen || 'Compra', prod: l.productoId, qty: l.cantidad, valor: l.cantidad * l.costo }));
             state.ventas.forEach(v => (v.detalle || []).filter(d => !prodId || d.productoId === prodId).forEach(d => mv.push({ fecha: v.fecha, ref: v.id, tipo: 'Venta', prod: d.productoId, qty: -d.cantidad, valor: -(d.costo_fifo || 0) })));
+            (state.anulaciones || []).forEach(a => a.detalle.filter(d => !prodId || d.productoId === prodId).forEach(d => { mv.push({ fecha: a.fecha_venta, ref: a.id, tipo: 'Venta', prod: d.productoId, qty: -d.cantidad, valor: -(d.costo_fifo || 0) }); mv.push({ fecha: a.fecha, ref: a.id, tipo: 'Devolución (anulación)', prod: d.productoId, qty: d.cantidad, valor: d.costo_fifo || 0 }); }));
             return mv.sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)) || (b.qty > 0) - (a.qty > 0));
         }
         function abrirKardex(id) { activeKardexProdId = id; procesarKardex(id); }
@@ -2270,62 +2429,138 @@
         function anularVenta(id) {
             const v = state.ventas.find(x => x.id === id); if (!v) return;
             if (!confirm(`¿Anular la venta ${id}? Las unidades vuelven al inventario.`)) return;
-            (v.detalle || []).forEach((d, i) => state.compras.push({ id: `CMP-DEV-${id.slice(-6)}-${i + 1}`, productoId: d.productoId, fecha: hoyISO(), cantidad: d.cantidad, cantidad_restante: d.cantidad, costo: d.cantidad ? (d.costo_fifo || 0) / d.cantidad : 0, origen: 'Devolución por anulación' }));
+            const trazable = (v.detalle || []).every(d => d.lotes && d.lotes.length && d.lotes.every(lt => state.compras.some(c => c.id === lt.id)));
+            if (trazable) {
+                v.detalle.forEach(d => d.lotes.forEach(lt => { const l = state.compras.find(c => c.id === lt.id); l.cantidad_restante = Math.min(l.cantidad, l.cantidad_restante + lt.cantidad); }));
+                state.anulaciones = state.anulaciones || [];
+                state.anulaciones.push({ id: v.id, fecha: hoyISO(), fecha_venta: v.fecha, cliente: v.cliente, detalle: v.detalle.map(d => ({ productoId: d.productoId, cantidad: d.cantidad, costo_fifo: d.costo_fifo })) });
+            } else {
+                (v.detalle || []).forEach((d, i) => state.compras.push({ id: `CMP-DEV-${id.slice(-6)}-${i + 1}`, productoId: d.productoId, fecha: hoyISO(), cantidad: d.cantidad, cantidad_restante: d.cantidad, costo: d.cantidad ? (d.costo_fifo || 0) / d.cantidad : 0, origen: 'Devolución por anulación' }));
+            }
             state.ventas = state.ventas.filter(x => x.id !== id); persistir(); renderAll(); showToast('Venta anulada y stock devuelto.', 'info');
         }
 
-        /* ── Estrategia & Metas ── */
+        /* ── Estrategia & Metas: metas diarias/mensuales por general, nicho, grupo, categoría y producto ── */
         const mesActual = () => hoyISO().slice(0, 7);
-        function unidadesVendidas(mes, pid) { return sumBy(state.ventas.filter(v => String(v.fecha).startsWith(mes)), v => sumBy((v.detalle || []).filter(d => !pid || d.productoId === pid), d => d.cantidad)); }
+        const MET = { modo: 'MES', fecha: hoyISO() };
+        const claveMeta = () => MET.modo === 'DIA' ? MET.fecha : MET.fecha.slice(0, 7);
+        const metaDe = (clave) => (state.metasGlobales || {})[clave];
+        function setMetasModo(m) { MET.modo = m; renderMetas(); }
+        function setMetasFecha(v) { if (!v) return; MET.fecha = v.length === 7 ? v + '-01' : v; renderMetas(); }
+        function unidadesAlcance(clave, pred) { return sumBy(state.ventas.filter(v => String(v.fecha).startsWith(clave)), v => sumBy((v.detalle || []).filter(d => pred(prodPorId(d.productoId) || {})), d => d.cantidad)); }
+        function unidadesVendidas(mes, pid) { return unidadesAlcance(mes, p => !pid || p.id === pid); }
+        function metasItems(clave, m) {
+            const it = [];
+            Object.entries(m.nichos || {}).forEach(([k, t]) => it.push({ tipo: 'Nicho', nombre: k, sub: '', meta: t, real: unidadesAlcance(clave, p => p.nicho === k) }));
+            Object.entries(m.grupos || {}).forEach(([k, t]) => { const [n, g] = k.split('|'); it.push({ tipo: 'Grupo', nombre: g, sub: n, meta: t, real: unidadesAlcance(clave, p => p.nicho === n && p.grupo === g) }); });
+            Object.entries(m.categorias || {}).forEach(([k, t]) => { const [n, g, c] = k.split('|'); it.push({ tipo: 'Categoría', nombre: c, sub: n + ' › ' + g, meta: t, real: unidadesAlcance(clave, p => p.nicho === n && p.grupo === g && p.categoria === c) }); });
+            Object.entries(m.productos || {}).forEach(([pid, t]) => { const p = prodPorId(pid); if (p) it.push({ tipo: 'Producto', nombre: p.nombre, sub: ruta(p), meta: t, real: unidadesAlcance(clave, q => q.id === pid) }); });
+            return it.filter(x => x.meta > 0);
+        }
         function renderMetas() {
             if (!$id('metas-global-pct')) return;
-            const mes = mesActual(), m = (state.metasGlobales || {})[mes], h = new Date(), dia = h.getDate(), dias = new Date(h.getFullYear(), h.getMonth() + 1, 0).getDate();
-            const vendidas = unidadesVendidas(mes), meta = m ? m.global || 0 : 0, acum = meta * dia / dias;
-            $id('metas-global-sold').innerText = vendidas; $id('metas-global-target').innerText = Math.round(acum);
+            const clave = claveMeta(), esDia = MET.modo === 'DIA', m = metaDe(clave) || {}, h = new Date();
+            ['DIA', 'MES'].forEach(k => { $id('metas-modo-' + k).className = 'px-4 py-2 text-xs font-black uppercase tracking-widest rounded-xl transition-all ' + (MET.modo === k ? 'bg-white text-indigo-600 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-800'); });
+            const fi = $id('metas-fecha'); if (fi.type !== (esDia ? 'date' : 'month')) fi.type = esDia ? 'date' : 'month'; fi.value = esDia ? MET.fecha : MET.fecha.slice(0, 7);
+            $id('metas-hero-label').innerText = esDia ? 'Avance de la meta del día' : 'Progreso Acumulado del Mes';
+            const vendidas = unidadesAlcance(clave, () => true), meta = m.global || 0, pend = Math.max(0, meta - vendidas);
+            let dia = 1, dias = 1;
+            if (!esDia) { const [y, mo] = clave.split('-').map(Number); dias = new Date(y, mo, 0).getDate(); dia = clave < mesActual() ? dias : (clave > mesActual() ? 0 : h.getDate()); }
+            const acum = esDia ? meta : meta * dia / dias;
+            $id('metas-global-sold').innerText = vendidas; $id('metas-global-target').innerText = Math.round(acum); $id('metas-global-pend').innerText = pend;
             const pct = meta ? Math.min(100, 100 * vendidas / meta) : 0;
             $id('metas-global-pct').innerHTML = `${Math.round(pct)}<span class="text-2xl">%</span>`; $id('metas-global-bar').style.width = pct + '%';
-            const ritmo = vendidas / dia, falta = Math.max(0, meta - vendidas), restantes = Math.max(1, dias - dia);
-            $id('metas-daily-pacing').innerHTML = `${ritmo.toFixed(1)} <span class="text-lg">u/día</span>`;
-            $id('metas-pacing-status').innerText = !meta ? 'Define una meta en el Planner Corporativo.' : (vendidas >= acum ? `Vas ${Math.round(vendidas - acum)} unidades por encima del ritmo.` : `Vas ${Math.round(acum - vendidas)} unidades por debajo; necesitas ${(falta / restantes).toFixed(1)} u/día.`);
-            const prods = m ? Object.entries(m.productos || {}).filter(([, t]) => t > 0) : [];
-            $id('metas-productos-grid').innerHTML = prods.length ? prods.map(([pid, t]) => { const p = prodPorId(pid), s = unidadesVendidas(mes, pid), pc = Math.min(100, 100 * s / t); return p ? `<div class="${CARD} p-6"><p class="font-black text-slate-800 truncate">${esc(p.nombre)}</p><p class="text-[11px] font-bold text-slate-400 mb-3">${esc(ruta(p))}</p><div class="flex items-baseline justify-between"><span class="text-2xl font-black text-slate-800">${s}<span class="text-sm text-slate-400"> / ${t}</span></span><span class="text-sm font-black ${pc >= 100 ? 'text-emerald-600' : 'text-slate-500'}">${Math.round(pc)}%</span></div><div class="h-2 bg-slate-100 rounded-full mt-2 overflow-hidden"><div class="h-full rounded-full ${pc >= 100 ? 'bg-emerald-500' : 'bg-indigo-500'}" style="width:${pc}%"></div></div></div>` : ''; }).join('') : '';
-            $id('metas-productos-grid').className = prods.length ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5' : '';
+            if (esDia) {
+                $id('metas-daily-pacing').innerHTML = `${vendidas} <span class="text-lg">vendidas hoy</span>`;
+                $id('metas-pacing-status').innerText = !meta ? 'Define una meta del día en el Planner.' : (pend > 0 ? `Faltan ${pend} unidades para cumplir la meta del día.` : `Meta del día cumplida${vendidas > meta ? ' (+' + (vendidas - meta) + ')' : ''}.`);
+            } else {
+                const ritmo = dia ? vendidas / dia : 0, restantes = Math.max(1, dias - dia);
+                $id('metas-daily-pacing').innerHTML = `${ritmo.toFixed(1)} <span class="text-lg">u/día</span>`;
+                $id('metas-pacing-status').innerText = !meta ? 'Define una meta en el Planner Corporativo.' : (vendidas >= acum ? `Vas ${Math.round(vendidas - acum)} unidades por encima del ritmo.` : `Vas ${Math.round(acum - vendidas)} unidades por debajo; necesitas ${(pend / restantes).toFixed(1)} u/día.`);
+            }
+            const items = metasItems(clave, m), grid = $id('metas-productos-grid');
+            let html = '';
+            ['Nicho', 'Grupo', 'Categoría', 'Producto'].forEach(tipo => {
+                const l = items.filter(x => x.tipo === tipo); if (!l.length) return;
+                html += `<p class="col-span-full text-[11px] font-black text-slate-400 uppercase tracking-widest mt-2">Metas por ${tipo.toLowerCase()}</p>` + l.map(x => { const pc = Math.min(100, 100 * x.real / x.meta), falta = x.meta - x.real;
+                    return `<div class="${CARD} p-6"><p class="font-black text-slate-800 truncate">${esc(x.nombre)}</p><p class="text-[11px] font-bold text-slate-400 mb-3 truncate">${esc(x.sub || tipo)}</p><div class="flex items-baseline justify-between"><span class="text-2xl font-black text-slate-800">${x.real}<span class="text-sm text-slate-400"> / ${x.meta}</span></span><span class="text-sm font-black ${pc >= 100 ? 'text-emerald-600' : 'text-slate-500'}">${Math.round(pc)}%</span></div><div class="h-2 bg-slate-100 rounded-full mt-2 overflow-hidden"><div class="h-full rounded-full ${pc >= 100 ? 'bg-emerald-500' : 'bg-indigo-500'}" style="width:${pc}%"></div></div><p class="text-[11px] font-black mt-2 ${falta > 0 ? 'text-amber-600' : 'text-emerald-600'}">${falta > 0 ? 'Pendiente: ' + falta + ' uds.' : 'Cumplida' + (falta < 0 ? ' (+' + (-falta) + ')' : '')}</p></div>`; }).join('');
+            });
+            grid.innerHTML = html; grid.className = html ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5' : '';
         }
+        /* Planner: meta general + distribución manual por nicho, grupo, categoría o producto */
+        let PL = null;
         function abrirModalPlanner() {
-            const mes = mesActual(), m = (state.metasGlobales || {})[mes] || { global: 0, productos: {} };
-            abrirModal(`Planner · ${mesLabel(mes)}`, `<form onsubmit="guardarPlanner(event)" class="space-y-5">
-              <div><label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">Meta global del mes (unidades)</label><input id="plan-global" type="number" min="0" step="1" value="${m.global || ''}" class="input-premium" placeholder="Ej: 120"></div>
-              <div><p class="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">Meta por producto (opcional)</p><div class="grid sm:grid-cols-2 gap-3 max-h-[40vh] overflow-auto custom-scrollbar pr-1">${[...state.catalogo].sort((a, b) => ruta(a).localeCompare(ruta(b), 'es')).map(p => `<label class="flex items-center gap-3 bg-slate-50 rounded-2xl px-4 py-2.5"><span class="flex-1 min-w-0"><span class="block text-sm font-bold text-slate-700 truncate">${esc(p.nombre)}</span><span class="block text-[10px] font-bold text-slate-400 truncate">${esc(ruta(p))}</span></span><input type="number" min="0" step="1" data-pid="${esc(p.id)}" value="${(m.productos || {})[p.id] || ''}" aria-label="Meta ${esc(p.nombre)}" class="plan-prod w-20 input-premium !py-2 !px-3 !text-sm text-center"></label>`).join('')}</div></div>
+            const cur = metaDe(claveMeta()) || {};
+            PL = { tab: 'PRODUCTO', d: JSON.parse(JSON.stringify({ global: cur.global || 0, productos: cur.productos || {}, nichos: cur.nichos || {}, grupos: cur.grupos || {}, categorias: cur.categorias || {} })) };
+            pintarPlanner();
+        }
+        function plNiveles(tab) {
+            const cat = state.catalogo;
+            if (tab === 'NICHO') return uniq(cat.map(p => p.nicho)).map(n => ({ k: n, l: n, s: '' }));
+            if (tab === 'GRUPO') return uniq(cat.map(p => p.nicho + '|' + p.grupo)).map(k => { const [n, g] = k.split('|'); return { k, l: g, s: n }; });
+            if (tab === 'CATEGORIA') return uniq(cat.map(p => p.nicho + '|' + p.grupo + '|' + p.categoria)).map(k => { const [n, g, c] = k.split('|'); return { k, l: c, s: n + ' › ' + g }; });
+            return [...cat].sort((a, b) => ruta(a).localeCompare(ruta(b), 'es') || a.nombre.localeCompare(b.nombre, 'es')).map(p => ({ k: p.id, l: p.nombre, s: ruta(p) }));
+        }
+        const PL_CAMPO = { NICHO: 'nichos', GRUPO: 'grupos', CATEGORIA: 'categorias', PRODUCTO: 'productos' };
+        function plResumen() {
+            const el = $id('plan-resumen'); if (!el) return; const asig = sumBy(Object.values(PL.d.productos), v => v), g = PL.d.global || 0;
+            el.innerHTML = `Asignado a productos: <b>${asig}</b>${g ? ` de <b>${g}</b> · ${asig > g ? `<span class="text-rose-600">excede por ${asig - g}</span>` : `sin asignar: <b class="text-amber-600">${g - asig}</b>`}` : ''}`;
+        }
+        function plVal(campo, k, v) { const n = Math.max(0, parseInt(v) || 0); if (n > 0) PL.d[campo][k] = n; else delete PL.d[campo][k]; plResumen(); }
+        function plTab(t) { PL.tab = t; pintarPlanner(); }
+        function plEquitativo() {
+            const ps = state.catalogo, g = PL.d.global || 0; if (!ps.length) return showToast('No hay productos para distribuir.', 'error'); if (!(g > 0)) return showToast('Define primero la meta general.', 'error');
+            const base = Math.floor(g / ps.length), extra = g - base * ps.length; PL.d.productos = {};
+            ps.forEach((p, i) => { const v = base + (i < extra ? 1 : 0); if (v > 0) PL.d.productos[p.id] = v; }); PL.tab = 'PRODUCTO'; pintarPlanner();
+        }
+        function plLimpiar() { PL.d.productos = {}; pintarPlanner(); }
+        function pintarPlanner() {
+            const esDia = MET.modo === 'DIA', campo = PL_CAMPO[PL.tab], filas = plNiveles(PL.tab);
+            const tabs = [['PRODUCTO', 'Productos'], ['CATEGORIA', 'Categorías'], ['GRUPO', 'Grupos'], ['NICHO', 'Nichos']];
+            abrirModal(`Planner · ${esDia ? 'meta diaria ' + MET.fecha : 'meta de ' + mesLabel(claveMeta())}`, `<form onsubmit="guardarPlanner(event)" class="space-y-5">
+              <div><label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">Meta general ${esDia ? 'del día' : 'del mes'} (unidades)</label><input id="plan-global" type="number" min="0" step="1" value="${PL.d.global || ''}" oninput="PL.d.global=Math.max(0,parseInt(this.value)||0);plResumen()" class="input-premium" placeholder="Ej: 120"></div>
+              <div class="flex flex-wrap items-center gap-2">${tabs.map(([k, l]) => `<button type="button" onclick="plTab('${k}')" class="px-4 py-2 rounded-xl text-xs font-black ${PL.tab === k ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">${l}</button>`).join('')}
+                ${PL.tab === 'PRODUCTO' ? `<button type="button" onclick="plEquitativo()" class="ml-auto px-4 py-2 rounded-xl text-xs font-black bg-indigo-50 text-indigo-600 hover:bg-indigo-100">Repartir equitativamente</button><button type="button" onclick="plLimpiar()" class="px-3 py-2 rounded-xl text-xs font-black text-slate-500 hover:bg-slate-100">Limpiar</button>` : ''}</div>
+              <p id="plan-resumen" class="text-xs font-bold text-slate-500 bg-slate-50 rounded-xl px-4 py-2.5"></p>
+              <div class="grid sm:grid-cols-2 gap-3 max-h-[40vh] overflow-auto custom-scrollbar pr-1">${filas.map(f => `<label class="flex items-center gap-3 bg-slate-50 rounded-2xl px-4 py-2.5"><span class="flex-1 min-w-0"><span class="block text-sm font-bold text-slate-700 truncate">${esc(f.l)}</span><span class="block text-[10px] font-bold text-slate-400 truncate">${esc(f.s)}</span></span><input type="number" min="0" step="1" value="${PL.d[campo][f.k] || ''}" oninput="plVal('${campo}',this.dataset.k,this.value)" data-k="${esc(f.k)}" aria-label="Meta ${esc(f.l)}" class="w-20 input-premium !py-2 !px-3 !text-sm text-center"></label>`).join('') || '<p class="col-span-full text-sm font-bold text-slate-400 py-6 text-center">No hay productos registrados.</p>'}</div>
               <button type="submit" class="${BTN_DARK} w-full !py-4">Guardar metas</button></form>`);
+            plResumen();
         }
         function guardarPlanner(e) {
-            e.preventDefault(); const g = parseInt($id('plan-global').value) || 0, prods = {};
-            document.querySelectorAll('.plan-prod').forEach(i => { const v = parseInt(i.value) || 0; if (v > 0) prods[i.dataset.pid] = v; });
-            state.metasGlobales = state.metasGlobales || {}; state.metasGlobales[mesActual()] = { global: g, productos: prods };
+            e.preventDefault(); const d = PL.d, asig = sumBy(Object.values(d.productos), v => v);
+            if (d.global > 0 && asig > d.global) return showToast(`La suma por producto (${asig}) excede la meta general (${d.global}).`, 'error');
+            const lim = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v > 0));
+            state.metasGlobales = state.metasGlobales || {}; state.metasGlobales[claveMeta()] = { global: d.global || 0, productos: lim(d.productos), nichos: lim(d.nichos), grupos: lim(d.grupos), categorias: lim(d.categorias) };
             persistir(); cerrarModal(); renderMetas(); showToast('Metas guardadas.');
         }
 
-        /* ── CRM B2B ── */
+        
         function renderCRM() {
             const grid = $id('crm-grid'); if (!grid) return;
             grid.className = 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5';
             grid.innerHTML = state.clientes.length ? state.clientes.map(c => {
-                const vs = state.ventas.filter(v => v.cliente === c.nombre), vol = sumBy(vs, v => v.total), ult = vs.map(v => String(v.fecha).slice(0, 10)).sort().pop();
+                const vs = state.ventas.filter(v => v.cliente === c.nombre), total = sumBy(vs, v => v.total), ult = vs.map(v => String(v.fecha).slice(0, 10)).sort().pop();
                 return `<div class="${CARD} p-7 flex flex-col gap-4"><div class="flex items-start gap-4"><div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 font-black text-lg flex items-center justify-center shrink-0">${esc(c.nombre.slice(0, 1).toUpperCase())}</div><div class="min-w-0 flex-1"><p class="font-black text-lg text-slate-800 truncate">${esc(c.nombre)}</p><p class="text-xs font-bold text-slate-400 truncate">${esc(c.contacto || 'Sin contacto')}${c.telefono ? ' · ' + esc(c.telefono) : ''}</p></div></div>
-                  <div class="grid grid-cols-2 gap-3"><div class="bg-slate-50 rounded-2xl p-4"><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Volumen histórico</p><p class="text-lg font-black text-slate-800 whitespace-nowrap">${rd(vol)}</p></div><div class="bg-slate-50 rounded-2xl p-4"><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Límite de crédito</p><p class="text-lg font-black text-slate-800 whitespace-nowrap">${rd(c.limite || 0)}</p></div></div>
-                  <p class="text-xs font-bold text-slate-500">${vs.length} pedido${vs.length === 1 ? '' : 's'}${ult ? ' · última compra ' + ult : ''}</p>
-                  <div class="flex gap-2 mt-auto"><button type="button" onclick="abrirModalCRM('${esc(c.id)}')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm py-2.5 rounded-xl">Editar</button><button type="button" onclick="eliminarCliente('${esc(c.id)}')" class="px-4 bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-sm py-2.5 rounded-xl">Eliminar</button></div></div>`;
-            }).join('') : '<p class="col-span-full text-center py-16 font-bold text-slate-400">Aún no hay clientes B2B.</p>';
+                  <div class="grid grid-cols-2 gap-3"><div class="bg-slate-50 rounded-2xl p-4"><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total comprado</p><p class="text-lg font-black text-slate-800 whitespace-nowrap">${rd(total)}</p></div><div class="bg-slate-50 rounded-2xl p-4"><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Compras</p><p class="text-lg font-black text-slate-800 whitespace-nowrap">${vs.length}</p></div></div>
+                  <p class="text-xs font-bold text-slate-500">${ult ? 'Última compra ' + ult : 'Aún sin compras'}</p>
+                  <div class="flex gap-2 mt-auto"><button type="button" onclick="abrirHistorialCliente('${esc(c.id)}')" class="flex-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 font-black text-sm py-2.5 rounded-xl">Historial</button><button type="button" onclick="abrirModalCRM('${esc(c.id)}')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm py-2.5 rounded-xl">Editar</button><button type="button" onclick="eliminarCliente('${esc(c.id)}')" class="px-4 bg-rose-50 hover:bg-rose-100 text-rose-600 font-black text-sm py-2.5 rounded-xl">Eliminar</button></div></div>`;
+            }).join('') : '<p class="col-span-full text-center py-16 font-bold text-slate-400">Aún no hay clientes registrados.</p>';
+        }
+        function abrirHistorialCliente(id) {
+            const c = state.clientes.find(x => x.id === id); if (!c) return;
+            const vs = state.ventas.filter(v => v.cliente === c.nombre).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || String(b.id).localeCompare(String(a.id))), total = sumBy(vs, v => v.total);
+            abrirModal(`Historial de compras · ${c.nombre}`, `<div class="grid grid-cols-2 gap-3 mb-5"><div class="bg-slate-50 rounded-2xl p-4"><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total comprado</p><p class="text-xl font-black text-slate-800">${rd(total)}</p></div><div class="bg-slate-50 rounded-2xl p-4"><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Compras</p><p class="text-xl font-black text-slate-800">${vs.length}</p></div></div>
+              <div class="overflow-auto custom-scrollbar max-h-[50vh]"><table class="w-full text-left text-sm min-w-[560px]"><thead class="text-[10px] text-slate-400 uppercase tracking-widest bg-slate-50 sticky top-0"><tr><th class="px-4 py-3 font-black">Fecha</th><th class="px-4 py-3 font-black">Ticket</th><th class="px-4 py-3 font-black">Artículos</th><th class="px-4 py-3 font-black text-right">Total</th></tr></thead><tbody class="divide-y divide-slate-100">${vs.map(v => `<tr><td class="px-4 py-3 font-bold text-slate-600 whitespace-nowrap">${esc(String(v.fecha).slice(0, 10))}</td><td class="px-4 py-3 text-[11px] font-bold text-slate-400">${esc(v.id)}</td><td class="px-4 py-3 text-xs font-bold text-slate-500">${(v.detalle || []).map(d => `${d.cantidad}× ${esc(d.nombre)}`).join(', ')}</td><td class="px-4 py-3 text-right font-black text-slate-800 whitespace-nowrap">${rd(v.total)}</td></tr>`).join('') || '<tr><td colspan="4" class="px-4 py-8 text-center font-bold text-slate-400">Este cliente aún no tiene compras.</td></tr>'}</tbody></table></div>`, 'max-w-3xl');
         }
         function abrirModalCRM(id) {
-            const c = state.clientes.find(x => x.id === id) || { nombre: '', contacto: '', telefono: '', email: '', limite: 0 };
+            const c = state.clientes.find(x => x.id === id) || { nombre: '', contacto: '', telefono: '', email: '' };
             const f = (lbl, i, v, t = 'text', extra = '') => `<div><label class="block text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">${lbl}</label><input id="${i}" type="${t}" value="${esc(v)}" ${extra} class="input-premium"></div>`;
-            abrirModal(id ? 'Editar cliente B2B' : 'Registrar cliente B2B', `<form onsubmit="guardarCliente(event)" class="space-y-4"><input type="hidden" id="crm-id" value="${esc(id || '')}">${f('Empresa / Nombre', 'crm-nombre', c.nombre, 'text', 'required')}<div class="grid sm:grid-cols-2 gap-4">${f('Contacto', 'crm-contacto', c.contacto)}${f('Teléfono', 'crm-telefono', c.telefono)}</div>${f('Correo', 'crm-email', c.email, 'email')}${f('Límite de crédito (RD$)', 'crm-limite', c.limite || '', 'number', 'min="0" step="0.01"')}<button type="submit" class="${BTN_DARK} w-full !py-4">Guardar cliente</button></form>`, 'max-w-xl');
+            abrirModal(id ? 'Editar cliente' : 'Registrar cliente', `<form onsubmit="guardarCliente(event)" class="space-y-4"><input type="hidden" id="crm-id" value="${esc(id || '')}">${f('Empresa / Nombre', 'crm-nombre', c.nombre, 'text', 'required')}<div class="grid sm:grid-cols-2 gap-4">${f('Contacto', 'crm-contacto', c.contacto)}${f('Teléfono', 'crm-telefono', c.telefono)}</div>${f('Correo', 'crm-email', c.email, 'email')}<button type="submit" class="${BTN_DARK} w-full !py-4">Guardar cliente</button></form>`, 'max-w-xl');
         }
         function guardarCliente(e) {
             e.preventDefault(); const id = $id('crm-id').value, nombre = $id('crm-nombre').value.trim(); if (!nombre) return;
             if (state.clientes.some(c => c.nombre.toLowerCase() === nombre.toLowerCase() && c.id !== id)) return showToast('Ya existe un cliente con ese nombre.', 'error');
-            const obj = { id: id || `CLI-${Date.now().toString().slice(-6)}`, nombre, contacto: $id('crm-contacto').value.trim(), telefono: $id('crm-telefono').value.trim(), email: $id('crm-email').value.trim(), limite: parseFloat($id('crm-limite').value) || 0 };
+            const obj = { id: id || `CLI-${Date.now().toString().slice(-6)}`, nombre, contacto: $id('crm-contacto').value.trim(), telefono: $id('crm-telefono').value.trim(), email: $id('crm-email').value.trim() };
             const i = state.clientes.findIndex(c => c.id === id); if (i >= 0) state.clientes[i] = obj; else state.clientes.push(obj);
             persistir(); cerrarModal(); renderAll(); showToast('Cliente guardado.');
         }
@@ -2352,7 +2587,7 @@
                 ['CLI-1', 'Armería Central', 'Rafael Peña', '809-555-0101', 'compras@armeriacentral.example', 150000], ['CLI-2', 'Club de Tiro Los Pinos', 'Marta Díaz', '809-555-0102', 'club@lospinos.example', 80000],
                 ['CLI-3', 'Seguridad Integral del Caribe', 'Luis Mejía', '809-555-0103', 'logistica@sic.example', 120000], ['CLI-4', 'Outdoor Caribe', 'Ana Ureña', '809-555-0104', 'ventas@outdoorcaribe.example', 60000],
                 ['CLI-5', 'Tienda Militar Express', 'Carlos Rosario', '809-555-0105', 'info@tmexpress.example', 90000]
-            ].map(([id, nombre, contacto, telefono, email, limite]) => ({ id, nombre, contacto, telefono, email, limite }));
+            ].map(([id, nombre, contacto, telefono, email]) => ({ id, nombre, contacto, telefono, email }));
             // campañas y anuncios
             state.campanas = [
                 { id: 'MKT-1', nombre: 'Lanzamiento Gorras Operator', objetivo: 'Posicionar la línea de gorras tácticas', presupuesto: 0, estado: 'Activa', horas: 24, notas: 'Foco en Instagram y Facebook.', nicho: T },
@@ -2405,7 +2640,7 @@
             }
             const mes = hoy.toISOString().slice(0, 7);
             state.metasGlobales = { [mes]: { global: 150, productos: { P01: 12, P03: 10, P09: 6, P14: 12, P16: 8, P05: 20 } } };
-            state.categoriasGastos = ['Operativo', 'Marketing', 'Logística', 'Nómina', 'Servicios Públicos', 'Mantenimiento'];
+            state.categoriasGastos = ['Operativo', 'Marketing', 'Logística']; state.naturalezasGasto = ['Nómina', 'Servicios públicos', 'Publicidad', 'Transporte', 'Otros'];
         }
 
     </script>
