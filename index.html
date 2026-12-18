@@ -189,6 +189,10 @@ header.absolute{z-index:var(--z-header)}
 #crm-grid>div,#campanas-grid>div{padding:clamp(.9rem,.7rem + .6vw,1.3rem)!important}
 #view-agenda>div>div:nth-child(2){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,9.5rem),1fr));gap:var(--gap)}
 #view-agenda>div>div:nth-child(2)>div{padding:.8rem 1rem!important;min-height:0}
+#modal-generico #mg-box.kardex-full{width:100vw!important;max-width:100vw!important;height:100vh;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;border:0}
+#modal-generico:has(.kardex-full){padding:0!important;align-items:stretch!important}
+#modal-generico #mg-box.kardex-full #mg-body{flex:1;min-height:0;overflow:auto}
+.kd-scroll{max-height:calc(100dvh - 11.5rem)}
 #agenda-view-kanban.hidden,#agenda-view-timeline.hidden{display:none!important}
 #timeline-container>div>div:first-child{padding-right:1.25rem!important}
 #timeline-container>div>div:first-child>div.absolute{right:-4px!important;left:auto!important}
@@ -3362,7 +3366,7 @@ body{height:100vh;height:100dvh;width:100%}
         function abrirKardexGeneral(){abrirKardex(null);}
         function procesarKardex(id){
             const title=id?'Kardex · '+(prodPorId(id)?.nombre||id):'Kardex de inventario';
-            activeKardexProdId=id||null;kardexFiltros={producto:id||'',desde:'',hasta:'',lote:'',tipo:'ALL'};abrirModal(title,`<div id="kd-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3"></div><p id="kd-alerta" class="text-xs font-bold text-amber-700 mb-2"></p><div class="overflow-auto max-h-[50vh] custom-scrollbar rounded-2xl border border-slate-200"><table class="w-full text-left refine-table whitespace-nowrap min-w-[1100px]"><thead><tr><th colspan="3" class="text-center">Movimiento</th><th colspan="3" class="text-center !text-emerald-700 !bg-emerald-50">Entradas</th><th colspan="3" class="text-center !text-rose-700 !bg-rose-50">Salidas</th><th colspan="4" class="text-center !bg-slate-100">Existencias</th></tr><tr><th>Fecha / Ref.</th><th>Producto / detalle</th><th>Lote / vencimiento</th>${['emerald','rose','slate'].map(c=>['Cantidad','Costo unitario','Total'].map(t=>`<th class="text-right ${c==='emerald'?'!bg-emerald-50':c==='rose'?'!bg-rose-50':'!bg-slate-100'}">${t}</th>`).join('')).join('')}<th class="text-right !bg-slate-100">Saldo lote</th></tr></thead><tbody id="kd-body"></tbody><tfoot id="kd-total" class="bg-slate-100 font-bold"></tfoot></table></div>`,'max-w-[96vw]');filtrarKardex();
+            activeKardexProdId=id||null;kardexFiltros={producto:id||'',desde:'',hasta:'',lote:'',tipo:'ALL'};abrirModal(title,`<div id="kd-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3"></div><p id="kd-alerta" class="text-xs font-bold text-amber-700 mb-2"></p><div class="overflow-auto kd-scroll custom-scrollbar rounded-2xl border border-slate-200"><table class="w-full text-left refine-table whitespace-nowrap min-w-[1100px]"><thead><tr><th colspan="3" class="text-center">Movimiento</th><th colspan="3" class="text-center !text-emerald-700 !bg-emerald-50">Entradas</th><th colspan="3" class="text-center !text-rose-700 !bg-rose-50">Salidas</th><th colspan="4" class="text-center !bg-slate-100">Existencias</th></tr><tr><th>Fecha / Ref.</th><th>Producto / detalle</th><th>Lote / vencimiento</th>${['emerald','rose','slate'].map(c=>['Cantidad','Costo unitario','Total'].map(t=>`<th class="text-right ${c==='emerald'?'!bg-emerald-50':c==='rose'?'!bg-rose-50':'!bg-slate-100'}">${t}</th>`).join('')).join('')}<th class="text-right !bg-slate-100">Saldo lote</th></tr></thead><tbody id="kd-body"></tbody><tfoot id="kd-total" class="bg-slate-100 font-bold"></tfoot></table></div>`,'kardex-full');filtrarKardex();
         }
         function datosKardex(){
             const f=kardexFiltros, all=movimientos(f.producto||null), saldos=new Map(), ls=new Map(), incompletos=new Set(all.filter(m=>m.sinLote).map(m=>m.prod));
