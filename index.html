@@ -193,6 +193,22 @@ header.absolute{z-index:var(--z-header)}
 #modal-generico:has(.kardex-full){padding:0!important;align-items:stretch!important}
 #modal-generico #mg-box.kardex-full #mg-body{flex:1;min-height:0;overflow:auto}
 .kd-scroll{max-height:calc(100dvh - 11.5rem)}
+/* ── Menú reducido: carril de iconos en cápsulas ── */
+.nav-group{display:contents}
+@media (min-width:1024px){
+  .nav-collapsed #sidebar{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:visible!important}
+  .nav-collapsed #sidebar>div:first-child{display:none!important}
+  .nav-collapsed #sidebar nav{padding:0!important;margin:0!important;gap:12px!important;align-items:center;overflow-x:hidden}
+  .nav-collapsed #sidebar nav>div.text-\[10px\]{display:none!important}
+  .nav-collapsed #sidebar .nav-group{isolation:isolate;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-1)}
+  .nav-collapsed #sidebar nav button{width:44px!important;height:44px;min-height:44px!important;padding:0!important;border-radius:50%!important;justify-content:center;gap:0!important}
+  .nav-collapsed #sidebar nav button .nav-bg{border-radius:50%!important}
+  .nav-collapsed #sidebar nav button:not(.text-white):hover{background:var(--surface-3)}
+  .nav-collapsed #sidebar>div:last-child{margin:12px auto 0!important;width:60px;padding:8px!important;border:1px solid var(--line)!important;border-radius:999px;background:var(--surface);box-shadow:var(--sh-1)}
+  .nav-collapsed #sidebar>div:last-child button{width:44px!important;height:44px;padding:0!important;border:0!important;background:transparent!important;border-radius:50%!important;justify-content:center;gap:0!important}
+  .nav-collapsed #sidebar>div:last-child button>div:last-child{display:none!important}
+  .nav-collapsed #sidebar>div:last-child button>div:first-child{width:40px!important;height:40px!important;border-radius:50%!important}
+}
 #agenda-view-kanban.hidden,#agenda-view-timeline.hidden{display:none!important}
 #timeline-container>div>div:first-child{padding-right:1.25rem!important}
 #timeline-container>div>div:first-child>div.absolute{right:-4px!important;left:auto!important}
@@ -3520,6 +3536,20 @@ body{height:100vh;height:100dvh;width:100%}
   window.toggleNavCollapse = () => { const c = document.body.classList.toggle('nav-collapsed'); store.set('elbien_nav', c ? '1' : '0'); const b = $q('#nav-collapse'); if (b) { b.setAttribute('aria-pressed', String(c)); b.setAttribute('aria-label', c ? 'Expandir menú lateral' : 'Contraer menú lateral'); b.title = b.getAttribute('aria-label'); } };
 
   /* ── Vistas de pantalla completa en escritorio: zonas de desplazamiento contextual ── */
+  function groupNav() {
+    const nav = $q('#sidebar nav'); if (!nav || nav.querySelector('.nav-group')) return;
+    let g = null;
+    [...nav.children].forEach(el => {
+      if (el.tagName === 'DIV') { g = null; return; }
+      if (el.tagName === 'BUTTON') {
+        if (!g) { g = document.createElement('div'); g.className = 'nav-group'; nav.insertBefore(g, el); }
+        g.appendChild(el);
+        const sp = el.querySelector('span'); const t = sp ? sp.textContent.trim() : '';
+        if (t) { el.setAttribute('title', t); if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', t); }
+      }
+    });
+    const d = $q('#sidebar>div:last-child button'); if (d) { d.setAttribute('title', 'Datos de demostración: restablecer'); d.setAttribute('aria-label', 'Restablecer datos de demostración'); }
+  }
   function markLayout() {
     ['inventario', 'ventas', 'agenda', 'catalogo', 'finanzas', 'crm', 'campanas'].forEach(v => { const e = document.getElementById('view-' + v); if (e) e.classList.add('fit'); });
     const grow = (sel) => { const e = $q(sel); if (e) e.classList.add('fit-grow'); };
@@ -3612,7 +3642,7 @@ body{height:100vh;height:100dvh;width:100%}
 
   /* ── Arranque ── */
   document.addEventListener('DOMContentLoaded', () => {
-    markLayout(); setHeader(($q('.view-section.active') || {id: 'view-dashboard'}).id.replace('view-', '')); applyTheme(root.dataset.theme || 'light', false);
+    groupNav(); markLayout(); setHeader(($q('.view-section.active') || {id: 'view-dashboard'}).id.replace('view-', '')); applyTheme(root.dataset.theme || 'light', false);
     if (store.get('elbien_nav') === '1' && innerWidth >= 1024) window.toggleNavCollapse();
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     addEventListener('resize', schedule, { passive: true }); schedule(); setTimeout(schedule, 300);
