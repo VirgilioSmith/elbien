@@ -241,10 +241,11 @@ header.absolute{z-index:var(--z-header)}
 .prov-find{flex:1;min-width:12rem;max-width:22rem}
 .prov-tags{display:flex;flex-wrap:wrap;gap:.35rem}.prov-tags span{font-size:var(--fs-xs);font-weight:800;padding:.15rem .55rem;border-radius:999px;background:var(--brand-soft);color:var(--brand-ink)}
 .prov-off{opacity:.78}
+#prov-grid .mk-card-kpis .big dd{font-size:var(--fs-lg);white-space:nowrap}
 #prov-grid .mk-actions{flex-wrap:wrap}#prov-grid .mk-actions button{white-space:nowrap}#prov-grid .mk-actions button.pri{flex:1 1 7rem}
 #prov-grid>article{padding:clamp(.9rem,.7rem + .6vw,1.3rem)}
 #view-proveedores .mk-kpi dd{white-space:normal}
-@media(min-width:900px){#prov-kpis{grid-template-columns:repeat(4,1fr)}}
+
 #view-proveedores button.bg-slate-900{display:inline-flex;flex-direction:row;align-items:center;gap:.5rem;white-space:nowrap}
 #agenda-view-kanban.hidden,#agenda-view-timeline.hidden{display:none!important}
 #timeline-container>div>div:first-child{padding-right:1.25rem!important}
@@ -3513,18 +3514,17 @@ function renderProveedores() {
   const lbl = periodo === 'ALL' ? 'Histórico' : mesLabel(periodo);
   $id('prov-kpis').innerHTML = `
     <div class="mk-kpi"><dt>Proveedores activos</dt><dd>${activos.length}</dd><dd class="mk-note">${filas.length - activos.length} inactivo${filas.length - activos.length === 1 ? '' : 's'}</dd></div>
-    <div class="mk-kpi hero"><dt>Gastado con proveedores</dt><dd>${rd(total)}</dd><dd class="mk-note">${esc(lbl)}${sinProv ? ' · sin proveedor: ' + rd(sinProv) : ''}</dd></div>
-    <div class="mk-kpi"><dt>Deuda pendiente</dt><dd class="${deudaT > 0 ? 'warn' : ''}">${rd(deudaT)}</dd><dd class="mk-note">Compras a crédito por pagar</dd></div>
-    <div class="mk-kpi"><dt>Mayor dependencia</dt><dd style="font-size:var(--fs-lg)">${top && top.gasto > 0 ? esc(top.p.nombre) : '—'}</dd><dd class="mk-note">${top && top.gasto > 0 && total ? pctTxt(100 * top.gasto / total) + ' del gasto' : 'Sin gasto en el período'}</dd></div>`;
+    <div class="mk-kpi hero"><dt>Gastado en proveedores</dt><dd>${rd(total)}</dd><dd class="mk-note">${esc(lbl)}</dd></div>
+    <div class="mk-kpi"><dt>Mayor gasto</dt><dd style="font-size:var(--fs-lg)">${top && top.gasto > 0 ? esc(top.p.nombre) : '—'}</dd><dd class="mk-note">${top && top.gasto > 0 && total ? pctTxt(100 * top.gasto / total) + ' del gasto en proveedores' : 'Sin gasto en el período'}</dd></div>`;
   const cnt = { ACT: activos.length, INA: filas.length - activos.length, ALL: filas.length };
   $id('prov-tools').innerHTML = `<div class="mk-chips" role="group" aria-label="Filtrar proveedores">${[['ACT', 'Activos'], ['INA', 'Inactivos'], ['ALL', 'Todos']].map(([k, l]) => `<button type="button" class="mk-chip" aria-pressed="${PV.est === k}" onclick="PV.est='${k}';renderProveedores()">${l} (${cnt[k]})</button>`).join('')}</div>
     <div class="prov-find"><label class="sr-only" for="prov-q">Buscar proveedor</label><input id="prov-q" type="search" value="${esc(PV.q)}" placeholder="Buscar proveedor…" class="input-premium !py-2" oninput="PV.q=this.value;renderProveedores(true)"></div>
-    <label class="mk-sort">Ordenar por<select onchange="PV.orden=this.value;renderProveedores()">${[['gasto', 'Mayor gasto'], ['deuda', 'Mayor deuda'], ['reciente', 'Más reciente'], ['nombre', 'Nombre (A–Z)']].map(([v, l]) => `<option value="${v}"${PV.orden === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
+    <label class="mk-sort">Ordenar por<select onchange="PV.orden=this.value;renderProveedores()">${[['gasto', 'Mayor gasto'], ['reciente', 'Más reciente'], ['nombre', 'Nombre (A–Z)']].map(([v, l]) => `<option value="${v}"${PV.orden === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
   const q = PV.q.trim().toLowerCase();
   let list = filas.filter(f => (PV.est === 'ALL' || (PV.est === 'ACT') === (f.p.activo !== false)) && (!q || f.p.nombre.toLowerCase().includes(q)));
   const ord = { gasto: (a, b) => b.gasto - a.gasto, deuda: (a, b) => b.deuda - a.deuda, reciente: (a, b) => b.ultimo.localeCompare(a.ultimo), nombre: (a, b) => a.p.nombre.localeCompare(b.p.nombre, 'es') }[PV.orden];
   list.sort(ord);
-  if (!filas.length) { grid.innerHTML = '<div class="mk-empty"><b>Aún no hay proveedores</b>Registra tu primer proveedor para seguir compras, gastos y deudas.</div>'; return; }
+  if (!filas.length) { grid.innerHTML = '<div class="mk-empty"><b>Aún no hay proveedores</b>Registra tu primer proveedor para ver cuánto gastas en él.</div>'; return; }
   if (!list.length) { grid.innerHTML = '<div class="mk-empty"><b>Sin resultados</b>Cambia el filtro o la búsqueda.</div>'; return; }
   const max = Math.max(...filas.map(f => f.gasto), 1);
   grid.innerHTML = list.map(f => {
@@ -3533,12 +3533,10 @@ function renderProveedores() {
       <div class="mk-card-top"><div style="min-width:0"><span class="mk-estado ${ina ? 'Archivada' : 'Activa'}">${ina ? 'Inactivo' : 'Activo'}</span><h3>${esc(p.nombre)}</h3><p class="mk-meta">${f.ultimo ? 'Último movimiento: ' + esc(f.ultimo) : 'Sin movimientos aún'}</p></div></div>
       ${f.tipos.length ? `<div class="prov-tags">${f.tipos.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
       <dl class="mk-card-kpis">
-        <div><dt>Gastado</dt><dd>${rd(f.gasto)}</dd></div>
-        <div><dt>Movimientos</dt><dd>${f.n}</dd></div>
-        <div><dt>En inventario</dt><dd>${rd(f.inv)}</dd></div>
-        <div><dt>Deuda pendiente</dt><dd class="${f.deuda > 0 ? 'neg' : ''}">${rd(f.deuda)}</dd></div>
+        <div class="big"><dt>Gastado</dt><dd>${rd(f.gasto)}</dd></div>
+        <div class="big"><dt>Movimientos</dt><dd>${f.n}</dd></div>
       </dl>
-      <div class="mk-share">${pctTxt(f.gasto / max * 100)} del proveedor con más gasto<div class="mk-share-track"><i style="width:${(f.gasto / max * 100).toFixed(1)}%"></i></div></div>
+      <div class="mk-share">${total ? pctTxt(f.gasto / total * 100) : '0%'} del gasto en proveedores<div class="mk-share-track"><i style="width:${(total ? f.gasto / total * 100 : 0).toFixed(1)}%"></i></div></div>
       <div class="mk-actions">
         <button type="button" class="pri" data-id="${esc(p.id)}" onclick="historialProveedor(this.dataset.id)"><i data-lucide="history" class="w-4 h-4" aria-hidden="true"></i>Historial</button>
         <button type="button" data-id="${esc(p.id)}" onclick="proveedorGastoRango=(periodo==='ALL'?String(new Date().getFullYear()):periodo);detalleGastosProveedor(this.dataset.id)">Gastos</button>
@@ -3750,7 +3748,7 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
     dashboard: ['Inteligencia financiera', 'Resultado del negocio por nicho, posición patrimonial y evolución anual'], metas: ['Metas', 'Objetivos de venta, avance y ritmo diario'],
     inventario: ['Inventario', 'Existencias, costos y movimientos por lote'], catalogo: ['Productos', 'Alta y consulta del catálogo · parte de Inventario'], activos: ['Activos', 'Lo que posees: efectivo, inventario, bienes, equipos e inversiones'],
     ventas: ['Terminal POS', 'Venta rápida, entregas y origen publicitario'], agenda: ['Agenda y logística', 'Entregas y seguimiento operativo'], crm: ['Clientes', 'Historial de compras e importe total por cliente'],
-    proveedores: ['Proveedores', 'Compras, gasto por proveedor y deudas pendientes'], campanas: ['Marketing y ROI', 'Campañas, subcampañas, inversión y retorno'], gastos: ['Distribución de Ingresos', 'Egresos por categoría, concepto y mes'], finanzas: ['Egresos', 'Compras de inventario y gastos operativos'], pasivos: ['Pasivos', 'Lo que debes: préstamos, tarjetas, financiamientos y obligaciones']
+    proveedores: ['Proveedores', 'Cuánto gastas en cada proveedor'], campanas: ['Marketing y ROI', 'Campañas, subcampañas, inversión y retorno'], gastos: ['Distribución de Ingresos', 'Egresos por categoría, concepto y mes'], finanzas: ['Egresos', 'Compras de inventario y gastos operativos'], pasivos: ['Pasivos', 'Lo que debes: préstamos, tarjetas, financiamientos y obligaciones']
   };
   function setHeader(v) { const h = HEAD[v]; if (!h) return; const t = $q('#page-title'), s = $q('#page-sub'); if (t) t.textContent = h[0]; if (s) s.textContent = h[1]; document.title = h[0] + ' · El Bien.'; }
   if (typeof window.navigate === 'function') { const _n = window.navigate; window.navigate = function (v) { const act = $q('.view-section.active'); if (!act || act.id !== 'view-' + v) { const d = new Date(), mes = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), sel = $q('#month-filter'); if (typeof periodo !== 'undefined' && periodo !== mes) { periodo = mes; if (sel) sel.value = mes; } } const r = _n.apply(this, arguments); setHeader(v); return r; }; }
