@@ -209,6 +209,33 @@ header.absolute{z-index:var(--z-header)}
   .nav-collapsed #sidebar>div:last-child button>div:last-child{display:none!important}
   .nav-collapsed #sidebar>div:last-child button>div:first-child{width:40px!important;height:40px!important;border-radius:50%!important}
 }
+@media (max-width:640px){
+  .kd-scroll{max-height:none!important;border:0!important;border-radius:0!important;overflow:visible!important}
+  .kd-scroll table{min-width:0!important;display:block;white-space:normal!important}
+  .kd-scroll thead{display:none}.kd-scroll tbody,.kd-scroll tfoot{display:block}
+  #kd-body tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;padding:14px;margin-bottom:10px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface-2)}
+  #kd-body td{display:block;padding:0!important;border:0!important;background:transparent!important;text-align:left!important;min-width:0}
+  #kd-body td:nth-child(1){grid-column:1}#kd-body td:nth-child(3){grid-column:2;text-align:right!important}
+  #kd-body td:nth-child(2){grid-column:1/-1;padding-bottom:8px!important;border-bottom:1px solid var(--line)!important}
+  #kd-body td[data-off],#kd-body td:empty{display:none}
+  #kd-body td[data-l]::before{content:attr(data-l);display:block;font-size:.66rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-bottom:1px}
+  #kd-body td.font-black{grid-column:1/-1}
+  #kd-total tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;padding:14px;border:1px solid var(--brand-line);border-radius:var(--r-lg);background:var(--brand-soft)}
+  #kd-total td{display:block;padding:0!important;border:0!important;text-align:left!important}
+  #kd-total td:first-child{grid-column:1/-1;font-weight:900}#kd-total td:empty{display:none}#kd-total td:last-child{grid-column:1/-1}
+}
+/* Evolución de egresos */
+.expense-trend{height:15rem;align-items:stretch;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),var(--line) calc(25% - 1px),var(--line) 25%);border-bottom:1px solid var(--line-strong)}
+.expense-trend button{justify-content:flex-end}
+.expense-trend-track{height:auto;flex:1;position:relative}
+.expense-trend-val{font-size:.62rem;font-weight:800;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums;min-height:.9rem}
+.expense-trend-bar{background:var(--brand-line);transition:height .4s var(--ease),background var(--dur-1)}
+.expense-trend button[aria-pressed=true] .expense-trend-val{color:var(--brand-ink)}
+.expense-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.expense-stats div{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:.6rem .75rem;min-width:0}
+.expense-stats dt{font-size:var(--fs-xs);font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:0}
+.expense-stats dd{margin:2px 0 0;font-weight:900;color:var(--ink);font-size:var(--fs-sm);font-variant-numeric:tabular-nums;overflow-wrap:normal}
+.expense-sub{display:block;font-size:var(--fs-xs);color:var(--mute);font-weight:700;text-transform:capitalize}
 #agenda-view-kanban.hidden,#agenda-view-timeline.hidden{display:none!important}
 #timeline-container>div>div:first-child{padding-right:1.25rem!important}
 #timeline-container>div>div:first-child>div.absolute{right:-4px!important;left:auto!important}
@@ -3300,7 +3327,9 @@ body{height:100vh;height:100dvh;width:100%}
             $id('gastos-detalle-body').innerHTML=list.map(e=>`<tr><td>${esc(String(e.fecha).slice(0,10))}</td><td class="whitespace-normal min-w-[130px]">${esc(e.concepto||'Sin concepto')}</td><td>${esc(nombreProveedorEgreso(e))}</td><td class="money">${rd(e.monto)}</td></tr>`).join('')||'<tr><td colspan="4" class="py-8 text-center text-slate-500">Sin gastos en este período.</td></tr>';
             const vals=tipo?filas.find(r=>r.key===key).values:totales,max=Math.max(1,...vals);
             $id('gastos-evolucion-sub').textContent=(tipo?.label||'Todas las categorías')+' · '+year;
-            $id('gastos-evolucion').innerHTML=months.map((m,i)=>`<button type="button" aria-pressed="${m===rango}" aria-label="${esc(mesLabel(m))}: ${rd(vals[i])}" title="${esc(mesLabel(m))}: ${rd(vals[i])}" data-key="${esc(key)}" data-period="${m}" onclick="seleccionarEgreso(this.dataset.key,this.dataset.period)"><span class="expense-trend-track"><span class="expense-trend-bar" style="height:${Math.max(0,vals[i]/max*100)}%"></span></span><span class="expense-trend-label">${MESES[Number(m.slice(5,7))-1].slice(0,3)}</span></button>`).join('');
+            $id('gastos-evolucion').innerHTML=months.map((m,i)=>`<button type="button" aria-pressed="${m===rango}" aria-label="${esc(mesLabel(m))}: ${rd(vals[i])}" title="${esc(mesLabel(m))}: ${rd(vals[i])}" data-key="${esc(key)}" data-period="${m}" onclick="seleccionarEgreso(this.dataset.key,this.dataset.period)"><span class="expense-trend-track"><span class="expense-trend-val" aria-hidden="true">${vals[i]>0?(vals[i]>=1000?(vals[i]/1000).toFixed(vals[i]>=10000?0:1)+'k':Math.round(vals[i])):''}</span><span class="expense-trend-bar" style="height:${Math.max(0,vals[i]/max*100)}%"></span></span><span class="expense-trend-label">${MESES[Number(m.slice(5,7))-1].slice(0,3)}</span></button>`).join('');
+            {const nb=t=>t.replace(/ /g,'\u00a0'),tot=sumBy(vals,x=>x),act=vals.filter(x=>x>0),pk=vals.indexOf(Math.max(...vals));let el=$id('gastos-evolucion-stats');if(!el){el=document.createElement('dl');el.id='gastos-evolucion-stats';el.className='expense-stats';$id('gastos-evolucion').after(el);}
+            el.innerHTML=`<div><dt>Total ${year}</dt><dd>${nb(rd(tot))}</dd></div><div><dt>Promedio mensual</dt><dd>${act.length?nb(rd(tot/act.length)):'—'}</dd></div><div><dt>Mes más alto</dt><dd>${tot>0?nb(rd(vals[pk]))+'<span class="expense-sub">'+esc(MESES[Number(months[pk].slice(5,7))-1])+'</span>':'—'}</dd></div>`;}
         }
         function renderEgresos(){
             if(!$id('gastos-resumen'))return;
@@ -3398,7 +3427,7 @@ body{height:100vh;height:100dvh;width:100%}
             $id('kd-alerta').innerText=(f.desde&&f.hasta&&f.desde>f.hasta?'El rango de fechas está invertido. ':'')+(noLote?noLote+' movimientos históricos sin lote verificable. ':'')+(dif?'El historial anterior no concilia con el stock físico: revisar antes de corregir. ':'')+'';
             $id('kd-alerta').className='text-xs font-bold mb-2 '+(dif||noLote?'text-amber-700':'text-emerald-700');
             const r=(n)=>n==null?'—':n;
-            $id('kd-body').innerHTML=rows.map(m=>`<tr><td>${esc(m.fecha)}<p class="text-[10px] text-slate-400 max-w-[145px] truncate" title="${esc(m.ref)}">${esc(m.ref)}</p></td><td><b>${esc(prodPorId(m.prod)?.nombre||m.prod)}</b><p class="text-xs text-slate-500">${esc(m.tipo)}${m.reconstruida?' · FIFO reconstruido':''}</p></td><td>${esc(m.lote)}<p class="text-[10px] ${m.vencimiento&&m.vencimiento<hoyISO()?'text-rose-600':'text-slate-400'}">${esc(m.vencimiento||'Sin vencimiento')}</p></td><td class="money !text-emerald-700">${m.qty>0?m.qty:''}</td><td class="money !text-emerald-700">${m.qty>0?rd(m.costo):''}</td><td class="money !text-emerald-700">${m.qty>0?rd(m.valor):'—'}</td><td class="money !text-rose-700">${m.qty<0?-m.qty:''}</td><td class="money !text-rose-700">${m.qty<0?rd(m.costo):''}</td><td class="money !text-rose-700">${m.qty<0?rd(-m.valor):'—'}</td><td class="money font-black bg-slate-50">${m.saldo}</td><td class="money bg-slate-50">${m.saldo>0?rd(m.saldoValor/m.saldo):'—'}</td><td class="money bg-slate-50">${rd(m.saldoValor)}</td><td class="money bg-slate-50">${r(m.saldoLote)}</td></tr>`).join('')||'<tr><td colspan="13" class="text-center p-8 text-slate-500">Sin movimientos registrados.</td></tr>';
+            $id('kd-body').innerHTML=rows.map(m=>`<tr><td>${esc(m.fecha)}<p class="text-[10px] text-slate-400 max-w-[145px] truncate" title="${esc(m.ref)}">${esc(m.ref)}</p></td><td><b>${esc(prodPorId(m.prod)?.nombre||m.prod)}</b><p class="text-xs text-slate-500">${esc(m.tipo)}${m.reconstruida?' · FIFO reconstruido':''}</p></td><td>${esc(m.lote)}<p class="text-[10px] ${m.vencimiento&&m.vencimiento<hoyISO()?'text-rose-600':'text-slate-400'}">${esc(m.vencimiento||'Sin vencimiento')}</p></td><td class="money !text-emerald-700" data-l="Entrada · cantidad" ${m.qty>0?'':'data-off'}>${m.qty>0?m.qty:''}</td><td class="money !text-emerald-700" data-l="Entrada · costo unit." ${m.qty>0?'':'data-off'}>${m.qty>0?rd(m.costo):''}</td><td class="money !text-emerald-700" data-l="Entrada · total" ${m.qty>0?'':'data-off'}>${m.qty>0?rd(m.valor):'—'}</td><td class="money !text-rose-700" data-l="Salida · cantidad" ${m.qty<0?'':'data-off'}>${m.qty<0?-m.qty:''}</td><td class="money !text-rose-700" data-l="Salida · costo unit." ${m.qty<0?'':'data-off'}>${m.qty<0?rd(m.costo):''}</td><td class="money !text-rose-700" data-l="Salida · total" ${m.qty<0?'':'data-off'}>${m.qty<0?rd(-m.valor):'—'}</td><td class="money font-black bg-slate-50" data-l="Saldo · existencia" >${m.saldo}</td><td class="money bg-slate-50" data-l="Saldo · costo prom." >${m.saldo>0?rd(m.saldoValor/m.saldo):'—'}</td><td class="money bg-slate-50" data-l="Saldo · valor" >${rd(m.saldoValor)}</td><td class="money bg-slate-50" data-l="Saldo del lote" >${r(m.saldoLote)}</td></tr>`).join('')||'<tr><td colspan="13" class="text-center p-8 text-slate-500">Sin movimientos registrados.</td></tr>';
             const ve=sumBy(rows.filter(m=>m.qty>0),m=>m.valor),vs=-sumBy(rows.filter(m=>m.qty<0),m=>m.valor);
             $id('kd-total').innerHTML=`<tr><td colspan="3">Total histórico</td><td class="money text-emerald-700">${entradas}</td><td></td><td class="money text-emerald-700">${rd(ve)}</td><td class="money text-rose-700">${salidas}</td><td></td><td class="money text-rose-700">${rd(vs)}</td><td colspan="4" class="text-right">Existencia actual: ${existencia} · ${rd(valor)}</td></tr>`;
 
