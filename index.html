@@ -180,7 +180,7 @@ header.absolute{z-index:var(--z-header)}
 #view-dashboard>div>div:first-child{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:var(--gap)}
 #view-dashboard>div>div:first-child>div{padding:clamp(.8rem,.6rem + .6vw,1.2rem)!important;min-height:0!important}
 #view-dashboard>div>div:first-child h4{font-size:clamp(1.2rem,1rem + 1vw,1.75rem)!important}
-#gastos-kpis,#activos-kpis,#pasivos-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12.5rem),1fr));gap:var(--gap)}
+#gastos-kpis,#activos-kpis,#pasivos-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:var(--gap)}
 #view-inventario>div>div:nth-child(3){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:var(--gap)}
 #view-inventario>div>div:nth-child(3)>div{padding:clamp(.8rem,.6rem + .6vw,1.2rem)!important;min-height:0}
 #view-inventario>div>div:nth-child(3)>div>div:first-child{display:none}
@@ -264,6 +264,16 @@ html[data-theme=dark] button.bg-slate-900:hover{background-color:var(--line)!imp
 @media (min-width:1024px){.hdr-btn.lg\:inline-flex{display:inline-flex}.hdr-btn.lg\:hidden{display:none}}
 [class*="backdrop-blur"],header.absolute,#sidebar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 header.absolute{background:color-mix(in srgb,var(--surface) 92%,transparent)!important}
+/* Activos y Pasivos: tarjetas de composición y posición patrimonial */
+.balance-card{display:block;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:.85rem 1rem;box-shadow:var(--sh-1);transition:border-color var(--dur-1),box-shadow var(--dur-1),transform var(--dur-1);min-width:0}
+.balance-card:hover{border-color:var(--brand-line);transform:translateY(-1px)}
+.balance-card[aria-pressed=true]{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.balance-card .font-black{font-size:clamp(1rem,.9rem + .5vw,1.3rem)}
+.tag-estado{display:inline-block;padding:.2rem .55rem;border-radius:999px;font-size:var(--fs-xs);font-weight:800;white-space:nowrap}
+html[data-theme=dark] .tag-estado{background:var(--surface-3)!important;color:var(--ink-2)!important;border:1px solid var(--line-strong)}
+#view-activos tr[data-foco]:focus,#view-pasivos tr[data-foco]:focus{outline:2px solid var(--brand);outline-offset:-2px}
+
+.acc-cell{min-width:15rem;white-space:normal}.acc-cell .flex{gap:.4rem}
 
 /* ── Modo oscuro: utilidades de color de la plantilla redirigidas a tokens ── */
 html[data-theme=dark] .text-slate-800{color:#e8ecf6!important}
@@ -375,6 +385,7 @@ html[data-theme=dark] .hover\:bg-slate-700:hover{background-color:rgba(14,20,36,
 html[data-theme=dark] .hover\:bg-slate-50\/60:hover{background-color:rgba(18,24,41,0.6)!important}
 html[data-theme=dark] .hover\:text-rose-400:hover{color:#fda4af!important}
 html[data-theme=dark] .hover\:bg-rose-100:hover{background-color:rgba(244,63,94,0.2)!important}
+html[data-theme=dark] .bg-indigo-50\/70{background-color:rgba(99,102,241,0.13)!important}
 html[data-theme=dark] .bg-slate-50\/60{background-color:rgba(18,24,41,0.6)!important}
 html[data-theme=dark] .text-indigo-900{color:#c7d2fe!important}
 body{height:100vh;height:100dvh;width:100%}
@@ -512,6 +523,7 @@ body{height:100vh;height:100dvh;width:100%}
                             <div><h4 id="kpi-neto" class="text-3xl font-black tracking-tight whitespace-nowrap">RD$ 0.00</h4><p id="kpi-neto-sub" class="text-[11px] font-bold text-indigo-200 mt-1.5">—</p></div>
                         </div>
                     </div>
+                    <div id="dash-posicion"></div>
 
                     <!-- Cuadro por nicho > grupo > categoría -->
                     <div class="bg-white/90 rounded-[2.5rem] shadow-sm border border-white p-7 md:p-8">
@@ -1035,6 +1047,7 @@ body{height:100vh;height:100dvh;width:100%}
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                                         <div><label for="compra-proveedor" class="block text-xs font-bold text-slate-500 mb-1">Proveedor</label><div class="flex gap-2 items-center"><select id="compra-proveedor" class="input-premium !bg-white !py-3 flex-1 min-w-0"><option value="">Sin proveedor registrado</option></select><button type="button" onclick="abrirFormularioProveedor('',true)" class="secondary-action shrink-0" aria-label="Registrar nuevo proveedor">+ Registrar</button></div></div>
                                         <div><label for="compra-factura" class="block text-xs font-bold text-slate-500 mb-1">Número de factura (opcional)</label><input id="compra-factura" type="text" maxlength="100" class="input-premium !bg-white !py-3" placeholder="Referencia del proveedor"></div>
+                                        <div class="md:col-span-2"><label class="flex items-center gap-2 text-xs font-bold text-slate-600"><input type="checkbox" id="compra-credito" onchange="document.getElementById('compra-credito-box').classList.toggle('hidden',!this.checked)"> Compra a crédito: genera una cuenta por pagar en Pasivos</label><div id="compra-credito-box" class="hidden mt-2"><label for="compra-vence" class="block text-xs font-bold text-slate-500 mb-1">Fecha de vencimiento del pago</label><input id="compra-vence" type="date" class="input-premium !bg-white !py-3"></div></div>
                                     </div>
                                     <div id="compras-multiples-container" class="space-y-3 max-h-[50vh] overflow-y-auto pr-2 custom-scrollbar w-full"></div>
                                     
@@ -1104,16 +1117,18 @@ body{height:100vh;height:100dvh;width:100%}
             </div>
             <div id="view-activos" class="view-section">
                 <div class="max-w-7xl mx-auto space-y-5">
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/60 pb-4"><h2 class="text-3xl font-black tracking-tight text-slate-900">Activos</h2><div class="flex gap-2 flex-wrap"><button type="button" class="secondary-action" onclick="navigate('inventario')">Inventario</button><button type="button" class="bg-slate-900 text-white font-black text-sm px-5 py-3 rounded-xl" onclick="abrirActivo()">+ Registrar activo</button></div></div>
-                    <div id="activos-kpis" class="grid grid-cols-2 xl:grid-cols-4 gap-3"></div>
-                    <section class="bg-white/90 rounded-[2.5rem] shadow-sm border border-white p-6 md:p-8"><div class="flex items-center justify-between gap-3 flex-wrap mb-4"><h3 class="font-black text-xl text-slate-800">Equipos y bienes operativos</h3><span id="activos-corte" class="text-sm font-bold text-slate-500"></span></div><div class="overflow-auto custom-scrollbar"><table class="w-full refine-table text-left whitespace-nowrap"><thead><tr><th>Activo</th><th>Tipo</th><th>Adquisición</th><th class="money">Costo original</th><th class="money">Tasa anual</th><th class="money">Depreciación</th><th class="money">Valor neto</th></tr></thead><tbody id="activos-body"></tbody></table></div><p class="text-xs text-slate-500 mt-4">Depreciación lineal sobre el costo, proporcional a días de uso (base 365), sin valor residual; el valor nunca baja de cero. El inventario para venta conserva su valoración por lotes.</p></section>
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/60 pb-4"><div><h2 class="text-3xl font-black tracking-tight text-slate-900">Activos</h2><p class="text-slate-500 font-bold text-sm mt-1">Lo que posees: efectivo y cuentas, inventario, bienes y propiedades, equipos e inversiones, con su valor actual y depreciación.</p></div><div class="flex gap-2 flex-wrap"><button type="button" class="secondary-action" onclick="navigate('inventario')">Inventario</button><button type="button" class="secondary-action" onclick="abrirCuenta()">+ Cuenta</button><button type="button" class="bg-slate-900 text-white font-black text-sm px-5 py-3 rounded-xl" onclick="abrirActivo()">+ Registrar activo</button></div></div>
+                    <div id="activos-posicion"></div>
+                    <div id="activos-kpis" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3"></div>
+                    <section class="bg-white/90 rounded-[2.5rem] shadow-sm border border-white p-6 md:p-8"><div class="flex items-center justify-between gap-3 flex-wrap mb-4"><h3 id="activos-titulo" class="font-black text-xl text-slate-800">Todo lo que posees</h3><span id="activos-corte" class="text-sm font-bold text-slate-500"></span></div><div class="overflow-auto custom-scrollbar"><table class="w-full refine-table text-left whitespace-nowrap"><thead><tr><th>Activo / cuenta</th><th>Tipo</th><th>Fecha</th><th class="money">Costo / saldo inicial</th><th class="money">Depreciación</th><th class="money">Valor actual</th><th>Origen</th><th>Acciones</th></tr></thead><tbody id="activos-body"></tbody></table></div><p class="text-xs text-slate-500 mt-4">Depreciación lineal sobre el costo, proporcional a días de uso (base 365), sin valor residual. Inmuebles e inversiones pueden actualizarse a su valor de mercado; la plusvalía o minusvalía no es ingreso ni gasto hasta venderse. El efectivo cambia con los movimientos que registres y con los pagos y compras hechos desde cada cuenta.</p></section>
                 </div>
             </div>
             <div id="view-pasivos" class="view-section">
                 <div class="max-w-7xl mx-auto space-y-5">
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/60 pb-4"><h2 class="text-3xl font-black tracking-tight text-slate-900">Pasivos</h2><button type="button" class="bg-slate-900 text-white font-black text-sm px-5 py-3 rounded-xl" onclick="abrirPasivo()">+ Registrar deuda</button></div>
-                    <div id="pasivos-kpis" class="grid grid-cols-2 xl:grid-cols-4 gap-3"></div>
-                    <section class="bg-white/90 rounded-[2.5rem] shadow-sm border border-white p-6 md:p-8"><div class="flex items-center justify-between gap-3 flex-wrap mb-4"><h3 class="font-black text-xl text-slate-800">Obligaciones financieras</h3><span id="pasivos-corte" class="text-sm font-bold text-slate-500"></span></div><div class="overflow-auto custom-scrollbar"><table class="w-full refine-table text-left whitespace-nowrap"><thead><tr><th>Obligación</th><th>Tipo</th><th class="money">Capital recibido / cargos</th><th class="money">Capital pagado</th><th class="money">Saldo pendiente</th><th>Acciones</th></tr></thead><tbody id="pasivos-body"></tbody></table></div><p class="text-xs text-slate-500 mt-4">Los abonos reducen el capital. Los intereses pagados se registran por separado como gastos financieros dentro de operativos. No se calculan intereses automáticamente.</p></section>
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/60 pb-4"><div><h2 class="text-3xl font-black tracking-tight text-slate-900">Pasivos</h2><p class="text-slate-500 font-bold text-sm mt-1">Lo que debes: préstamos, tarjetas, financiamientos, cuentas por pagar y obligaciones pendientes, con sus vencimientos.</p></div><button type="button" class="bg-slate-900 text-white font-black text-sm px-5 py-3 rounded-xl" onclick="abrirPasivo()">+ Registrar deuda</button></div>
+                    <div id="pasivos-posicion"></div>
+                    <div id="pasivos-kpis" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3"></div>
+                    <section class="bg-white/90 rounded-[2.5rem] shadow-sm border border-white p-6 md:p-8"><div class="flex items-center justify-between gap-3 flex-wrap mb-4"><h3 id="pasivos-titulo" class="font-black text-xl text-slate-800">Todo lo que debes</h3><span id="pasivos-corte" class="text-sm font-bold text-slate-500"></span></div><div class="overflow-auto custom-scrollbar"><table class="w-full refine-table text-left whitespace-nowrap"><thead><tr><th>Obligación</th><th>Tipo</th><th>Vencimiento</th><th class="money">Capital recibido / cargos</th><th class="money">Capital pagado</th><th class="money">Saldo pendiente</th><th>Vínculo</th><th>Acciones</th></tr></thead><tbody id="pasivos-body"></tbody></table></div><p class="text-xs text-slate-500 mt-4">Los abonos reducen el capital; si eliges una cuenta, también bajan su saldo. Los intereses pagados se registran como gastos financieros dentro de operativos. No se calculan intereses automáticamente. Corto plazo: tarjetas, cuentas por pagar, obligaciones y préstamos que vencen en 12 meses; largo plazo: préstamos y financiamientos a más de 12 meses o sin fecha.</p></section>
                 </div>
             </div>
             <div id="view-metas" class="view-section">
@@ -1512,7 +1527,7 @@ body{height:100vh;height:100dvh;width:100%}
             catalogo: [], compras: [], ventas: [], egresos: [], formAtributos: [{ clave: '', valor: '' }], 
             categoriasGastos: ['Operativo', 'Marketing', 'Logística', 'Nómina', 'Servicios Públicos', 'Mantenimiento'], clientes: [], 
             metasGlobales: {}, formComprasItems: [], proveedores: [],
-            campanas: [], anuncios: [], balance: { activos: [], pasivos: [] } 
+            campanas: [], anuncios: [], balance: { activos: [], pasivos: [], cuentas: [] } 
         };
 
         let carritoPOS = [];
@@ -2100,7 +2115,7 @@ body{height:100vh;height:100dvh;width:100%}
         function cargarEstado() { try { const raw = localStorage.getItem(LS_KEY); if (raw) { state = { ...state, ...JSON.parse(raw) }; return true; } } catch (e) { } return false; }
         function restablecerDemo() {
             if (!confirm('¿Restablecer los datos de demostración? Se pierden los cambios que hayas hecho.')) return;
-            localStorage.removeItem(LS_KEY); cargarDemo(); state.balance={activos:[],pasivos:[]}; state.metasDiarias={}; state.ventasAnuladas=[]; state.ajustesInventario=[]; state.egresosAnulados=[]; migrarEstado(); guardarLocal(); navigate('dashboard'); showToast('Datos de demostración restablecidos.', 'info');
+            localStorage.removeItem(LS_KEY); cargarDemo(); state.balance={activos:[],pasivos:[],cuentas:[]}; state.metasDiarias={}; state.ventasAnuladas=[]; state.ajustesInventario=[]; state.egresosAnulados=[]; migrarEstado(); guardarLocal(); navigate('dashboard'); showToast('Datos de demostración restablecidos.', 'info');
         }
 
         /* ── Período ── */
@@ -2108,7 +2123,7 @@ body{height:100vh;height:100dvh;width:100%}
             const sel = $id('month-filter'); if (!sel) return;
             const hoy = hoyISO().slice(0, 7);
             const set = new Set([hoy]);
-            [...state.ventas, ...state.egresos,...(state.balance?.activos||[]),...(state.balance?.pasivos||[]),...(state.balance?.pasivos||[]).flatMap(d=>d.movimientos||[])].forEach(x => { if (x.fecha && /^\d{4}-\d{2}/.test(x.fecha)) set.add(String(x.fecha).slice(0, 7)); });
+            [...state.ventas, ...state.egresos,...(state.balance?.activos||[]),...(state.balance?.pasivos||[]),...(state.balance?.pasivos||[]).flatMap(d=>d.movimientos||[]),...(state.balance?.cuentas||[]),...(state.balance?.cuentas||[]).flatMap(c=>c.movimientos||[])].forEach(x => { if (x.fecha && /^\d{4}-\d{2}/.test(x.fecha)) set.add(String(x.fecha).slice(0, 7)); });
             const meses = [...set].sort().reverse();
             sel.innerHTML = `<option value="ALL">Histórico Global</option>` + meses.map(m => `<option value="${m}">${mesLabel(m)}</option>`).join('');
             sel.value = meses.includes(periodo) ? periodo : 'ALL'; periodo = sel.value;
@@ -2382,11 +2397,15 @@ body{height:100vh;height:100dvh;width:100%}
                 if (!items.length || items.some(it => !it.productoId || !(it.cantidad > 0) || !(it.costo > 0) || !Number.isInteger(+it.cantidad))) return showToast('Cada línea necesita producto, cantidad entera y costo mayor que cero.', 'error');
                 if (items.some(it => !prodPorId(it.productoId) || (it.vencimiento && it.vencimiento < fecha))) return showToast('Verifica el producto y vencimiento de cada lote.', 'error');
                 const egId = `EGR-${t}`, total = sumBy(items, it => it.cantidad * it.costo);
+                const aCredito = !!($id('compra-credito') && $id('compra-credito').checked), vence = aCredito ? $id('compra-vence').value : '';
+                if (aCredito && (!/^\d{4}-\d{2}-\d{2}$/.test(vence) || vence < fecha)) return showToast('Indica la fecha de vencimiento del pago (no anterior a la compra).', 'error');
                 const lotes = items.map((it, i) => ({ id: `CMP-${t}-${i + 1}`, productoId: it.productoId, fecha, cantidad: +it.cantidad, cantidad_restante: +it.cantidad, costo: +it.costo, egresoId: egId, ...referenciaProveedor, creadoEn: new Date().toISOString(), lote: it.lote?.trim() || `CMP-${t}-${i+1}`, vencimiento: it.vencimiento || null }));
                 const eg = { id: egId, fecha, concepto: `Compra de stock · ${lotes.length} línea${lotes.length === 1 ? '' : 's'}`, monto: total, categoria_gasto: 'Inventario', metodoPago: 'Efectivo', ...referenciaProveedor };
-                vincularTipoProveedor(proveedor,'Gastos de inventario');state.compras.push(...lotes); state.egresos.push(eg);
+                vincularTipoProveedor(proveedor,'Gastos de inventario');
+                if (aCredito) { const deuda = { id: uid('PAS-'), nombre: 'Compra a crédito · ' + (proveedor?.nombre || 'proveedor') + (factura ? ' · ' + factura : ''), tipo: 'Cuentas por pagar', entidad: proveedor?.nombre || '', proveedorId: proveedor?.id || null, proveedorNombre: proveedor?.nombre || '', fecha, vencimiento: vence, tasaAnual: null, origenEgresoId: egId, movimientos: [{ id: uid('DEU-MOV-'), tipo: 'INICIAL', capital: cents(total), interes: 0, fecha, concepto: 'Compra de inventario ' + egId, creadoEn: new Date().toISOString() }] }; state.balance.pasivos.push(deuda); eg.deudaOrigenId = deuda.id; eg.aCredito = true; }
+                state.compras.push(...lotes); state.egresos.push(eg);
                 persistir();
-                $id('compra-proveedor').value='';$id('compra-factura').value='';state.formComprasItems = []; addCompraItem(); showToast(`Compra registrada: ${rd(total)}. El stock quedó en Inventario.`);
+                $id('compra-proveedor').value='';$id('compra-factura').value='';if($id('compra-credito')){$id('compra-credito').checked=false;$id('compra-credito-box').classList.add('hidden');$id('compra-vence').value='';}state.formComprasItems = []; addCompraItem(); showToast(`Compra registrada: ${rd(total)}. El stock quedó en Inventario.`);
             } else {
                 const monto = parseFloat($id('egre-monto').value), concepto = $id('egre-concepto').value.trim(), cat = $id('egre-categoria').value;
                 if (!(monto > 0)) return showToast('El monto debe ser mayor que cero.', 'error');
@@ -2403,12 +2422,15 @@ body{height:100vh;height:100dvh;width:100%}
         function eliminarEgreso(id) {
             const eg = state.egresos.find(x => x.id === id); if (!eg) return;
             if(eg.activoId||eg.deudaId)return showToast('Movimiento vinculado a Activos o Pasivos; no se elimina desde Egresos.','error');
+            const deudaCred = eg.deudaOrigenId ? state.balance.pasivos.find(d => d.id === eg.deudaOrigenId) : null;
+            if (deudaCred && (deudaCred.movimientos || []).some(m => m.tipo !== 'INICIAL')) return showToast('La cuenta por pagar de esta compra ya tiene pagos o cargos; no se puede eliminar.', 'error');
             const lotes = state.compras.filter(l => l.egresoId === id);
             if (lotes.some(l => l.cantidad_restante !== l.cantidad || loteTieneHistorial(l.id))) return showToast('Parte de ese stock ya se vendió; no se puede eliminar la compra completa.', 'error');
             if (!confirm(lotes.length ? '¿Eliminar este egreso y el stock que ingresó con él?' : (esStock(eg) ? '¿Eliminar este egreso? No revierte el inventario porque no está enlazado a sus lotes.' : '¿Eliminar este egreso?'))) return;
             if(eg.campanaId || eg.anuncioId) state.egresosAnulados.push({...eg,anuladoEn:new Date().toISOString(),anulado:true});
             state.egresos = state.egresos.filter(x => x.id !== id);
             state.compras = state.compras.filter(l => l.egresoId !== id);
+            if (deudaCred) state.balance.pasivos = state.balance.pasivos.filter(d => d.id !== deudaCred.id);
             guardarLocal(); renderAll(); showToast('Egreso eliminado.', 'info');
         }
         function toggleTablaEgresos() { navigate('gastos'); }
@@ -2669,8 +2691,14 @@ body{height:100vh;height:100dvh;width:100%}
         }
 
         /* Activos operativos y obligaciones financieras: valor y saldo a la fecha de corte. */
-        const ACTIVO_TIPOS=['Equipos tecnológicos','Mobiliario','Maquinaria y herramientas','Vehículos','Otros activos'];
-        const PASIVO_TIPOS=['Tarjeta de crédito','Préstamo bancario'];
+        const ACTIVO_GRUPOS={'Bienes y propiedades':['Inmuebles y terrenos','Mobiliario','Maquinaria y herramientas','Vehículos','Otros activos'],'Equipos tecnológicos':['Equipos tecnológicos'],'Inversiones':['Inversiones financieras','Participaciones en negocios']};
+        const ACTIVO_TIPOS=Object.values(ACTIVO_GRUPOS).flat();
+        const ACTIVO_REVALUABLES=['Inmuebles y terrenos','Inversiones financieras','Participaciones en negocios'];
+        const grupoActivo=t=>Object.keys(ACTIVO_GRUPOS).find(g=>ACTIVO_GRUPOS[g].includes(t))||'Bienes y propiedades';
+        const PASIVO_GRUPOS={'Préstamos':['Préstamo bancario','Préstamo privado'],'Tarjetas de crédito':['Tarjeta de crédito'],'Financiamientos':['Financiamiento de equipos','Financiamiento de proveedor'],'Cuentas por pagar':['Cuentas por pagar'],'Obligaciones pendientes':['Impuestos y obligaciones fiscales','Nómina y beneficios por pagar','Otras obligaciones']};
+        const PASIVO_TIPOS=Object.values(PASIVO_GRUPOS).flat();
+        const grupoPasivo=t=>Object.keys(PASIVO_GRUPOS).find(g=>PASIVO_GRUPOS[g].includes(t))||'Obligaciones pendientes';
+        const CUENTA_TIPOS=['Caja','Cuenta bancaria','Billetera digital'];
         const cents=n=>Math.round((Number(n)||0)*100)/100;
         function fechaBalanceValida(f){return /^\d{4}-\d{2}-\d{2}$/.test(f||'')&&f>='1900-01-01'&&f<=hoyISO()&&!Number.isNaN(Date.parse(f+'T00:00:00Z'))&&new Date(f+'T00:00:00Z').toISOString().slice(0,10)===f;}
         function finMesBalance(m){const [y,n]=m.split('-').map(Number);return fechaLocal(new Date(y,n,0));}
@@ -2680,7 +2708,11 @@ body{height:100vh;height:100dvh;width:100%}
             const dias=Math.max(0,(Date.parse(corte+'T00:00:00Z')-Date.parse(a.fecha+'T00:00:00Z'))/86400000);
             return cents(Math.min(Number(a.costo)||0,(Number(a.costo)||0)*(Number(a.tasa)||0)/100*dias/365));
         }
-        function valorActivo(a,corte){return a.fecha<=corte?cents(Math.max(0,Number(a.costo)-depAcumulada(a,corte))):0;}
+        function valorActivo(a,corte){
+            if(a.fecha>corte)return 0;
+            const val=(a.valoraciones||[]).filter(v=>v.fecha<=corte&&v.fecha>=a.fecha).sort((x,y)=>x.fecha.localeCompare(y.fecha)).at(-1);
+            return val?cents(val.valor):cents(Math.max(0,Number(a.costo)-depAcumulada(a,corte)));
+        }
         function depreciacionesResultado(corte){
             const out=[];
             for(const a of state.balance?.activos||[]){
@@ -2706,76 +2738,255 @@ body{height:100vh;height:100dvh;width:100%}
         }
         function annualActivos(months,today){
             const inv=annualInventory(months,today).map(x=>({...x,keys:['Inventario',...x.keys]}));
-            for(const month of months){const corte=[finMesBalance(month),today].sort()[0];for(const a of state.balance?.activos||[])if(a.fecha<=corte)inv.push({month,keys:['Equipos y bienes operativos',a.tipo,a.nombre+' · '+a.id.slice(-6)],a:valorActivo(a,corte),bad:false});}
+            for(const month of months){const corte=[finMesBalance(month),today].sort()[0];
+                for(const a of state.balance?.activos||[])if(a.fecha<=corte)inv.push({month,keys:[grupoActivo(a.tipo),a.tipo,a.nombre+' · '+a.id.slice(-6)],a:valorActivo(a,corte),bad:false});
+                for(const c of state.balance?.cuentas||[])if(c.fecha<=corte)inv.push({month,keys:['Efectivo y cuentas',c.tipo,c.nombre+' · '+c.id.slice(-6)],a:saldoCuenta(c,corte),bad:false});}
             return inv;
         }
         function annualPasivos(months,today){
-            const out=[];for(const month of months){const corte=[finMesBalance(month),today].sort()[0];for(const d of state.balance?.pasivos||[])if(d.fecha<=corte)out.push({month,keys:[d.tipo,d.nombre+' · '+d.id.slice(-6)],a:saldoDeuda(d,corte),bad:false});}return out;
+            const out=[];for(const month of months){const corte=[finMesBalance(month),today].sort()[0];for(const d of state.balance?.pasivos||[])if(d.fecha<=corte)out.push({month,keys:[grupoPasivo(d.tipo),d.nombre+' · '+d.id.slice(-6)],a:saldoDeuda(d,corte),bad:false});}return out;
         }
         const balanceKpi=(l,v,cl='text-slate-800')=>`<div class="bg-white/90 rounded-2xl p-4 border border-white shadow-sm"><p class="text-xs font-bold text-slate-500">${l}</p><p class="font-black text-xl ${cl}">${v}</p></div>`;
-        function renderActivos(){
-            if(!$id('activos-body'))return;
-            const corte=corteBalance(),month=corte.slice(0,7),ls=(state.balance.activos||[]).filter(a=>a.fecha<=corte),inv=annualAcc(annualInventory([month],corte),[month]).at(-1),cost=sumBy(ls,a=>a.costo),dep=sumBy(ls,a=>depAcumulada(a,corte)),net=cents(cost-dep);
-            $id('activos-corte').textContent='Al '+corte;
-            $id('activos-kpis').innerHTML=balanceKpi('Inventario',inv.bad?'—':rd(inv.a))+balanceKpi('Costo de equipos',rd(cost))+balanceKpi('Depreciación acumulada',rd(dep),'text-rose-600')+balanceKpi('Activos totales',inv.bad?'—':rd(inv.a+net),'text-indigo-700');
-            $id('activos-body').innerHTML=ls.map(a=>`<tr><td><span class="font-black text-slate-800">${esc(a.nombre)}</span><p class="text-xs text-slate-400">${a.origen==='financiado'?'Financiado':a.origen==='existente'?'Existente':'Al contado'}</p></td><td>${esc(a.tipo)}</td><td>${esc(a.fecha)}</td><td class="money">${rd(a.costo)}</td><td class="money">${pctTxt(a.tasa)}</td><td class="money text-rose-600">${rd(depAcumulada(a,corte))}</td><td class="money font-black">${rd(valorActivo(a,corte))}</td></tr>`).join('')||'<tr><td colspan="7" class="text-center py-8 text-slate-500">Aún no hay equipos operativos registrados.</td></tr>';
+        /* ═════════ Dos pilares conectados: ACTIVOS (lo que posees) y PASIVOS (lo que debes) ═════════
+           Patrimonio neto = Activos − Pasivos. Los dos módulos comparten fecha de corte, funciones de valuación
+           y la misma barra de posición patrimonial. */
+        const AP = { gAct: 'TODOS', gPas: 'TODOS', foco: null };
+        const cuentasBal = () => (state.balance.cuentas ||= []);
+        const CTA_ENTRADAS = ['INGRESO', 'AJUSTE_IN', 'TRANSF_IN'];
+        const ctaFirmado = m => CTA_ENTRADAS.includes(m.tipo) ? Number(m.monto) : -Number(m.monto);
+        const sumarDias = (f, n) => new Date(Date.parse(f + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+        const diasEntre = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+        function saldoCuenta(c, corte = hoyISO()) { return c.fecha > corte ? 0 : cents(Number(c.saldoInicial || 0) + sumBy((c.movimientos || []).filter(m => m.fecha <= corte), ctaFirmado)); }
+        /* Una cuenta nunca puede quedar en negativo en ningún punto de su historia */
+        function cuentaMovValido(c, nuevos) {
+            const ms = [...(c.movimientos || []), ...nuevos];
+            if (nuevos.some(m => !fechaBalanceValida(m.fecha) || m.fecha < c.fecha)) return false;
+            let s = cents(c.saldoInicial || 0);
+            for (const x of ordenDeuda(ms)) { s = cents(s + ctaFirmado(x)); if (s < 0) return false; }
+            return true;
         }
-        function abrirActivo(){
-            const deudaOpts=(state.balance.pasivos||[]).map(d=>`<option value="${esc(d.id)}">${esc(d.nombre)} · ${esc(d.tipo)}</option>`).join('');
-            abrirModal('Registrar activo operativo',`<form onsubmit="guardarActivo(event)" class="space-y-4"><label class="block text-xs font-bold text-slate-500">Nombre del activo<input id="act-nombre" required maxlength="150" placeholder="Ej.: teléfono de trabajo" class="input-premium"></label><div class="grid sm:grid-cols-2 gap-3"><label class="text-xs font-bold text-slate-500">Tipo<select id="act-tipo" class="input-premium">${ACTIVO_TIPOS.map(t=>`<option>${t}</option>`).join('')}</select></label><label class="text-xs font-bold text-slate-500">Fecha de adquisición / uso<input type="date" id="act-fecha" required max="${hoyISO()}" value="${hoyISO()}" class="input-premium"></label><label class="text-xs font-bold text-slate-500">Costo original (DOP)<input id="act-costo" type="number" min="0.01" step="0.01" required class="input-premium"></label><label class="text-xs font-bold text-slate-500">Depreciación anual (%)<input id="act-tasa" type="number" min="0" max="100" step="0.01" required placeholder="Ej.: 20" class="input-premium"></label></div><label class="block text-xs font-bold text-slate-500">Forma de adquisición<select id="act-origen" onchange="syncActivoOrigen()" class="input-premium"><option value="contado">Al contado · genera egreso</option><option value="financiado">Nuevo cargo a una deuda · sin pago al contado</option><option value="existente">Activo existente · no genera nuevo movimiento</option></select></label><label id="act-deuda-wrap" class="block hidden text-xs font-bold text-slate-500">Tarjeta o préstamo<select id="act-deuda" class="input-premium"><option value="">Seleccionar deuda</option>${deudaOpts}</select></label><button type="submit" class="${BTN_DARK} w-full">Guardar activo</button></form>`,'max-w-xl');syncActivoOrigen();
+        const nombreCuenta = id => (cuentasBal().find(c => c.id === id) || {}).nombre || 'Cuenta eliminada';
+        const esLargoPlazo = (d, corte) => ['Préstamo bancario', 'Préstamo privado', 'Financiamiento de equipos', 'Financiamiento de proveedor'].includes(d.tipo) && (!d.vencimiento || d.vencimiento > sumarDias(corte, 365));
+        function estadoVencimiento(d, corte) {
+            if (saldoDeuda(d, corte) <= 0) return { t: 'Liquidada', c: 'text-emerald-700 bg-emerald-50', n: 3 };
+            if (!d.vencimiento) return { t: 'Sin fecha de vencimiento', c: 'text-slate-600 bg-slate-100', n: 2 };
+            const dd = diasEntre(corte, d.vencimiento);
+            if (dd < 0) return { t: 'Vencida hace ' + (-dd) + ' d', c: 'text-rose-700 bg-rose-50', n: 0 };
+            if (dd <= 30) return { t: dd === 0 ? 'Vence hoy' : 'Vence en ' + dd + ' d', c: 'text-amber-700 bg-amber-50', n: 1 };
+            return { t: 'Vigente · ' + d.vencimiento, c: 'text-slate-600 bg-slate-100', n: 2 };
         }
-        function syncActivoOrigen(){const fin=$id('act-origen').value==='financiado';$id('act-deuda-wrap').classList.toggle('hidden',!fin);$id('act-deuda').required=fin;}
-        function guardarActivo(e){
-            e.preventDefault();const nombre=$id('act-nombre').value.trim(),tipo=$id('act-tipo').value,fecha=$id('act-fecha').value,costo=Number($id('act-costo').value),tasa=Number($id('act-tasa').value),origen=$id('act-origen').value;
-            if(!nombre||!ACTIVO_TIPOS.includes(tipo)||!fechaBalanceValida(fecha)||!Number.isFinite(costo)||cents(costo)<=0||$id('act-tasa').value===''||!Number.isFinite(tasa)||tasa<0||tasa>100||!['contado','financiado','existente'].includes(origen))return showToast('Completa los datos válidos del activo.','error');
-            const a={id:uid('ACT-'),nombre,tipo,fecha,costo:cents(costo),tasa,origen};
-            if(origen==='financiado'){
-                const d=state.balance.pasivos.find(d=>d.id===$id('act-deuda').value);
-                const m={id:uid('DEU-MOV-'),tipo:'CARGO',capital:a.costo,interes:0,fecha,concepto:'Compra de activo · '+nombre,activoId:a.id,creadoEn:new Date().toISOString()};
-                if(!d||!deudaMovValido(d,m))return showToast('Selecciona una deuda válida, abierta en la fecha de adquisición.','error');
-                d.movimientos.push(m);a.deudaId=d.id;
-            }else if(origen==='contado'){
-                const id=uid('EGR-');state.egresos.push({id,fecha,concepto:'Compra de activo · '+nombre,monto:a.costo,categoria_gasto:'Gastos operativos',tipoFinanciero:'activo_fijo',metodoPago:'Efectivo',activoId:a.id});a.egresoId=id;
+        /* Totales únicos que alimentan Activos, Pasivos y el Panel: una sola fuente de verdad */
+        function balanceTotales(corte) {
+            const inv = annualAcc(annualInventory([corte.slice(0, 7)], corte), [corte.slice(0, 7)]).at(-1) || { a: 0, bad: false };
+            const acts = (state.balance.activos || []).filter(a => a.fecha <= corte), g = { 'Bienes y propiedades': 0, 'Equipos tecnológicos': 0, 'Inversiones': 0 };
+            let costo = 0, dep = 0; acts.forEach(a => { g[grupoActivo(a.tipo)] += valorActivo(a, corte); costo += Number(a.costo); dep += depAcumulada(a, corte); });
+            const efectivo = cents(sumBy(cuentasBal(), c => saldoCuenta(c, corte))), invV = cents(inv.a);
+            const activos = cents(efectivo + invV + g['Bienes y propiedades'] + g['Equipos tecnológicos'] + g['Inversiones']);
+            const ds = (state.balance.pasivos || []).filter(d => d.fecha <= corte).map(d => ({ d, s: saldoDeuda(d, corte) }));
+            const pasivos = cents(sumBy(ds, x => x.s)), largo = cents(sumBy(ds.filter(x => esLargoPlazo(x.d, corte)), x => x.s)), corto = cents(pasivos - largo);
+            const pG = {}; Object.keys(PASIVO_GRUPOS).forEach(k => pG[k] = cents(sumBy(ds.filter(x => grupoPasivo(x.d.tipo) === k), x => x.s)));
+            const ven = ds.filter(x => x.s > 0 && x.d.vencimiento && x.d.vencimiento <= sumarDias(corte, 30)), vencidas = ds.filter(x => x.s > 0 && x.d.vencimiento && x.d.vencimiento < corte);
+            return { bad: !!inv.bad, efectivo, inv: invV, bienes: cents(g['Bienes y propiedades']), equipos: cents(g['Equipos tecnológicos']), inversiones: cents(g['Inversiones']), costo: cents(costo), dep: cents(dep), activos,
+                pasivos, corto, largo, pG, patrimonio: cents(activos - pasivos), endeudamiento: activos > 0 ? 100 * pasivos / activos : NaN, liquidez: corto > 0 ? (efectivo + invV) / corto : NaN,
+                porVencer: cents(sumBy(ven, x => x.s)), nVencer: ven.length, nVencidas: vencidas.length, corte };
+        }
+        function posicionHTML(T, donde) {
+            const m = v => T.bad ? '—' : rd(v), liq = Number.isFinite(T.liquidez) ? T.liquidez.toFixed(2) + '×' : '—';
+            const celda = (l, v, sub, cl = '', tip = '') => `<div class="min-w-0" ${tip ? `title="${esc(tip)}"` : ''}><p class="text-[11px] font-bold text-slate-500">${l}</p><p class="font-black text-lg ${cl} whitespace-nowrap">${v}</p><p class="text-[11px] font-semibold text-slate-500 leading-snug">${sub}</p></div>`;
+            const nxt = donde === 'activos' ? `<button type="button" class="secondary-action" onclick="navigate('pasivos')">Ver pasivos →</button>` : donde === 'pasivos' ? `<button type="button" class="secondary-action" onclick="navigate('activos')">← Ver activos</button>` : `<span class="flex gap-2 flex-wrap"><button type="button" class="secondary-action" onclick="navigate('activos')">Activos</button><button type="button" class="secondary-action" onclick="navigate('pasivos')">Pasivos</button></span>`;
+            const neg = T.patrimonio < 0;
+            return `<section aria-label="Posición patrimonial" class="bg-white/90 rounded-[2rem] border border-white shadow-sm p-4 md:p-5"><div class="flex items-center justify-between gap-3 flex-wrap mb-3"><h3 class="font-black text-base text-slate-800">Posición patrimonial <span class="text-slate-500 font-bold text-sm">· al ${esc(T.corte)}</span></h3>${nxt}</div>
+              <div class="grid grid-cols-2 lg:grid-cols-5 gap-x-4 gap-y-3">${celda('Activos (lo que posees)', m(T.activos), 'Efectivo + inventario + bienes + equipos + inversiones', 'text-indigo-700')}${celda('Pasivos (lo que debes)', m(T.pasivos), 'Corto plazo ' + rd(T.corto) + ' · largo plazo ' + rd(T.largo), 'text-rose-600')}
+              ${celda('Patrimonio neto', T.bad ? '—' : (neg ? '− ' + rd(-T.patrimonio) : rd(T.patrimonio)), T.bad ? 'Inventario sin lotes verificables' : (neg ? '▼ Déficit: las deudas superan lo que posees' : '▲ Activos − pasivos'), neg ? 'text-rose-600' : 'text-emerald-700', 'Patrimonio neto = Activos − Pasivos')}
+              ${celda('Endeudamiento', Number.isFinite(T.endeudamiento) ? pctTxt(T.endeudamiento) : '—', 'Pasivos ÷ activos', T.endeudamiento > 60 ? 'text-amber-700' : 'text-slate-800', 'Qué parte de lo que posees está financiada con deuda')}
+              ${celda('Liquidez', liq, Number.isFinite(T.liquidez) ? (T.liquidez < 1 ? '⚠ No cubre las deudas de corto plazo' : '✓ Cubre las deudas de corto plazo') : 'Sin deuda de corto plazo', Number.isFinite(T.liquidez) && T.liquidez < 1 ? 'text-rose-600' : 'text-slate-800', '(Efectivo y cuentas + inventario) ÷ pasivos de corto plazo')}</div>
+              ${(T.nVencer || T.nVencidas) ? `<p class="mt-3 text-sm font-bold ${T.nVencidas ? 'text-rose-700 bg-rose-50' : 'text-amber-700 bg-amber-50'} rounded-xl px-3 py-2" role="status">${T.nVencidas ? '⚠ ' + T.nVencidas + ' obligación(es) vencida(s). ' : ''}${T.nVencer ? 'Vencen en los próximos 30 días (o ya vencieron): ' + rd(T.porVencer) + ' en ' + T.nVencer + ' obligación(es).' : ''}</p>` : ''}</section>`;
+        }
+        function irPasivo(id) { AP.foco = id; AP.gPas = 'TODOS'; navigate('pasivos'); }
+        function irActivo(id) { AP.foco = id; AP.gAct = 'TODOS'; navigate('activos'); }
+        const focoFila = (id) => AP.foco === id ? ' bg-indigo-50/70' : '';
+        function postFoco(viewId) { if (!AP.foco) return; const el = document.querySelector('#' + viewId + ' [data-foco="' + AP.foco + '"]'); AP.foco = null; if (el) { el.scrollIntoView({ block: 'center' }); el.focus && el.focus({ preventScroll: true }); setTimeout(() => el.classList.remove('bg-indigo-50/70'), 2500); } }
+        const balanceCard = (l, v, share, ic, pressed, fn) => `<button type="button" aria-pressed="${pressed}" onclick="${fn}" class="balance-card"><span class="flex items-center gap-2 text-xs font-bold text-slate-500"><i data-lucide="${ic}" class="w-4 h-4"></i>${l}</span><span class="block font-black text-xl text-slate-800 mt-1 whitespace-nowrap">${v}</span><span class="block text-[11px] font-semibold text-slate-500">${share}</span></button>`;
+        /* ── ACTIVOS ── */
+        function setGrupoActivo(g) { AP.gAct = AP.gAct === g ? 'TODOS' : g; renderActivos(); }
+        function renderActivos() {
+            if (!$id('activos-body')) return;
+            const corte = corteBalance(), T = balanceTotales(corte), ls = (state.balance.activos || []).filter(a => a.fecha <= corte), ctas = cuentasBal().filter(c => c.fecha <= corte);
+            const sh = v => T.bad || !(T.activos > 0) ? '—' : pctTxt(100 * v / T.activos) + ' de los activos', val = v => T.bad && v === T.inv ? '—' : rd(v);
+            $id('activos-corte').textContent = 'Al ' + corte; $id('activos-posicion').innerHTML = posicionHTML(T, 'activos');
+            const grupos = [['Efectivo y cuentas', T.efectivo, 'wallet'], ['Inventario', T.inv, 'layers'], ['Bienes y propiedades', T.bienes, 'landmark'], ['Equipos tecnológicos', T.equipos, 'laptop'], ['Inversiones', T.inversiones, 'trending-up']];
+            $id('activos-kpis').innerHTML = grupos.map(([g, v, ic]) => balanceCard(g, g === 'Inventario' ? val(v) : rd(v), sh(v), ic, AP.gAct === g, `setGrupoActivo('${g}')`)).join('') + balanceCard('Depreciación acumulada', rd(T.dep), 'Sobre costo de ' + rd(T.costo), 'trending-down', false, "setGrupoActivo('" + AP.gAct + "')");
+            const sec = (g, sub, rows, vacio) => `<tr class="bg-slate-50"><th colspan="8" scope="colgroup" class="text-left"><span class="font-black text-slate-800">${g}</span> <span class="text-slate-500 font-bold">· subtotal ${sub}</span></th></tr>` + (rows || `<tr><td colspan="8" class="text-center py-4 text-slate-500">${vacio}</td></tr>`);
+            const mostrar = g => AP.gAct === 'TODOS' || AP.gAct === g, partes = [];
+            if (mostrar('Efectivo y cuentas')) partes.push(sec('Efectivo y cuentas', rd(T.efectivo), ctas.map(c => `<tr data-foco="${esc(c.id)}" tabindex="-1" class="${focoFila(c.id)}"><td><span class="font-black text-slate-800">${esc(c.nombre)}</span><p class="text-xs text-slate-500">${esc(c.entidad || '')}</p></td><td>${esc(c.tipo)}</td><td>${esc(c.fecha)}</td><td class="money">${rd(c.saldoInicial)}</td><td class="money">—</td><td class="money font-black">${rd(saldoCuenta(c, corte))}</td><td class="text-xs text-slate-500">${(c.movimientos || []).length} movimiento(s)</td><td class="acc-cell"><div class="flex gap-2 flex-wrap"><button type="button" class="secondary-action !text-xs" onclick="abrirMovCuenta('${esc(c.id)}','INGRESO')">Ingreso</button><button type="button" class="secondary-action !text-xs" onclick="abrirMovCuenta('${esc(c.id)}','EGRESO')">Egreso</button><button type="button" class="secondary-action !text-xs" onclick="abrirTransferencia('${esc(c.id)}')">Transferir</button><button type="button" class="secondary-action !text-xs" onclick="historialCuenta('${esc(c.id)}')">Historial</button>${(c.movimientos || []).length ? '' : `<button type="button" class="secondary-action !text-xs" onclick="eliminarCuenta('${esc(c.id)}')">Eliminar</button>`}</div></td></tr>`).join(''), 'Aún no registras cajas ni cuentas. Usa «+ Cuenta» para registrar tu efectivo.'));
+            if (mostrar('Inventario')) partes.push(sec('Inventario', val(T.inv), `<tr><td><span class="font-black text-slate-800">Mercancía para la venta</span><p class="text-xs text-slate-500">Valorada a costo por lotes (PEPS)</p></td><td>Inventario</td><td>—</td><td class="money">—</td><td class="money">—</td><td class="money font-black">${val(T.inv)}</td><td class="text-xs text-slate-500">Se alimenta de compras y ventas</td><td><button type="button" class="secondary-action !text-xs" onclick="navigate('inventario')">Abrir inventario</button></td></tr>`));
+            ['Bienes y propiedades', 'Equipos tecnológicos', 'Inversiones'].forEach(g => {
+                if (!mostrar(g)) return; const items = ls.filter(a => grupoActivo(a.tipo) === g), sub = g === 'Bienes y propiedades' ? T.bienes : g === 'Equipos tecnológicos' ? T.equipos : T.inversiones;
+                partes.push(sec(g, rd(sub), items.map(a => {
+                    const d = a.deudaId ? (state.balance.pasivos || []).find(x => x.id === a.deudaId) : null, neto = cents(a.costo - depAcumulada(a, corte)), vA = valorActivo(a, corte), plus = cents(vA - neto);
+                    const origen = d ? `<button type="button" class="annual-link" onclick="irPasivo('${esc(d.id)}')">Financiado con ${esc(d.nombre)} ›</button>` : (a.cuentaId ? 'Pagado desde ' + esc(nombreCuenta(a.cuentaId)) : (a.origen === 'existente' ? 'Existente' : 'Al contado'));
+                    return `<tr data-foco="${esc(a.id)}" tabindex="-1" class="${focoFila(a.id)}"><td><span class="font-black text-slate-800">${esc(a.nombre)}</span></td><td>${esc(a.tipo)}</td><td>${esc(a.fecha)}</td><td class="money">${rd(a.costo)}</td><td class="money text-rose-600">${rd(depAcumulada(a, corte))}</td><td class="money font-black">${rd(vA)}${a.valoraciones && a.valoraciones.length ? `<p class="text-[11px] font-bold ${plus >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${plus >= 0 ? '▲ Plusvalía ' : '▼ Minusvalía '}${rd(Math.abs(plus))}</p>` : ''}</td><td class="text-xs">${origen}</td><td class="acc-cell">${ACTIVO_REVALUABLES.includes(a.tipo) ? `<button type="button" class="secondary-action !text-xs" onclick="abrirValoracion('${esc(a.id)}')">Actualizar valor</button>` : '<span class="text-xs text-slate-500">Deprecia ' + pctTxt(a.tasa) + ' anual</span>'}</td></tr>`;
+                }).join(''), 'Aún no hay ' + g.toLowerCase() + ' registrados.'));
+            });
+            $id('activos-titulo').textContent = AP.gAct === 'TODOS' ? 'Todo lo que posees' : AP.gAct;
+            $id('activos-body').innerHTML = partes.join(''); postFoco('view-activos');
+        }
+        function abrirActivo() {
+            const deudaOpts = (state.balance.pasivos || []).map(d => `<option value="${esc(d.id)}">${esc(d.nombre)} · ${esc(d.tipo)}</option>`).join(''), ctaOpts = cuentasBal().map(c => `<option value="${esc(c.id)}">${esc(c.nombre)} · disponible ${rd(saldoCuenta(c))}</option>`).join('');
+            abrirModal('Registrar activo', `<form onsubmit="guardarActivo(event)" class="space-y-4"><label class="block text-xs font-bold text-slate-500">Nombre del activo<input id="act-nombre" required maxlength="150" placeholder="Ej.: laptop de oficina, local comercial, certificado de inversión" class="input-premium"></label><div class="grid sm:grid-cols-2 gap-3"><label class="text-xs font-bold text-slate-500">Tipo<select id="act-tipo" onchange="syncActivoTipo()" class="input-premium">${Object.entries(ACTIVO_GRUPOS).map(([g, ts]) => `<optgroup label="${g}">${ts.map(t => `<option>${t}</option>`).join('')}</optgroup>`).join('')}</select></label><label class="text-xs font-bold text-slate-500">Fecha de adquisición / uso<input type="date" id="act-fecha" required max="${hoyISO()}" value="${hoyISO()}" class="input-premium"></label><label class="text-xs font-bold text-slate-500">Costo original (DOP)<input id="act-costo" type="number" min="0.01" step="0.01" required class="input-premium"></label><label class="text-xs font-bold text-slate-500">Depreciación anual (%)<input id="act-tasa" type="number" min="0" max="100" step="0.01" required placeholder="Ej.: 20 (0 si no deprecia)" value="20" class="input-premium"></label></div><label class="block text-xs font-bold text-slate-500">Forma de adquisición<select id="act-origen" onchange="syncActivoOrigen()" class="input-premium"><option value="contado">Al contado · genera egreso</option><option value="financiado">Nuevo cargo a una deuda · sin pago al contado</option><option value="existente">Activo existente · no genera nuevo movimiento</option></select></label><label id="act-deuda-wrap" class="block hidden text-xs font-bold text-slate-500">Tarjeta, préstamo o financiamiento<select id="act-deuda" class="input-premium"><option value="">Seleccionar deuda</option>${deudaOpts}</select></label><label id="act-cuenta-wrap" class="block text-xs font-bold text-slate-500">Pagar desde<select id="act-cuenta" class="input-premium"><option value="">Solo registrar el egreso (no descontar de una cuenta)</option>${ctaOpts}</select></label><p id="act-ayuda" class="text-xs text-slate-500"></p><button type="submit" class="${BTN_DARK} w-full">Guardar activo</button></form>`, 'max-w-xl'); syncActivoOrigen(); syncActivoTipo();
+        }
+        function syncActivoTipo() {
+            const t = $id('act-tipo').value, rev = ACTIVO_REVALUABLES.includes(t);
+            if (t.startsWith('Inversiones') || t.startsWith('Participaciones')) $id('act-tasa').value = '0';
+            $id('act-ayuda').textContent = rev ? 'Puedes actualizar su valor de mercado después con «Actualizar valor»; la ganancia o pérdida no realizada se muestra aparte y no afecta el resultado del negocio.' : 'Se deprecia en línea recta según la tasa indicada.';
+        }
+        function syncActivoOrigen() { const o = $id('act-origen').value; $id('act-deuda-wrap').classList.toggle('hidden', o !== 'financiado'); $id('act-deuda').required = o === 'financiado'; $id('act-cuenta-wrap').classList.toggle('hidden', o !== 'contado'); }
+        function guardarActivo(e) {
+            e.preventDefault(); const nombre = $id('act-nombre').value.trim(), tipo = $id('act-tipo').value, fecha = $id('act-fecha').value, costo = Number($id('act-costo').value), tasa = Number($id('act-tasa').value), origen = $id('act-origen').value;
+            if (!nombre || !ACTIVO_TIPOS.includes(tipo) || !fechaBalanceValida(fecha) || !Number.isFinite(costo) || cents(costo) <= 0 || $id('act-tasa').value === '' || !Number.isFinite(tasa) || tasa < 0 || tasa > 100 || !['contado', 'financiado', 'existente'].includes(origen)) return showToast('Completa los datos válidos del activo.', 'error');
+            if ((state.balance.activos || []).some(x => x.nombre.toLowerCase() === nombre.toLowerCase() && x.fecha === fecha && cents(x.costo) === cents(costo))) return showToast('Ya registraste un activo igual (mismo nombre, fecha y costo).', 'error');
+            const a = { id: uid('ACT-'), nombre, tipo, fecha, costo: cents(costo), tasa, origen };
+            let cta = null, movC = null;
+            if (origen === 'financiado') {
+                const d = state.balance.pasivos.find(d => d.id === $id('act-deuda').value);
+                const m = { id: uid('DEU-MOV-'), tipo: 'CARGO', capital: a.costo, interes: 0, fecha, concepto: 'Compra de activo · ' + nombre, activoId: a.id, creadoEn: new Date().toISOString() };
+                if (!d || !deudaMovValido(d, m)) return showToast('Selecciona una deuda válida, abierta en la fecha de adquisición.', 'error');
+                d.movimientos.push(m); a.deudaId = d.id;
+            } else if (origen === 'contado') {
+                const cid = $id('act-cuenta').value;
+                if (cid) { cta = cuentasBal().find(c => c.id === cid); movC = { id: uid('CTA-MOV-'), tipo: 'EGRESO', monto: a.costo, fecha, concepto: 'Compra de activo · ' + nombre, refTipo: 'activo', refId: a.id, creadoEn: new Date().toISOString() }; if (!cta || !cuentaMovValido(cta, [movC])) return showToast('Fondos insuficientes en la cuenta en esa fecha (o la fecha es anterior a la apertura de la cuenta).', 'error'); cta.movimientos.push(movC); a.cuentaId = cta.id; }
+                const id = uid('EGR-'); state.egresos.push({ id, fecha, concepto: 'Compra de activo · ' + nombre, monto: a.costo, categoria_gasto: 'Gastos operativos', tipoFinanciero: 'activo_fijo', metodoPago: cta ? cta.tipo : 'Efectivo', activoId: a.id, cuentaId: cta ? cta.id : null }); a.egresoId = id;
             }
-            state.balance.activos.push(a);persistir();cerrarModal();updateMonthFilterOptions();renderAll();renderActivos();showToast('Activo registrado.');
+            state.balance.activos.push(a); persistir(); cerrarModal(); updateMonthFilterOptions(); renderAll(); renderActivos(); showToast('Activo registrado.');
         }
-        function renderPasivos(){
-            if(!$id('pasivos-body'))return;const corte=corteBalance(),ls=(state.balance.pasivos||[]).filter(d=>d.fecha<=corte);
-            const saldo=t=>sumBy(ls.filter(d=>!t||d.tipo===t),d=>saldoDeuda(d,corte)),pagado=sumBy(ls,d=>sumBy((d.movimientos||[]).filter(m=>m.tipo==='PAGO'&&m.fecha<=corte),m=>m.capital));
-            $id('pasivos-corte').textContent='Al '+corte;
-            $id('pasivos-kpis').innerHTML=balanceKpi('Pasivos totales',rd(saldo()),'text-rose-600')+balanceKpi('Tarjetas de crédito',rd(saldo(PASIVO_TIPOS[0])))+balanceKpi('Préstamos bancarios',rd(saldo(PASIVO_TIPOS[1])))+balanceKpi('Capital pagado acumulado',rd(pagado));
-            $id('pasivos-body').innerHTML=ls.map(d=>{const ms=(d.movimientos||[]).filter(m=>m.fecha<=corte),cargos=sumBy(ms.filter(m=>m.tipo!=='PAGO'),m=>m.capital),pagos=sumBy(ms.filter(m=>m.tipo==='PAGO'),m=>m.capital),sal=saldoDeuda(d,corte);return `<tr><td><p class="font-black text-slate-800">${esc(d.nombre)}</p><p class="text-xs text-slate-500">${esc(d.entidad||'')}</p></td><td>${esc(d.tipo)}</td><td class="money">${rd(cargos)}</td><td class="money text-emerald-700">${rd(pagos)}</td><td class="money font-black text-rose-700">${rd(sal)}</td><td><div class="flex gap-2 flex-wrap"><button type="button" class="secondary-action !text-xs" data-id="${esc(d.id)}" onclick="abrirMovimientoPasivo(this.dataset.id,'PAGO')">Abonar</button><button type="button" class="secondary-action !text-xs" data-id="${esc(d.id)}" onclick="abrirMovimientoPasivo(this.dataset.id,'CARGO')">Cargo</button><button type="button" class="secondary-action !text-xs" data-id="${esc(d.id)}" onclick="historialPasivo(this.dataset.id)">Historial</button></div></td></tr>`;}).join('')||'<tr><td colspan="6" class="text-center py-8 text-slate-500">Aún no hay tarjetas ni préstamos registrados.</td></tr>';
+        function abrirValoracion(id) {
+            const a = state.balance.activos.find(x => x.id === id); if (!a) return; const corte = corteBalance();
+            abrirModal('Actualizar valor · ' + a.nombre, `<form onsubmit="guardarValoracion(event)" class="space-y-4"><input type="hidden" id="val-id" value="${esc(id)}"><div class="grid grid-cols-2 gap-3"><div class="bg-slate-50 rounded-xl p-3"><p class="text-xs font-bold text-slate-500">Costo original</p><p class="font-black">${rd(a.costo)}</p></div><div class="bg-slate-50 rounded-xl p-3"><p class="text-xs font-bold text-slate-500">Valor actual registrado</p><p class="font-black">${rd(valorActivo(a, hoyISO()))}</p></div></div><div class="grid sm:grid-cols-2 gap-3"><label class="text-xs font-bold text-slate-500">Fecha de la valoración<input id="val-fecha" type="date" required min="${esc(a.fecha)}" max="${hoyISO()}" value="${hoyISO()}" class="input-premium"></label><label class="text-xs font-bold text-slate-500">Nuevo valor de mercado (DOP)<input id="val-valor" type="number" min="0" step="0.01" required class="input-premium"></label></div><p class="text-xs text-slate-500">Las valoraciones anteriores se conservan en el historial. La plusvalía o minusvalía no es ingreso ni gasto del negocio hasta venderse.</p>${(a.valoraciones || []).length ? `<div class="text-xs text-slate-600"><p class="font-black mb-1">Historial</p>${(a.valoraciones || []).map(v => `<p>${esc(v.fecha)} · ${rd(v.valor)}</p>`).join('')}</div>` : ''}<button type="submit" class="${BTN_DARK} w-full">Guardar valoración</button></form>`, 'max-w-lg');
         }
-        function abrirPasivo(){
-            abrirModal('Registrar obligación',`<form onsubmit="guardarPasivo(event)" class="space-y-4"><label class="block text-xs font-bold text-slate-500">Nombre de la deuda<input id="pas-nombre" required maxlength="150" class="input-premium" placeholder="Ej.: Tarjeta empresarial / préstamo"></label><div class="grid sm:grid-cols-2 gap-3"><label class="text-xs font-bold text-slate-500">Tipo<select id="pas-tipo" class="input-premium">${PASIVO_TIPOS.map(t=>`<option>${t}</option>`).join('')}</select></label><label class="text-xs font-bold text-slate-500">Banco / entidad<input id="pas-entidad" class="input-premium" maxlength="100" placeholder="Opcional"></label><label class="text-xs font-bold text-slate-500">Fecha de apertura / saldo inicial<input id="pas-fecha" type="date" required max="${hoyISO()}" value="${hoyISO()}" class="input-premium"></label><label class="text-xs font-bold text-slate-500">Capital pendiente inicial (DOP)<input id="pas-monto" type="number" min="0" step="0.01" required value="0" class="input-premium"></label></div><button type="submit" class="${BTN_DARK} w-full">Guardar deuda</button></form>`,'max-w-xl');
+        function guardarValoracion(e) {
+            e.preventDefault(); const a = state.balance.activos.find(x => x.id === $id('val-id').value), fecha = $id('val-fecha').value, valor = Number($id('val-valor').value);
+            const ult = (a && a.valoraciones || []).map(v => v.fecha).sort().at(-1) || (a && a.fecha);
+            if (!a || !fechaBalanceValida(fecha) || fecha < a.fecha || $id('val-valor').value === '' || !Number.isFinite(valor) || valor < 0) return showToast('Indica una fecha y un valor válidos.', 'error');
+            if ((a.valoraciones || []).some(v => v.fecha === fecha)) return showToast('Ya existe una valoración en esa fecha.', 'error');
+            a.valoraciones = [...(a.valoraciones || []), { id: uid('VAL-'), fecha, valor: cents(valor) }].sort((x, y) => x.fecha.localeCompare(y.fecha));
+            persistir(); cerrarModal(); updateMonthFilterOptions(); renderAll(); renderActivos(); showToast('Valor actualizado.');
         }
-        function guardarPasivo(e){
-            e.preventDefault();const nombre=$id('pas-nombre').value.trim(),tipo=$id('pas-tipo').value,entidad=$id('pas-entidad').value.trim(),fecha=$id('pas-fecha').value,monto=Number($id('pas-monto').value);
-            if(!nombre||!PASIVO_TIPOS.includes(tipo)||!fechaBalanceValida(fecha)||!Number.isFinite(monto)||monto<0||$id('pas-monto').value==='')return showToast('Completa una obligación válida.','error');
-            const d={id:uid('PAS-'),nombre,tipo,entidad,fecha,movimientos:[]};
-            if(monto>0)d.movimientos.push({id:uid('DEU-MOV-'),tipo:'INICIAL',capital:cents(monto),interes:0,fecha,concepto:'Saldo inicial',creadoEn:new Date().toISOString()});
-            state.balance.pasivos.push(d);persistir();cerrarModal();updateMonthFilterOptions();renderAll();renderPasivos();showToast('Deuda registrada.');
+        /* ── Efectivo y cuentas ── */
+        function abrirCuenta() {
+            abrirModal('Nueva caja o cuenta', `<form onsubmit="guardarCuenta(event)" class="space-y-4"><label class="block text-xs font-bold text-slate-500">Nombre<input id="cta-nombre" required maxlength="100" placeholder="Ej.: Caja principal, Cuenta corriente Banco X" class="input-premium"></label><div class="grid sm:grid-cols-2 gap-3"><label class="text-xs font-bold text-slate-500">Tipo<select id="cta-tipo" class="input-premium">${CUENTA_TIPOS.map(t => `<option>${t}</option>`).join('')}</select></label><label class="text-xs font-bold text-slate-500">Banco / entidad<input id="cta-entidad" maxlength="100" class="input-premium" placeholder="Opcional"></label><label class="text-xs font-bold text-slate-500">Fecha de apertura / saldo inicial<input id="cta-fecha" type="date" required max="${hoyISO()}" value="${hoyISO()}" class="input-premium"></label><label class="text-xs font-bold text-slate-500">Saldo inicial (DOP)<input id="cta-saldo" type="number" min="0" step="0.01" required value="0" class="input-premium"></label></div><p class="text-xs text-slate-500">El saldo cambia con ingresos, egresos, transferencias, pagos de deudas y compras de activos que hagas desde esta cuenta.</p><button type="submit" class="${BTN_DARK} w-full">Guardar cuenta</button></form>`, 'max-w-xl');
         }
-        function abrirMovimientoPasivo(id,tipo){
-            const d=state.balance.pasivos.find(d=>d.id===id);if(!d)return;
-            abrirModal((tipo==='PAGO'?'Abonar · ':'Registrar cargo · ')+d.nombre,`<form onsubmit="guardarMovimientoPasivo(event)" class="space-y-4"><input type="hidden" id="dm-id" value="${esc(id)}"><input type="hidden" id="dm-tipo" value="${tipo}"><div class="bg-slate-50 rounded-xl p-4"><p class="text-xs text-slate-500 font-bold">Saldo pendiente actual</p><p class="text-xl font-black">${rd(saldoDeuda(d))}</p></div><div class="grid sm:grid-cols-2 gap-3"><label class="text-xs font-bold text-slate-500">Fecha<input id="dm-fecha" required type="date" min="${esc(d.fecha)}" max="${hoyISO()}" value="${hoyISO()}" class="input-premium"></label><label class="text-xs font-bold text-slate-500">${tipo==='PAGO'?'Abono a capital':'Nuevo capital / cargo'} (DOP)<input id="dm-capital" required type="number" min="${tipo==='PAGO'?0:0.01}" step="0.01" class="input-premium"></label>${tipo==='PAGO'?'<label class="text-xs font-bold text-slate-500">Intereses / comisiones (DOP)<input id="dm-interes" type="number" min="0" step="0.01" value="0" class="input-premium"></label>':''}<label class="text-xs font-bold text-slate-500">Concepto<input id="dm-concepto" class="input-premium" placeholder="Opcional"></label></div><button type="submit" class="${BTN_DARK} w-full">Guardar movimiento</button></form>`,'max-w-xl');
+        function guardarCuenta(e) {
+            e.preventDefault(); const nombre = $id('cta-nombre').value.trim(), tipo = $id('cta-tipo').value, fecha = $id('cta-fecha').value, saldo = Number($id('cta-saldo').value);
+            if (!nombre || !CUENTA_TIPOS.includes(tipo) || !fechaBalanceValida(fecha) || $id('cta-saldo').value === '' || !Number.isFinite(saldo) || saldo < 0) return showToast('Completa una cuenta válida.', 'error');
+            if (cuentasBal().some(c => c.nombre.toLowerCase() === nombre.toLowerCase())) return showToast('Ya existe una cuenta con ese nombre.', 'error');
+            cuentasBal().push({ id: uid('CTA-'), nombre, tipo, entidad: $id('cta-entidad').value.trim(), fecha, saldoInicial: cents(saldo), movimientos: [] });
+            persistir(); cerrarModal(); updateMonthFilterOptions(); renderAll(); renderActivos(); showToast('Cuenta registrada.');
         }
-        function guardarMovimientoPasivo(e){
-            e.preventDefault();const d=state.balance.pasivos.find(d=>d.id===$id('dm-id').value),tipo=$id('dm-tipo').value,fecha=$id('dm-fecha').value,capital=Number($id('dm-capital').value),interes=tipo==='PAGO'?Number($id('dm-interes').value):0,concepto=$id('dm-concepto').value.trim();
-            if(!d||!['PAGO','CARGO'].includes(tipo)||$id('dm-capital').value===''||!Number.isFinite(capital)||!Number.isFinite(interes)||capital<0||interes<0||cents(capital)+cents(interes)<=0)return showToast('Indica cantidades válidas.','error');
-            const m={id:uid('DEU-MOV-'),tipo,capital:cents(capital),interes:cents(interes),fecha,concepto:concepto||(tipo==='PAGO'?'Abono':'Nuevo cargo'),creadoEn:new Date().toISOString()};
-            if(!deudaMovValido(d,m))return showToast('El abono no puede exceder el capital adeudado ni dejar un saldo histórico negativo.','error');
-            if(tipo==='PAGO'){
-                if(m.capital>0)state.egresos.push({id:uid('EGR-'),fecha,concepto:'Abono a capital · '+d.nombre,monto:m.capital,categoria_gasto:'Gastos operativos',tipoFinanciero:'abono_capital',deudaId:d.id,deudaMovimientoId:m.id,metodoPago:'Efectivo'});
-                if(m.interes>0)state.egresos.push({id:uid('EGR-'),fecha,concepto:'Intereses / comisiones · '+d.nombre,monto:m.interes,categoria_gasto:'Gastos operativos',tipoFinanciero:'interes',deudaId:d.id,deudaMovimientoId:m.id,metodoPago:'Efectivo'});
+        function eliminarCuenta(id) { const c = cuentasBal().find(x => x.id === id); if (!c || (c.movimientos || []).length) return showToast('Solo se eliminan cuentas sin movimientos.', 'error'); if (!confirm('¿Eliminar la cuenta «' + c.nombre + '»?')) return; state.balance.cuentas = cuentasBal().filter(x => x.id !== id); persistir(); renderAll(); renderActivos(); showToast('Cuenta eliminada.', 'info'); }
+        function abrirMovCuenta(id, tipo) {
+            const c = cuentasBal().find(x => x.id === id); if (!c) return; const aj = tipo === 'AJUSTE';
+            abrirModal((tipo === 'INGRESO' ? 'Ingreso · ' : tipo === 'EGRESO' ? 'Egreso · ' : 'Ajuste de saldo · ') + c.nombre, `<form onsubmit="guardarMovCuenta(event)" class="space-y-4"><input type="hidden" id="cm-id" value="${esc(id)}"><input type="hidden" id="cm-tipo" value="${tipo}"><div class="bg-slate-50 rounded-xl p-4"><p class="text-xs font-bold text-slate-500">Saldo actual</p><p class="text-xl font-black">${rd(saldoCuenta(c))}</p></div><div class="grid sm:grid-cols-2 gap-3"><label class="text-xs font-bold text-slate-500">Fecha<input id="cm-fecha" type="date" required min="${esc(c.fecha)}" max="${hoyISO()}" value="${hoyISO()}" class="input-premium"></label><label class="text-xs font-bold text-slate-500">Monto (DOP)<input id="cm-monto" type="number" min="0.01" step="0.01" required class="input-premium"></label>${aj ? '<label class="text-xs font-bold text-slate-500">Dirección del ajuste<select id="cm-dir" class="input-premium"><option value="IN">Aumentar el saldo</option><option value="OUT">Disminuir el saldo</option></select></label>' : ''}<label class="text-xs font-bold text-slate-500 ${aj ? '' : 'sm:col-span-2'}">${aj ? 'Motivo (obligatorio)' : 'Concepto'}<input id="cm-concepto" ${aj ? 'required' : ''} maxlength="150" class="input-premium" placeholder="${aj ? 'Ej.: conciliación bancaria' : tipo === 'INGRESO' ? 'Ej.: depósito de ventas del día' : 'Ej.: retiro para caja chica'}"></label></div><button type="submit" class="${BTN_DARK} w-full">Guardar movimiento</button></form>`, 'max-w-xl');
+        }
+        function guardarMovCuenta(e) {
+            e.preventDefault(); const c = cuentasBal().find(x => x.id === $id('cm-id').value), t = $id('cm-tipo').value, monto = Number($id('cm-monto').value), fecha = $id('cm-fecha').value, concepto = $id('cm-concepto').value.trim();
+            if (!c || $id('cm-monto').value === '' || !Number.isFinite(monto) || cents(monto) <= 0) return showToast('Indica un monto mayor que cero.', 'error');
+            const tipo = t === 'AJUSTE' ? ($id('cm-dir').value === 'IN' ? 'AJUSTE_IN' : 'AJUSTE_OUT') : t;
+            const m = { id: uid('CTA-MOV-'), tipo, monto: cents(monto), fecha, concepto: concepto || (t === 'INGRESO' ? 'Ingreso' : 'Egreso'), creadoEn: new Date().toISOString() };
+            if (!cuentaMovValido(c, [m])) return showToast('El movimiento dejaría la cuenta con saldo negativo (en esa fecha o después) o es anterior a su apertura.', 'error');
+            c.movimientos.push(m); persistir(); cerrarModal(); updateMonthFilterOptions(); renderAll(); renderActivos(); showToast('Movimiento registrado.');
+        }
+        function abrirTransferencia(origen) {
+            const cs = cuentasBal(); if (cs.length < 2) return showToast('Necesitas al menos dos cuentas para transferir.', 'error');
+            abrirModal('Transferir entre cuentas', `<form onsubmit="guardarTransferencia(event)" class="space-y-4"><div class="grid sm:grid-cols-2 gap-3"><label class="text-xs font-bold text-slate-500">Desde<select id="tr-de" class="input-premium">${cs.map(c => `<option value="${esc(c.id)}" ${c.id === origen ? 'selected' : ''}>${esc(c.nombre)} · ${rd(saldoCuenta(c))}</option>`).join('')}</select></label><label class="text-xs font-bold text-slate-500">Hacia<select id="tr-a" class="input-premium">${cs.map(c => `<option value="${esc(c.id)}" ${c.id !== origen && !cs.some(z => z.id !== origen && z.id < c.id) ? 'selected' : ''}>${esc(c.nombre)} · ${rd(saldoCuenta(c))}</option>`).join('')}</select></label><label class="text-xs font-bold text-slate-500">Fecha<input id="tr-fecha" type="date" required max="${hoyISO()}" value="${hoyISO()}" class="input-premium"></label><label class="text-xs font-bold text-slate-500">Monto (DOP)<input id="tr-monto" type="number" min="0.01" step="0.01" required class="input-premium"></label></div><label class="block text-xs font-bold text-slate-500">Concepto<input id="tr-concepto" maxlength="150" class="input-premium" placeholder="Opcional"></label><button type="submit" class="${BTN_DARK} w-full">Transferir</button></form>`, 'max-w-xl');
+        }
+        function guardarTransferencia(e) {
+            e.preventDefault(); const de = cuentasBal().find(c => c.id === $id('tr-de').value), a = cuentasBal().find(c => c.id === $id('tr-a').value), monto = Number($id('tr-monto').value), fecha = $id('tr-fecha').value;
+            if (!de || !a || de.id === a.id) return showToast('Elige dos cuentas distintas.', 'error'); if (!(cents(monto) > 0)) return showToast('Indica un monto mayor que cero.', 'error');
+            const tid = uid('TRF-'), concepto = $id('tr-concepto').value.trim() || 'Transferencia', ts = new Date().toISOString();
+            const o = { id: uid('CTA-MOV-'), tipo: 'TRANSF_OUT', monto: cents(monto), fecha, concepto: concepto + ' → ' + a.nombre, transferId: tid, creadoEn: ts }, i = { id: uid('CTA-MOV-'), tipo: 'TRANSF_IN', monto: cents(monto), fecha, concepto: concepto + ' ← ' + de.nombre, transferId: tid, creadoEn: ts };
+            if (!cuentaMovValido(de, [o]) || !cuentaMovValido(a, [i])) return showToast('Fondos insuficientes en la cuenta de origen, o la fecha es anterior a la apertura de una de las cuentas.', 'error');
+            de.movimientos.push(o); a.movimientos.push(i); persistir(); cerrarModal(); updateMonthFilterOptions(); renderAll(); renderActivos(); showToast('Transferencia registrada.');
+        }
+        function historialCuenta(id) {
+            const c = cuentasBal().find(x => x.id === id); if (!c) return; let saldo = cents(c.saldoInicial || 0);
+            const filas = ordenDeuda(c.movimientos || []).map(m => { saldo = cents(saldo + ctaFirmado(m)); const ent = CTA_ENTRADAS.includes(m.tipo); return `<tr><td>${esc(m.fecha)}</td><td>${esc(m.concepto)}<p class="text-[11px] text-slate-500">${esc(({ INGRESO: 'Ingreso', EGRESO: 'Egreso', AJUSTE_IN: 'Ajuste (+)', AJUSTE_OUT: 'Ajuste (−)', TRANSF_IN: 'Transferencia recibida', TRANSF_OUT: 'Transferencia enviada' })[m.tipo] || m.tipo)}${m.refTipo ? ' · vinculado a ' + m.refTipo : ''}</p></td><td class="money text-emerald-700">${ent ? '+ ' + rd(m.monto) : '—'}</td><td class="money text-rose-600">${!ent ? '− ' + rd(m.monto) : '—'}</td><td class="money font-black">${rd(saldo)}</td></tr>`; }).join('');
+            abrirModal('Historial · ' + c.nombre, `<p class="text-sm text-slate-600 mb-3">Saldo inicial ${rd(c.saldoInicial)} al ${esc(c.fecha)}</p><div class="overflow-auto custom-scrollbar max-h-[55vh]"><table class="w-full refine-table text-left whitespace-nowrap"><thead><tr><th>Fecha</th><th>Concepto</th><th class="money">Entrada</th><th class="money">Salida</th><th class="money">Saldo</th></tr></thead><tbody>${filas || '<tr><td colspan="5" class="text-center">Sin movimientos.</td></tr>'}</tbody></table></div>`, 'max-w-4xl');
+        }
+        /* ── PASIVOS ── */
+        function setGrupoPasivo(g) { AP.gPas = AP.gPas === g ? 'TODOS' : g; renderPasivos(); }
+        function renderPasivos() {
+            if (!$id('pasivos-body')) return; const corte = corteBalance(), T = balanceTotales(corte), ls = (state.balance.pasivos || []).filter(d => d.fecha <= corte);
+            const pagado = sumBy(ls, d => sumBy((d.movimientos || []).filter(m => m.tipo === 'PAGO' && m.fecha <= corte), m => m.capital)), sh = v => T.pasivos > 0 ? pctTxt(100 * v / T.pasivos) + ' de los pasivos' : '—';
+            $id('pasivos-corte').textContent = 'Al ' + corte; $id('pasivos-posicion').innerHTML = posicionHTML(T, 'pasivos');
+            const ic = { 'Préstamos': 'landmark', 'Tarjetas de crédito': 'credit-card', 'Financiamientos': 'hand-coins', 'Cuentas por pagar': 'receipt', 'Obligaciones pendientes': 'clipboard-list' };
+            $id('pasivos-kpis').innerHTML = Object.keys(PASIVO_GRUPOS).map(g => balanceCard(g, rd(T.pG[g]), sh(T.pG[g]), ic[g], AP.gPas === g, `setGrupoPasivo('${g}')`)).join('') + balanceKpi('Capital pagado acumulado', rd(pagado));
+            const vis = ls.filter(d => AP.gPas === 'TODOS' || grupoPasivo(d.tipo) === AP.gPas).sort((a, b) => estadoVencimiento(a, corte).n - estadoVencimiento(b, corte).n || String(a.vencimiento || '9').localeCompare(String(b.vencimiento || '9')));
+            $id('pasivos-titulo').textContent = AP.gPas === 'TODOS' ? 'Todo lo que debes' : AP.gPas;
+            $id('pasivos-body').innerHTML = vis.map(d => {
+                const ms = (d.movimientos || []).filter(m => m.fecha <= corte), cargos = sumBy(ms.filter(m => m.tipo !== 'PAGO'), m => m.capital), pagos = sumBy(ms.filter(m => m.tipo === 'PAGO'), m => m.capital), sal = saldoDeuda(d, corte), ev = estadoVencimiento(d, corte);
+                const fin = (state.balance.activos || []).filter(a => a.deudaId === d.id);
+                const resp = fin.length ? fin.map(a => `<button type="button" class="annual-link" onclick="irActivo('${esc(a.id)}')">Financia: ${esc(a.nombre)} ›</button>`).join('<br>') : (d.origenEgresoId ? '<span class="text-xs text-slate-500">Compra de inventario a crédito</span>' : (d.cuentaDesembolso ? '<span class="text-xs text-slate-500">Desembolsado en ' + esc(nombreCuenta(d.cuentaDesembolso)) + '</span>' : '<span class="text-xs text-slate-500">—</span>'));
+                return `<tr data-foco="${esc(d.id)}" tabindex="-1" class="${focoFila(d.id)}"><td><p class="font-black text-slate-800">${esc(d.nombre)}</p><p class="text-xs text-slate-500">${esc(d.proveedorNombre || d.entidad || '')}${d.tasaAnual ? ' · ' + pctTxt(d.tasaAnual) + ' anual' : ''}</p></td><td>${esc(d.tipo)}</td><td><span class="tag-estado ${ev.c}">${esc(ev.t)}</span></td><td class="money">${rd(cargos)}</td><td class="money text-emerald-700">${rd(pagos)}</td><td class="money font-black text-rose-700">${rd(sal)}</td><td class="text-xs">${resp}</td><td class="acc-cell"><div class="flex gap-2 flex-wrap"><button type="button" class="secondary-action !text-xs" data-id="${esc(d.id)}" onclick="abrirMovimientoPasivo(this.dataset.id,'PAGO')">Abonar</button><button type="button" class="secondary-action !text-xs" data-id="${esc(d.id)}" onclick="abrirMovimientoPasivo(this.dataset.id,'CARGO')">Cargo</button><button type="button" class="secondary-action !text-xs" data-id="${esc(d.id)}" onclick="historialPasivo(this.dataset.id)">Historial</button></div></td></tr>`;
+            }).join('') || `<tr><td colspan="8" class="text-center py-8 text-slate-500">${AP.gPas === 'TODOS' ? 'Aún no hay obligaciones registradas.' : 'No hay obligaciones en «' + AP.gPas + '».'}</td></tr>`;
+            postFoco('view-pasivos');
+        }
+        function abrirPasivo() {
+            const cs = cuentasBal().map(c => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join(''), pv = (state.proveedores || []).filter(p => p.activo !== false).map(p => `<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join('');
+            abrirModal('Registrar obligación', `<form onsubmit="guardarPasivo(event)" class="space-y-4"><label class="block text-xs font-bold text-slate-500">Nombre de la deuda<input id="pas-nombre" required maxlength="150" class="input-premium" placeholder="Ej.: Tarjeta empresarial, préstamo de capital de trabajo, factura de proveedor"></label><div class="grid sm:grid-cols-2 gap-3"><label class="text-xs font-bold text-slate-500">Tipo<select id="pas-tipo" onchange="syncPasivoTipo()" class="input-premium">${Object.entries(PASIVO_GRUPOS).map(([g, ts]) => `<optgroup label="${g}">${ts.map(t => `<option>${t}</option>`).join('')}</optgroup>`).join('')}</select></label><label class="text-xs font-bold text-slate-500" id="pas-entidad-wrap">Banco / entidad / acreedor<input id="pas-entidad" class="input-premium" maxlength="100" placeholder="Opcional"></label><label class="text-xs font-bold text-slate-500 hidden" id="pas-prov-wrap">Proveedor<select id="pas-prov" class="input-premium"><option value="">Sin proveedor registrado</option>${pv}</select></label><label class="text-xs font-bold text-slate-500">Fecha de apertura / saldo inicial<input id="pas-fecha" type="date" required max="${hoyISO()}" value="${hoyISO()}" class="input-premium"></label><label class="text-xs font-bold text-slate-500">Fecha de vencimiento (opcional)<input id="pas-vence" type="date" class="input-premium"></label><label class="text-xs font-bold text-slate-500">Capital pendiente inicial (DOP)<input id="pas-monto" type="number" min="0" step="0.01" required value="0" class="input-premium"></label><label class="text-xs font-bold text-slate-500">Tasa anual informativa (%)<input id="pas-tasa" type="number" min="0" max="500" step="0.01" class="input-premium" placeholder="Opcional"></label></div><label id="pas-cuenta-wrap" class="block text-xs font-bold text-slate-500">¿Recibiste este dinero en una cuenta?<select id="pas-cuenta" class="input-premium"><option value="">No: es un saldo que ya existía (sin ingreso de efectivo)</option>${cs}</select></label><p class="text-xs text-slate-500">Si el dinero entró a una de tus cuentas, se registra el ingreso automáticamente: tus activos y tus pasivos suben por el mismo importe.</p><button type="submit" class="${BTN_DARK} w-full">Guardar deuda</button></form>`, 'max-w-2xl'); syncPasivoTipo();
+        }
+        function syncPasivoTipo() {
+            const t = $id('pas-tipo').value, g = grupoPasivo(t); $id('pas-prov-wrap').classList.toggle('hidden', g !== 'Cuentas por pagar'); $id('pas-entidad-wrap').classList.toggle('hidden', g === 'Cuentas por pagar');
+            $id('pas-cuenta-wrap').classList.toggle('hidden', !['Préstamos', 'Financiamientos'].includes(g) || !cuentasBal().length);
+        }
+        function guardarPasivo(e) {
+            e.preventDefault(); const nombre = $id('pas-nombre').value.trim(), tipo = $id('pas-tipo').value, fecha = $id('pas-fecha').value, monto = Number($id('pas-monto').value), vence = $id('pas-vence').value, tasaTxt = $id('pas-tasa').value, tasa = Number(tasaTxt);
+            if (!nombre || !PASIVO_TIPOS.includes(tipo) || !fechaBalanceValida(fecha) || !Number.isFinite(monto) || monto < 0 || $id('pas-monto').value === '') return showToast('Completa una obligación válida.', 'error');
+            if (vence && (!/^\d{4}-\d{2}-\d{2}$/.test(vence) || vence < fecha)) return showToast('El vencimiento no puede ser anterior a la fecha de apertura.', 'error');
+            if (tasaTxt !== '' && (!Number.isFinite(tasa) || tasa < 0)) return showToast('La tasa no es válida.', 'error');
+            if ((state.balance.pasivos || []).some(x => x.nombre.toLowerCase() === nombre.toLowerCase() && x.tipo === tipo && x.fecha === fecha)) return showToast('Ya registraste una obligación igual (mismo nombre, tipo y fecha).', 'error');
+            const g = grupoPasivo(tipo), prov = g === 'Cuentas por pagar' && $id('pas-prov').value ? (state.proveedores || []).find(p => p.id === $id('pas-prov').value) : null;
+            const d = { id: uid('PAS-'), nombre, tipo, entidad: g === 'Cuentas por pagar' ? (prov ? prov.nombre : '') : $id('pas-entidad').value.trim(), fecha, vencimiento: vence || null, tasaAnual: tasaTxt === '' ? null : tasa, proveedorId: prov ? prov.id : null, proveedorNombre: prov ? prov.nombre : '', movimientos: [] };
+            const cid = !$id('pas-cuenta-wrap').classList.contains('hidden') ? $id('pas-cuenta').value : '';
+            if (monto > 0) {
+                const m = { id: uid('DEU-MOV-'), tipo: 'INICIAL', capital: cents(monto), interes: 0, fecha, concepto: cid ? 'Desembolso recibido' : 'Saldo inicial', creadoEn: new Date().toISOString() };
+                if (cid) {
+                    const c = cuentasBal().find(x => x.id === cid), mc = { id: uid('CTA-MOV-'), tipo: 'INGRESO', monto: cents(monto), fecha, concepto: 'Desembolso · ' + nombre, refTipo: 'pasivo', refId: d.id, creadoEn: new Date().toISOString() };
+                    if (!c || !cuentaMovValido(c, [mc])) return showToast('La fecha es anterior a la apertura de la cuenta de destino.', 'error');
+                    c.movimientos.push(mc); m.cuentaId = c.id; d.cuentaDesembolso = c.id;
+                }
+                d.movimientos.push(m);
             }
-            d.movimientos.push(m);persistir();cerrarModal();updateMonthFilterOptions();renderAll();renderPasivos();showToast('Movimiento registrado.');
+            state.balance.pasivos.push(d); persistir(); cerrarModal(); updateMonthFilterOptions(); renderAll(); renderPasivos(); showToast('Deuda registrada.');
         }
-        function historialPasivo(id){
-            const d=state.balance.pasivos.find(d=>d.id===id);if(!d)return;let saldo=0;
-            const filas=ordenDeuda(d.movimientos||[]).map(m=>{saldo=cents(saldo+(m.tipo==='PAGO'?-m.capital:m.capital));return `<tr><td>${esc(m.fecha)}</td><td>${esc(m.concepto)}</td><td class="money">${m.tipo!=='PAGO'?rd(m.capital):'—'}</td><td class="money">${m.tipo==='PAGO'?rd(m.capital):'—'}</td><td class="money">${m.interes?rd(m.interes):'—'}</td><td class="money font-black">${rd(saldo)}</td></tr>`;}).join('');
-            abrirModal('Historial · '+d.nombre,`<div class="overflow-auto custom-scrollbar"><table class="w-full refine-table text-left whitespace-nowrap"><thead><tr><th>Fecha</th><th>Concepto</th><th class="money">Capital/cargo</th><th class="money">Abono</th><th class="money">Intereses</th><th class="money">Saldo</th></tr></thead><tbody>${filas||'<tr><td colspan="6" class="text-center">Sin movimientos.</td></tr>'}</tbody></table></div>`,'max-w-4xl');
+        function abrirMovimientoPasivo(id, tipo) {
+            const d = state.balance.pasivos.find(d => d.id === id); if (!d) return; const cs = cuentasBal();
+            abrirModal((tipo === 'PAGO' ? 'Abonar · ' : 'Registrar cargo · ') + d.nombre, `<form onsubmit="guardarMovimientoPasivo(event)" class="space-y-4"><input type="hidden" id="dm-id" value="${esc(id)}"><input type="hidden" id="dm-tipo" value="${tipo}"><div class="bg-slate-50 rounded-xl p-4"><p class="text-xs text-slate-500 font-bold">Saldo pendiente actual</p><p class="text-xl font-black">${rd(saldoDeuda(d))}</p></div><div class="grid sm:grid-cols-2 gap-3"><label class="text-xs font-bold text-slate-500">Fecha<input id="dm-fecha" required type="date" min="${esc(d.fecha)}" max="${hoyISO()}" value="${hoyISO()}" class="input-premium"></label><label class="text-xs font-bold text-slate-500">${tipo === 'PAGO' ? 'Abono a capital' : 'Nuevo capital / cargo'} (DOP)<input id="dm-capital" required type="number" min="${tipo === 'PAGO' ? 0 : 0.01}" step="0.01" class="input-premium"></label>${tipo === 'PAGO' ? '<label class="text-xs font-bold text-slate-500">Intereses / comisiones (DOP)<input id="dm-interes" type="number" min="0" step="0.01" value="0" class="input-premium"></label>' : ''}<label class="text-xs font-bold text-slate-500">Concepto<input id="dm-concepto" class="input-premium" placeholder="Opcional"></label></div>${tipo === 'PAGO' ? `<label class="block text-xs font-bold text-slate-500">Pagar desde<select id="dm-cuenta" class="input-premium"><option value="">Solo registrar el pago (no descontar de una cuenta)</option>${cs.map(c => `<option value="${esc(c.id)}">${esc(c.nombre)} · disponible ${rd(saldoCuenta(c))}</option>`).join('')}</select></label><p class="text-xs text-slate-500">Al elegir una cuenta, su saldo baja por capital + intereses y tus activos y pasivos se mantienen al día.</p>` : ''}<button type="submit" class="${BTN_DARK} w-full">Guardar movimiento</button></form>`, 'max-w-xl');
         }
+        function guardarMovimientoPasivo(e) {
+            e.preventDefault(); const d = state.balance.pasivos.find(d => d.id === $id('dm-id').value), tipo = $id('dm-tipo').value, fecha = $id('dm-fecha').value, capital = Number($id('dm-capital').value), interes = tipo === 'PAGO' ? Number($id('dm-interes').value) : 0, concepto = $id('dm-concepto').value.trim();
+            if (!d || !['PAGO', 'CARGO'].includes(tipo) || $id('dm-capital').value === '' || !Number.isFinite(capital) || !Number.isFinite(interes) || capital < 0 || interes < 0 || cents(capital) + cents(interes) <= 0) return showToast('Indica cantidades válidas.', 'error');
+            const m = { id: uid('DEU-MOV-'), tipo, capital: cents(capital), interes: cents(interes), fecha, concepto: concepto || (tipo === 'PAGO' ? 'Abono' : 'Nuevo cargo'), creadoEn: new Date().toISOString() };
+            if (!deudaMovValido(d, m)) return showToast('El abono no puede exceder el capital adeudado ni dejar un saldo histórico negativo.', 'error');
+            let c = null, mc = null; const cid = tipo === 'PAGO' && $id('dm-cuenta') ? $id('dm-cuenta').value : '';
+            if (cid) {
+                c = cuentasBal().find(x => x.id === cid); mc = { id: uid('CTA-MOV-'), tipo: 'EGRESO', monto: cents(m.capital + m.interes), fecha, concepto: 'Pago · ' + d.nombre, refTipo: 'pasivo', refId: d.id, creadoEn: new Date().toISOString() };
+                if (!c || !cuentaMovValido(c, [mc])) return showToast('Fondos insuficientes en «' + (c ? c.nombre : 'la cuenta') + '» en esa fecha (o la fecha es anterior a su apertura).', 'error');
+                c.movimientos.push(mc); m.cuentaId = c.id;
+            }
+            if (tipo === 'PAGO') {
+                // Las compras de inventario a crédito ya quedaron como egreso al comprarse: el abono solo baja la deuda (y la cuenta).
+                if (m.capital > 0 && !d.origenEgresoId) state.egresos.push({ id: uid('EGR-'), fecha, concepto: 'Abono a capital · ' + d.nombre, monto: m.capital, categoria_gasto: 'Gastos operativos', tipoFinanciero: 'abono_capital', deudaId: d.id, deudaMovimientoId: m.id, metodoPago: c ? c.tipo : 'Efectivo', cuentaId: c ? c.id : null });
+                if (m.interes > 0) state.egresos.push({ id: uid('EGR-'), fecha, concepto: 'Intereses / comisiones · ' + d.nombre, monto: m.interes, categoria_gasto: 'Gastos operativos', tipoFinanciero: 'interes', deudaId: d.id, deudaMovimientoId: m.id, metodoPago: c ? c.tipo : 'Efectivo', cuentaId: c ? c.id : null });
+            }
+            d.movimientos.push(m); persistir(); cerrarModal(); updateMonthFilterOptions(); renderAll(); renderPasivos(); showToast(tipo === 'PAGO' ? 'Pago registrado' + (c ? ' y descontado de ' + c.nombre : '') + '.' : 'Cargo registrado.');
+        }
+        function historialPasivo(id) {
+            const d = state.balance.pasivos.find(d => d.id === id); if (!d) return; let saldo = 0;
+            const filas = ordenDeuda(d.movimientos || []).map(m => { saldo = cents(saldo + (m.tipo === 'PAGO' ? -m.capital : m.capital)); return `<tr><td>${esc(m.fecha)}</td><td>${esc(m.concepto)}${m.cuentaId ? `<p class="text-[11px] text-slate-500">Cuenta: ${esc(nombreCuenta(m.cuentaId))}</p>` : ''}</td><td class="money">${m.tipo !== 'PAGO' ? rd(m.capital) : '—'}</td><td class="money">${m.tipo === 'PAGO' ? rd(m.capital) : '—'}</td><td class="money">${m.interes ? rd(m.interes) : '—'}</td><td class="money font-black">${rd(saldo)}</td></tr>`; }).join('');
+            abrirModal('Historial · ' + d.nombre, `<div class="overflow-auto custom-scrollbar"><table class="w-full refine-table text-left whitespace-nowrap"><thead><tr><th>Fecha</th><th>Concepto</th><th class="money">Capital/cargo</th><th class="money">Abono</th><th class="money">Intereses</th><th class="money">Saldo</th></tr></thead><tbody>${filas || '<tr><td colspan="6" class="text-center">Sin movimientos.</td></tr>'}</tbody></table></div>`, 'max-w-4xl');
+        }
+        /* Panel: posición patrimonial junto a los indicadores principales */
+        { const _rd = renderDashboard; renderDashboard = function () { _rd.apply(this, arguments); const el = $id('dash-posicion'); if (el) el.innerHTML = posicionHTML(balanceTotales(corteBalance()), 'dash'); }; }
 
 
         /* ── Datos de demostración completos ── */
@@ -2864,7 +3075,7 @@ body{height:100vh;height:100dvh;width:100%}
             return c.includes('market') ? CATS_GASTO[1] : /log[ií]stic|transporte|env[ií]o/.test(c) ? CATS_GASTO[2] : CATS_GASTO[0];
         }
         function migrarEstado() {
-            state.balance ||= {}; if(!Array.isArray(state.balance.activos))state.balance.activos=[]; if(!Array.isArray(state.balance.pasivos))state.balance.pasivos=[]; if(!Array.isArray(state.proveedores))state.proveedores=[]; state.metasDiarias ||= {}; state.ventasAnuladas ||= []; state.ajustesInventario ||= []; state.egresosAnulados ||= [];
+            state.balance ||= {}; if(!Array.isArray(state.balance.activos))state.balance.activos=[]; if(!Array.isArray(state.balance.pasivos))state.balance.pasivos=[]; if(!Array.isArray(state.balance.cuentas))state.balance.cuentas=[]; if(!Array.isArray(state.proveedores))state.proveedores=[]; state.metasDiarias ||= {}; state.ventasAnuladas ||= []; state.ajustesInventario ||= []; state.egresosAnulados ||= [];
             state.categoriasGastos = [...CATS_GASTO];
             state.ventas.forEach(v=>{ if (!v.clienteId) v.clienteId=state.clientes.find(c=>c.nombre===v.cliente)?.id||null; });
             // Reconstruir asignaciones anteriores solo si el costo y el saldo coinciden exactamente.
@@ -3184,12 +3395,11 @@ body{height:100vh;height:100dvh;width:100%}
 
   /* ── Vistas de pantalla completa en escritorio: zonas de desplazamiento contextual ── */
   function markLayout() {
-    ['inventario', 'ventas', 'agenda', 'catalogo', 'finanzas', 'crm', 'campanas', 'activos', 'pasivos'].forEach(v => { const e = document.getElementById('view-' + v); if (e) e.classList.add('fit'); });
+    ['inventario', 'ventas', 'agenda', 'catalogo', 'finanzas', 'crm', 'campanas'].forEach(v => { const e = document.getElementById('view-' + v); if (e) e.classList.add('fit'); });
     const grow = (sel) => { const e = $q(sel); if (e) e.classList.add('fit-grow'); };
-    ['#view-inventario>div>div:last-child', '#crm-grid', '#campanas-grid', '#agenda-view-kanban', '#agenda-view-timeline', '#view-catalogo>div>div:nth-child(2)', '#view-finanzas>div>div:nth-child(2)', '#view-ventas>div>div:nth-child(2)', '#view-activos>div>section:last-of-type', '#view-pasivos>div>section:last-of-type'].forEach(grow);
+    ['#view-inventario>div>div:last-child', '#crm-grid', '#campanas-grid', '#agenda-view-kanban', '#agenda-view-timeline', '#view-catalogo>div>div:nth-child(2)', '#view-finanzas>div>div:nth-child(2)', '#view-ventas>div>div:nth-child(2)'].forEach(grow);
     const inv = $q('#view-inventario>div>div:last-child'); if (inv) { inv.style.display = 'flex'; inv.style.flexDirection = 'column'; const sc = inv.lastElementChild; if (sc) { sc.style.flex = '1 1 0'; sc.style.minHeight = '0'; sc.style.overflow = 'auto'; } }
     const vt = $q('#view-ventas>div>div:nth-child(2)'); if (vt) [...vt.children].forEach(c => { c.style.minHeight = '0'; c.style.overflow = 'auto'; });
-    ['#view-activos>div>section:last-of-type', '#view-pasivos>div>section:last-of-type'].forEach(s => { const e = $q(s); if (e) { e.style.display = 'flex'; e.style.flexDirection = 'column'; } });
   }
 
   /* ── Accesibilidad: nombres, etiquetas, regiones, diálogos ── */
