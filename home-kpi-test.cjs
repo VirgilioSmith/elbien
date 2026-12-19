@@ -55,7 +55,7 @@ const bal=run("resumenBalanceCompacto(P,'pasivos',10,true)");assert(bal.includes
 state.balance={activos:[],pasivos:[{id:'D1',nombre:'Deuda prueba'}]};
 ctx.grupoActivo=t=>t==='Equipo'?'Equipos tecnológicos':t==='Inversión'?'Inversiones':'Bienes y propiedades';
 ctx.depAcumulada=a=>a.dep||0;ctx.valorActivo=a=>a.valor;ctx.saldoCuenta=c=>c.saldo;ctx.focoFila=()=>'';ctx.nombreCuenta=()=> 'Cuenta prueba';ctx.ACTIVO_REVALUABLES=['Inversión'];
-ctx.assets=[{id:'A1',nombre:'Mesa',tipo:'Mobiliario',fecha:'2026-01-01',costo:350,dep:50,valor:300,origen:'existente'},{id:'A2',nombre:'Laptop',tipo:'Equipo',fecha:'2026-01-01',costo:100,dep:0,valor:100,deudaId:'D1',tasa:20},{id:'A3',nombre:'Inversión',tipo:'Inversión',fecha:'2026-01-01',costo:50,dep:0,valor:50,valoraciones:[]}];
+ctx.assets=[{id:'A1',nombre:'Mesa',tipo:'Mobiliario',fecha:'2026-01-01',costo:350,dep:50,valor:300,origen:'existente',tasa:10},{id:'A2',nombre:'Laptop',tipo:'Equipo',fecha:'2026-01-01',costo:100,dep:0,valor:100,deudaId:'D1',tasa:20},{id:'A3',nombre:'Inversión',tipo:'Inversión',fecha:'2026-01-01',costo:50,dep:0,valor:50,valoraciones:[],tasa:0}];
 ctx.accounts=[{id:'C1',nombre:'Caja',tipo:'Caja',fecha:'2026-01-01',saldoInicial:100, saldo:1000,movimientos:[]}];
 ctx.products=[{keys:['Macro','Cat','MacroNicho','Nicho','Sub','Producto A'],q:5,a:500,bad:false}];
 ctx.groups=run('datosDirectorioActivos(P,assets,accounts,products)');
@@ -65,9 +65,15 @@ const cash=run('tablaDetalleActivo(groups[0],P)');assert(cash.body.includes('Caj
 const inv=run('tablaDetalleActivo(groups[1],P)');assert(inv.body.includes('Producto A'));assert(inv.body.includes('RD$ 500.00'));assert(inv.head.includes('Unidades'));
 assert(run('tablaDetalleActivo(groups[3],P)').body.includes('irPasivo'));
 assert(run('tablaDetalleActivo(groups[4],P)').body.includes('abrirValoracion'));
+const assetKpis=run('indicadoresActivos(P)');assert.equal((assetKpis.match(/<dt>/g)||[]).length,3);assert(assetKpis.includes('Activos totales'));assert(assetKpis.includes('Patrimonio neto'));assert(assetKpis.includes('RD$ 1950.00'));assert(assetKpis.includes('RD$ 400.00'));assert(assetKpis.includes('RD$ 1550.00'));assert(!run('indicadoresActivos({...P,bad:true})').includes('RD$ 1950.00'));
+assert(overview.head.includes('Tasa anual'));assert(overview.body.includes('10%'));assert(overview.body.includes('20%'));assert(overview.body.includes('0%'));
+assert(!cash.head.includes('Tasa anual'));assert(!inv.head.includes('Tasa anual'));assert(run('tablaDetalleActivo(groups[3],P)').head.includes('Tasa anual'));assert(run('tablaDetalleActivo(groups[3],P)').body.includes('20%'));assert(run('tablaDetalleActivo(groups[4],P)').body.includes('0%'));
+assert(run("tasasGrupoActivo({dep:5,items:[{tasa:10},{tasa:20},{tasa:10}]})").includes('10%–20%'));
+assert(run("tasasGrupoActivo({dep:0,items:[{tasa:null},{tasa:10}]})").includes('10%*'));
+assert.equal(run("tasaActivoTxt(tasaActivo({tasa:''}))"),'—');assert.equal(run("tasaActivoTxt(tasaActivo({tasa:12.75}))"), (12.75).toLocaleString('es-DO',{maximumFractionDigits:2})+'%');
 const unknown=run('tablaGruposActivos({...P,bad:true},datosDirectorioActivos({...P,bad:true},assets,accounts,products))');assert(!unknown.foot.includes('RD$ 1950.00'));assert(unknown.foot.includes('—'));
 const empty=run('tablaDetalleActivo({...groups[2],items:[],valor:0},P)');assert(empty.body.includes('No hay registros'));
-const actHtml=html.slice(html.indexOf('id="view-activos"'),html.indexOf('id="view-proveedores"'));assert(!actHtml.includes('activos-posicion'));assert(!actHtml.includes('activos-kpis'));assert(actHtml.includes('activos-volver'));
+const actHtml=html.slice(html.indexOf('id="view-activos"'),html.indexOf('id="view-proveedores"'));assert(!actHtml.includes('activos-posicion'));assert(!actHtml.includes('activos-kpis'));assert(actHtml.includes('activos-volver'));assert(actHtml.includes('activos-indicadores'));
 assert(html.indexOf('id="nav-pasivos"')<html.indexOf('id="nav-activos"'));assert(html.indexOf('id="nav-activos"')<html.indexOf('id="nav-inventario"'));assert(html.indexOf('id="nav-inventario"')<html.indexOf('id="nav-ventas"'));
 assert(!html.includes('--nav-w:184px'));assert(html.includes('body.nav-collapsed { --nav-w:76px; }'));assert(html.includes('id="inv-search"'));assert(html.includes('id="inv-stock-status"'));assert(html.includes('#pos-procesar:disabled'));
 console.log('PASS: variaciones de flujo y saldo, mes parcial comparable, año y febrero, base cero, segmentación, ventas sin duplicar, resúmenes plegables y orden del menú.');
