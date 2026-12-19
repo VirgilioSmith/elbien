@@ -1920,8 +1920,8 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                         <div class="eg-panel-head"><h3>Egresos anuales</h3><span id="gastos-year" class="eg-muted"></span></div>
                         <div class="overflow-x-auto custom-scrollbar"><table class="refine-table annual-matrix w-full text-left whitespace-nowrap" aria-label="Egresos anuales en pesos dominicanos"><thead id="gastos-head"></thead><tbody id="gastos-resumen"></tbody></table></div>
                     </section>
-                    <section class="eg-panel eg-detail-panel" aria-label="Detalle de movimientos"><div class="eg-panel-head"><div><h3 id="gastos-detalle-title">Movimientos de egresos</h3><p id="gastos-detalle-sub"></p></div><button id="gastos-restablecer" type="button" class="secondary-action !text-xs" onclick="restablecerEgresosDetalle()">Restablecer</button></div>
-                        <div class="overflow-auto custom-scrollbar eg-detail-scroll"><table class="w-full text-left desk-crm-table refine-table"><thead id="gastos-detalle-head"><tr><th>Fecha</th><th>Concepto</th><th>Proveedor</th><th class="money">Importe</th></tr></thead><tbody id="gastos-detalle-body"></tbody></table></div>
+                    <section id="gastos-detalle-panel" class="eg-panel eg-detail-panel" aria-label="Detalle de movimientos"><div class="eg-panel-head"><div><h3 id="gastos-detalle-title">Movimientos de egresos</h3><p id="gastos-detalle-sub"></p></div><button id="gastos-restablecer" type="button" class="secondary-action !text-xs" onclick="restablecerEgresosDetalle()">Restablecer</button></div>
+                        <div class="overflow-auto custom-scrollbar eg-detail-scroll"><table id="gastos-detalle-table" class="w-full text-left desk-crm-table refine-table" aria-label="Movimientos de egresos"><thead id="gastos-detalle-head"><tr><th>Fecha</th><th>Concepto</th><th>Proveedor</th><th class="money">Importe</th></tr></thead><tbody id="gastos-detalle-body"></tbody></table></div>
                     </section>
                 </div>
             </div>
@@ -4354,6 +4354,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             chart.innerHTML=serie.length?`<div class="eg-trend-axis" aria-hidden="true"><span>${egCompact(top)}</span><span>${egCompact(top/2)}</span><span>0</span></div><div class="eg-trend-bars">${ticks}</div>`:'<p class="eg-empty">Sin días disponibles.</p>';
             const list=(ing?ingresosEnRangoEgreso(dia||rango):egresosEnRango(dia||rango,key)).slice().sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
             $id('gastos-detalle-title').textContent=ing?'Ventas del período':'Movimientos de egresos';
+            $id('gastos-detalle-table').setAttribute('aria-label',ing?'Ventas del período':'Movimientos de egresos');
             $id('gastos-detalle-sub').textContent=(dia?egFechaLabel(dia):scope)+' · '+(ing?'Ventas vigentes':tipo?.label||'Todas las categorías')+' · '+list.length+' registros · '+rd(sumBy(list,x=>ing?x.total:x.monto));
             $id('gastos-detalle-head').innerHTML=ing?'<tr><th>Fecha</th><th>Venta</th><th>Cliente</th><th class="money">Importe</th></tr>':'<tr><th>Fecha</th><th>Concepto</th><th>Proveedor</th><th class="money">Importe</th></tr>';
             $id('gastos-detalle-body').innerHTML=list.map(x=>`<tr><td>${esc(String(x.fecha).slice(0,10))}</td><td class="whitespace-normal">${esc(ing?(x.id||'Venta'):(x.concepto||'Sin concepto'))}</td><td>${esc(ing?(x.cliente||state.clientes?.find(c=>c.id===x.clienteId)?.nombre||'Sin cliente'):nombreProveedorEgreso(x))}</td><td class="money">${rd(ing?x.total:x.monto)}</td></tr>`).join('')||'<tr><td colspan="4" class="eg-empty">Sin movimientos en este período.</td></tr>';
