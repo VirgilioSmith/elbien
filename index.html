@@ -857,6 +857,31 @@ body{height:100vh;height:100dvh;width:100%}
     #view-metas #metas-diarias>.desk-meta-distribution { padding:9px 13px; }
   }
 }
+@media (min-width:1024px) {
+  #view-catalogo #form-producto { display:flex;flex-direction:column;gap:12px; }
+  #view-catalogo #form-producto>* { margin:0!important; }
+  #view-catalogo #form-producto .input-premium { min-height:36px!important;padding:8px 11px!important;font-size:var(--fs-sm)!important; }
+  #view-catalogo #form-producto label { margin-bottom:4px!important; }
+  #view-catalogo #form-producto>div:first-child { padding:0!important;gap:12px!important; }
+  #view-catalogo #form-producto>div:first-child>.space-y-4>*+* { margin-top:10px!important; }
+  #view-catalogo #form-producto .space-y-5 { padding:12px!important; }
+  #view-catalogo #form-producto .space-y-5>*+* { margin-top:8px!important; }
+  #view-catalogo #form-producto>div:nth-child(2) { padding:12px!important; }
+  #view-catalogo #form-producto>div:nth-child(3) { padding-top:8px!important; }
+  #view-catalogo #form-producto>div:nth-child(3)>div:first-child { margin-bottom:6px!important; }
+  #view-catalogo #form-producto #atributos-container .input-premium { min-height:33px!important; }
+  #view-catalogo #form-producto>button[type=submit] { min-height:40px;padding:9px 12px!important;font-size:var(--fs-md)!important;border-radius:12px!important; }
+  #view-catalogo #tabla-catalogo-wrap th { position:sticky;top:0;background:var(--surface-2); }
+  #view-catalogo #tabla-catalogo-wrap td { padding:10px 14px!important; }
+  #mg-box.kardex-full .kd-scroll thead { position:sticky;top:0;z-index:4; }
+  #mg-box.kardex-full .kd-scroll th { padding:9px 10px!important; }
+  #mg-box.kardex-full .kd-scroll td { padding:10px!important; }
+  html[data-theme="dark"] #mg-box.kardex-full .kd-scroll th[class*="bg-emerald-50"] { background:color-mix(in srgb,var(--surface-2) 85%,var(--pos) 15%)!important;color:var(--pos)!important; }
+  html[data-theme="dark"] #mg-box.kardex-full .kd-scroll th[class*="bg-rose-50"] { background:color-mix(in srgb,var(--surface-2) 86%,var(--neg) 14%)!important;color:var(--neg)!important; }
+  html[data-theme="dark"] #mg-box.kardex-full .kd-scroll th[class*="bg-slate-100"] { background:var(--surface-3)!important;color:var(--ink)!important; }
+  html[data-theme="dark"] #mg-box.kardex-full .kd-scroll td[class*="text-emerald"] { color:var(--pos)!important; }
+  html[data-theme="dark"] #mg-box.kardex-full .kd-scroll td[class*="text-rose"] { color:var(--neg)!important; }
+}
 
 </style>
 </head>
