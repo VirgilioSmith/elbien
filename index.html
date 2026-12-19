@@ -252,6 +252,9 @@ header.absolute{z-index:var(--z-header)}
 #tn-wrap .tn-neto>*{background:var(--surface-2)}
 #tn-wrap .tn-neto th{background:var(--surface-2)!important}
 #tn-wrap .tn-qty>td:not(:last-child),#tn-wrap .tn-qty>th{font-weight:800}
+#modal-reporte-campana>.relative{background:#0f172a!important;color:#fff!important;border-color:#1e293b!important}
+#modal-reporte-campana h3,#modal-reporte-campana h4{color:inherit}
+#rep-ganancia-card{margin-top:2rem}
 #agenda-view-kanban.hidden,#agenda-view-timeline.hidden{display:none!important}
 #timeline-container>div>div:first-child{padding-right:1.25rem!important}
 #timeline-container>div>div:first-child>div.absolute{right:-4px!important;left:auto!important}
@@ -3555,6 +3558,29 @@ function renderProveedores() {
   if (window.lucide) lucide.createIcons();
 }
 abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
+</script>
+<script>
+/* Reporte macro: veredicto en lenguaje claro y costo por pedido, sin tocar los cálculos. */
+(function(){
+  const base=abrirModalReporteCampana;
+  abrirModalReporteCampana=function(id){
+    base.apply(this,arguments);
+    const c=state.campanas.find(x=>x.id===id);if(!c)return;
+    const m=calcularMetricasCampana(id),box=document.querySelector('#modal-reporte-campana .overflow-y-auto');if(!box)return;
+    let v=document.getElementById('rep-veredicto');
+    if(!v){v=document.createElement('div');v.id='rep-veredicto';v.setAttribute('role','status');v.className='rounded-[2rem] border p-5 flex flex-wrap items-center justify-between gap-3';box.prepend(v);}
+    let t,tone;
+    if(!m.inversion&&!m.ingresos){t='Sin actividad registrada todavía.';tone='slate';}
+    else if(!m.inversion){t='Hay ventas atribuidas, pero aún no se registró gasto.';tone='amber';}
+    else if(!m.ingresos){t='Se invirtió, pero todavía no hay ventas atribuidas.';tone='amber';}
+    else if(m.gananciaNeta>0){t='Rentable: recuperó la inversión y el costo del producto, y dejó '+rd(m.gananciaNeta)+' de ganancia.';tone='emerald';}
+    else if(m.roas>=1){t='Cubre la inversión, pero no alcanza a cubrir el costo del producto ('+rd(-m.gananciaNeta)+' por debajo).';tone='amber';}
+    else{t='En pérdida: los ingresos no recuperan la inversión ('+rd(-m.gananciaNeta)+' por debajo).';tone='rose';}
+    const col={emerald:'bg-emerald-500/10 border-emerald-500/30 text-emerald-300',amber:'bg-amber-500/10 border-amber-500/30 text-amber-300',rose:'bg-rose-500/10 border-rose-500/30 text-rose-300',slate:'bg-white/5 border-white/10 text-slate-300'}[tone];
+    v.className='rounded-[2rem] border p-5 flex flex-wrap items-center justify-between gap-3 '+col;
+    v.innerHTML='<p class="font-black text-sm md:text-base">'+esc(t)+'</p><p class="text-xs font-bold opacity-90">Costo por pedido: '+(m.pedidos?rd(m.inversion/m.pedidos):'—')+'</p>';
+  };
+})();
 </script>
 <script>/* Marketing: panel de KPIs, filtro, orden y tarjetas. Usa calcularMetricasCampana tal cual. */
 (function(){
