@@ -893,7 +893,12 @@ body{height:100vh;height:100dvh;width:100%}
  #view-campanas .desk-crm-table .pos{color:var(--pos)}
  #view-campanas .desk-crm-table .neg{color:var(--neg)}
  #view-campanas #mkt-resumen{padding:12px 15px!important}
- #view-campanas .mkt-executive .mk-kpi{padding:9px 12px!important}
+ #view-campanas #mkt-resumen{background:transparent;border:0;box-shadow:none;padding:0!important}
+ #view-campanas #mkt-resumen .mkt-executive{gap:10px}
+ #view-campanas .mkt-executive .mk-kpi{padding:12px!important;background:var(--surface-2);border:1px solid var(--line)}
+ #view-campanas .mkt-executive .mk-kpi dd{font-size:clamp(1.15rem,1rem + .6vw,1.5rem)!important;line-height:1.1;white-space:normal;overflow-wrap:anywhere}
+ #view-campanas #mkt-resumen .mk-bar{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:10px 12px}
+ @media(min-width:1024px) and (max-width:1250px){#view-campanas #mkt-resumen .mkt-executive{grid-template-columns:repeat(3,minmax(0,1fr))}}
  #view-campanas .mk-head{margin-bottom:9px}
  #view-campanas .mk-bar{margin-top:9px}
 }
@@ -4322,7 +4327,7 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
     const tot=Math.max(g.inv+g.cp+Math.max(gan,0),1);
     const w=v=>Math.max(0,v/tot*100).toFixed(2)+'%';
     const per=gan<0?Math.min(-gan,g.inv+g.cp):0;
-    const kpisDesktop=`<dl class="mk-kpis mkt-executive"><div class="mk-kpi"><dt>Total invertido</dt><dd id="mkt-kpi-inversion">${rd(g.inv)}</dd></div><div class="mk-kpi"><dt>Ingresos brutos</dt><dd id="mkt-kpi-ingresos">${rd(g.ing)}</dd></div><div class="mk-kpi hero"><dt>Ganancias netas</dt><dd class="${cls(gan)}">${rd(gan)}</dd></div><div class="mk-kpi"><dt>ROI</dt><dd id="mkt-kpi-roi" class="${cls(roi)}">${g.inv?pct(roi):'—'}</dd></div><div class="mk-kpi"><dt>Costo por pedido</dt><dd>${g.ped?rd(cpa):'—'}</dd></div></dl>`;
+    const kpisDesktop=`<dl class="mk-kpis mkt-executive"><div class="mk-kpi"><dt>Total invertido</dt><dd id="mkt-kpi-inversion">${rd(g.inv)}</dd></div><div class="mk-kpi"><dt>Ingresos brutos</dt><dd id="mkt-kpi-ingresos">${rd(g.ing)}</dd></div><div class="mk-kpi"><dt>Ganancias netas</dt><dd class="${cls(gan)}">${rd(gan)}</dd></div><div class="mk-kpi"><dt>ROI</dt><dd id="mkt-kpi-roi" class="${cls(roi)}">${g.inv?pct(roi):'—'}</dd></div><div class="mk-kpi"><dt>Costo por pedido</dt><dd>${g.ped?rd(cpa):'—'}</dd></div></dl>`;
     $('mkt-resumen').innerHTML=`
       ${desktop?`<div class="mk-head"><h3>Rendimiento de campañas</h3><span class="desk-mkt-count">${nAct} activas · ${nPau} pausadas</span></div>${kpisDesktop}`:`<div class="mk-head"><div><h3>Resumen global de marketing</h3><p>${nAct} activa${nAct===1?'':'s'} · ${nPau} pausada${nPau===1?'':'s'} · consolida inversión y ventas atribuidas</p></div><span class="mk-verdict ${vg.c}" role="status">${esc(vg.t)}</span></div>
       <dl class="mk-kpis">
