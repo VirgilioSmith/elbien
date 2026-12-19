@@ -181,10 +181,10 @@ header.absolute{z-index:var(--z-header)}
 #view-dashboard>div>div:first-child>div{padding:clamp(.8rem,.6rem + .6vw,1.2rem)!important;min-height:0!important}
 #view-dashboard>div>div:first-child h4{font-size:clamp(1.2rem,1rem + 1vw,1.75rem)!important}
 #gastos-kpis,#activos-kpis,#pasivos-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:var(--gap)}
-#view-inventario>div>div:nth-child(3){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:var(--gap)}
-#view-inventario>div>div:nth-child(3)>div{padding:clamp(.8rem,.6rem + .6vw,1.2rem)!important;min-height:0}
-#view-inventario>div>div:nth-child(3)>div>div:first-child{display:none}
-#view-inventario>div>div:nth-child(3) p:last-child{font-size:clamp(1.15rem,1rem + .7vw,1.6rem)!important}
+#view-inventario>div>div:nth-child(2){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:var(--gap)}
+#view-inventario>div>div:nth-child(2)>div{padding:clamp(.8rem,.6rem + .6vw,1.2rem)!important;min-height:0}
+#view-inventario>div>div:nth-child(2)>div>div:first-child{display:none}
+#view-inventario>div>div:nth-child(2) p:last-child{font-size:clamp(1.15rem,1rem + .7vw,1.6rem)!important}
 #crm-grid,#campanas-grid,#metas-productos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:var(--gap)}
 #crm-grid>div,#campanas-grid>div{padding:clamp(.9rem,.7rem + .6vw,1.3rem)!important}
 #view-agenda>div>div:nth-child(2){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,9.5rem),1fr));gap:var(--gap)}
@@ -262,6 +262,9 @@ header.absolute{z-index:var(--z-header)}
   .nav-collapsed #sidebar>div:last-child .nav-theme{width:44px;height:44px;border:0;background:transparent;border-radius:50%}
 }
 @media (max-width:1023px){#sidebar{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+.inv-bar{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;padding:.75rem 1rem;border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-1)}
+.inv-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}.inv-sep{width:1px;height:1.5rem;background:var(--line-strong)}
+@media (min-width:1024px){#view-inventario>div>div:last-child{display:flex;flex-direction:column}#view-inventario>div>div:last-child>:last-child{flex:1 1 0;min-height:0;overflow:auto}}
 #agenda-view-kanban.hidden,#agenda-view-timeline.hidden{display:none!important}
 #timeline-container>div>div:first-child{padding-right:1.25rem!important}
 #timeline-container>div>div:first-child>div.absolute{right:-4px!important;left:auto!important}
@@ -699,19 +702,9 @@ body{height:100vh;height:100dvh;width:100%}
             <div id="view-inventario" class="view-section">
                 <div class="max-w-7xl mx-auto space-y-8">
                     
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-slate-200/60 pb-6">
-                        <div>
-                            <h2 class="sr-only">Inventario de Activos</h2>
-                            <p class="text-slate-500 font-bold text-sm mt-2 max-w-xl">Audita el valor de tu almacén segmentado por Nicho de Mercado.</p>
-                        </div>
-                        <div class="flex flex-wrap gap-2"><button type="button" onclick="abrirProveedores()" class="secondary-action !bg-indigo-50 !text-indigo-700 !border-indigo-200"><i data-lucide="truck" class="w-4 h-4"></i> Proveedores</button><button type="button" onclick="navigate('catalogo')" class="secondary-action"><i data-lucide="tags" class="w-4 h-4"></i> Productos</button><button class="secondary-action" onclick="abrirAjusteInventario('ENTRADA')">Ajuste +</button><button class="secondary-action" onclick="abrirAjusteInventario('SALIDA')">Ajuste −</button><button class="secondary-action" onclick="abrirLotesKardex()">Lotes</button><button onclick="abrirKardexGeneral()" class="bg-slate-900 text-white px-8 py-4 rounded-[1.25rem] font-black shadow-xl shadow-slate-900/20 hover:bg-black hover:scale-105 active:scale-95 transition-all duration-300 flex items-center gap-3">
-                            <i data-lucide="list" class="w-5 h-5 text-indigo-400"></i> Kardex global
-                        </button></div>
-                    </div>
-
                     <!-- Filtros Dinámicos Multi-Nicho -->
-                    <div class="bg-white/80 backdrop-blur-xl p-8 rounded-[2.5rem] shadow-sm border border-white flex flex-col gap-5">
-                        <div class="flex flex-col gap-4">
+                    <div class="inv-bar">
+                        <div class="flex flex-col gap-3 min-w-0 flex-1">
                             <div class="flex items-center gap-3 flex-wrap" id="inv-nicho-filters"></div>
                             <div class="flex items-center gap-3 flex-wrap pt-4 border-t border-slate-100 hidden" id="inv-grupo-filters-container">
                                 <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-2 flex items-center gap-1"><i data-lucide="corner-down-right" class="w-3 h-3"></i> Grupo:</div>
@@ -721,6 +714,13 @@ body{height:100vh;height:100dvh;width:100%}
                                 <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-2 flex items-center gap-1"><i data-lucide="corner-down-right" class="w-3 h-3 text-indigo-400"></i> Categoria:</div>
                                 <div class="flex items-center gap-2 flex-wrap" id="inv-cat-filters"></div>
                             </div>
+                        </div>
+                        <div class="inv-tools" role="toolbar" aria-label="Herramientas de inventario">
+                            <button type="button" class="secondary-action" onclick="navigate('catalogo')"><i data-lucide="tags" class="w-4 h-4" aria-hidden="true"></i> Productos</button>
+                            <button type="button" class="secondary-action" onclick="abrirKardexGeneral()"><i data-lucide="list" class="w-4 h-4" aria-hidden="true"></i> Kardex</button>
+                            <span class="inv-sep" aria-hidden="true"></span>
+                            <button type="button" class="secondary-action" onclick="abrirAjusteInventario('ENTRADA')">Ajuste +</button>
+                            <button type="button" class="secondary-action" onclick="abrirAjusteInventario('SALIDA')">Ajuste −</button>
                         </div>
                     </div>
 
@@ -3452,7 +3452,7 @@ body{height:100vh;height:100dvh;width:100%}
         function abrirKardexGeneral(){abrirKardex(null);}
         function procesarKardex(id){
             const title=id?'Kardex · '+(prodPorId(id)?.nombre||id):'Kardex de inventario';
-            activeKardexProdId=id||null;kardexFiltros={producto:id||'',desde:'',hasta:'',lote:'',tipo:'ALL'};abrirModal(title,`<div id="kd-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3"></div><p id="kd-alerta" class="text-xs font-bold text-amber-700 mb-2"></p><div class="overflow-auto kd-scroll custom-scrollbar rounded-2xl border border-slate-200"><table class="w-full text-left refine-table whitespace-nowrap min-w-[1100px]"><thead><tr><th colspan="3" class="text-center">Movimiento</th><th colspan="3" class="text-center !text-emerald-700 !bg-emerald-50">Entradas</th><th colspan="3" class="text-center !text-rose-700 !bg-rose-50">Salidas</th><th colspan="4" class="text-center !bg-slate-100">Existencias</th></tr><tr><th>Fecha / Ref.</th><th>Producto / detalle</th><th>Lote / vencimiento</th>${['emerald','rose','slate'].map(c=>['Cantidad','Costo unitario','Total'].map(t=>`<th class="text-right ${c==='emerald'?'!bg-emerald-50':c==='rose'?'!bg-rose-50':'!bg-slate-100'}">${t}</th>`).join('')).join('')}<th class="text-right !bg-slate-100">Saldo lote</th></tr></thead><tbody id="kd-body"></tbody><tfoot id="kd-total" class="bg-slate-100 font-bold"></tfoot></table></div>`,'kardex-full');filtrarKardex();
+            activeKardexProdId=id||null;kardexFiltros={producto:id||'',desde:'',hasta:'',lote:'',tipo:'ALL'};abrirModal(title,`<div class="flex justify-end mb-3"><button type="button" class="secondary-action" onclick="abrirLotesKardex()"><i data-lucide="layers" class="w-4 h-4" aria-hidden="true"></i> Lotes y vencimientos</button></div><div id="kd-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3"></div><p id="kd-alerta" class="text-xs font-bold text-amber-700 mb-2"></p><div class="overflow-auto kd-scroll custom-scrollbar rounded-2xl border border-slate-200"><table class="w-full text-left refine-table whitespace-nowrap min-w-[1100px]"><thead><tr><th colspan="3" class="text-center">Movimiento</th><th colspan="3" class="text-center !text-emerald-700 !bg-emerald-50">Entradas</th><th colspan="3" class="text-center !text-rose-700 !bg-rose-50">Salidas</th><th colspan="4" class="text-center !bg-slate-100">Existencias</th></tr><tr><th>Fecha / Ref.</th><th>Producto / detalle</th><th>Lote / vencimiento</th>${['emerald','rose','slate'].map(c=>['Cantidad','Costo unitario','Total'].map(t=>`<th class="text-right ${c==='emerald'?'!bg-emerald-50':c==='rose'?'!bg-rose-50':'!bg-slate-100'}">${t}</th>`).join('')).join('')}<th class="text-right !bg-slate-100">Saldo lote</th></tr></thead><tbody id="kd-body"></tbody><tfoot id="kd-total" class="bg-slate-100 font-bold"></tfoot></table></div>`,'kardex-full');filtrarKardex();
         }
         function datosKardex(){
             const f=kardexFiltros, all=movimientos(f.producto||null), saldos=new Map(), ls=new Map(), incompletos=new Set(all.filter(m=>m.sinLote).map(m=>m.prod));
@@ -3748,7 +3748,6 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
     ['inventario', 'ventas', 'agenda', 'catalogo', 'finanzas', 'crm', 'campanas'].forEach(v => { const e = document.getElementById('view-' + v); if (e) e.classList.add('fit'); });
     const grow = (sel) => { const e = $q(sel); if (e) e.classList.add('fit-grow'); };
     ['#view-inventario>div>div:last-child', '#crm-grid', '#campanas-grid', '#agenda-view-kanban', '#agenda-view-timeline', '#view-catalogo>div>div:nth-child(2)', '#view-finanzas>div>div:nth-child(2)', '#view-ventas>div>div:nth-child(2)'].forEach(grow);
-    const inv = $q('#view-inventario>div>div:last-child'); if (inv) { inv.style.display = 'flex'; inv.style.flexDirection = 'column'; const sc = inv.lastElementChild; if (sc) { sc.style.flex = '1 1 0'; sc.style.minHeight = '0'; sc.style.overflow = 'auto'; } }
     const vt = $q('#view-ventas>div>div:nth-child(2)'); if (vt) [...vt.children].forEach(c => { c.style.minHeight = '0'; c.style.overflow = 'auto'; });
   }
 
