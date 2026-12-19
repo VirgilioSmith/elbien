@@ -553,12 +553,12 @@ body{height:100vh;height:100dvh;width:100%}
   main { min-width:0;transition:none!important; }
   main>header { gap:12px; transition:none!important; }
   main>header>div:first-child { flex:1 1 0;min-width:0; }
-  #page-title { font-size:var(--fs-lg)!important; }
+  body:not([data-desk-view="dashboard"]) #page-title { font-size:var(--fs-lg)!important; }
   #stage { overflow:hidden!important; min-height:0; }
-  #stage:has(#view-gastos.active) { overflow-y:auto!important; } /* diseño aprobado */
-  #stage:not(:has(#view-gastos.active)) .view-section.active { height:100%;min-height:0;animation:none; }
-  #stage:not(:has(#view-gastos.active)) .view-section.active>div:first-child { height:100%;min-height:0;overflow:hidden;gap:var(--desk-gap);max-width:none!important; }
-  #stage:not(:has(#view-gastos.active)) .view-section.active>div:first-child>* { min-width:0;flex-shrink:0; }
+  #stage:has(#view-gastos.active,#view-dashboard.active) { overflow-y:auto!important; } /* diseño aprobado */
+  #stage:not(:has(#view-gastos.active,#view-dashboard.active)) .view-section.active { height:100%;min-height:0;animation:none; }
+  #stage:not(:has(#view-gastos.active,#view-dashboard.active)) .view-section.active>div:first-child { height:100%;min-height:0;overflow:hidden;gap:var(--desk-gap);max-width:none!important; }
+  #stage:not(:has(#view-gastos.active,#view-dashboard.active)) .view-section.active>div:first-child>* { min-width:0;flex-shrink:0; }
   .desk-context { display:flex;align-items:center;gap:8px;white-space:nowrap;min-width:0; }
   .desk-context:empty { display:none; }
   .desk-context button,.desk-context .secondary-action { min-height:34px!important;padding:7px 12px!important;border-radius:10px!important;font-size:var(--fs-sm)!important;box-shadow:none!important;white-space:nowrap; }
@@ -575,21 +575,7 @@ body{height:100vh;height:100dvh;width:100%}
   .desk-panel-title { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px var(--desk-pad);border-bottom:1px solid var(--line); }
   .desk-panel-title h3 { font-size:var(--fs-md);font-weight:800;color:var(--ink); }
   .desk-form-card { min-height:0!important;overflow:auto!important;flex:1 1 0!important;padding:var(--desk-pad)!important; }
-  /* Inteligencia financiera: resumen y resultado anual, sin tocar matriz anual ni cifras. */
-  #view-dashboard .desk-dashboard { flex:1 1 0!important;min-height:0;display:flex;flex-direction:column;gap:var(--desk-gap);overflow:auto;scrollbar-width:thin; }
-  #view-dashboard .desk-dashboard[hidden] { display:none!important; }
-  #view-dashboard .desk-dashboard>div:first-child { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--desk-gap); }
-  #view-dashboard .desk-dashboard>div:first-child>div { padding:12px 16px!important;min-height:0!important; }
-  #view-dashboard .desk-dashboard>div:first-child h4 { font-size:clamp(1.15rem,1.6vw,1.7rem)!important; }
-  #view-dashboard .desk-dashboard>div:first-child p { margin-bottom:3px!important; }
-  #view-dashboard .desk-dashboard>.desk-nicho-panel { flex:1 1 0;min-height:200px;display:flex;flex-direction:column;padding:var(--desk-pad)!important; }
-  #view-dashboard .desk-nicho-panel>div:first-child { margin-bottom:6px!important; }
-  #tn-wrap { flex:1 1 auto;min-height:0;overflow:auto!important; }
-  #view-dashboard .desk-annual { flex:1 1 0!important;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px; }
-  #view-dashboard .desk-annual[hidden] { display:none!important; }
-  #view-dashboard .desk-annual #annual-panel { padding:var(--desk-pad)!important;display:flex;flex-direction:column;min-height:0; }
-  #view-dashboard .desk-annual #annual-panel>.overflow-x-auto { overflow:auto;min-height:0; }
-  #view-dashboard .desk-annual .desk-annual-note { padding:12px 16px;line-height:1.5; }
+  /* Inteligencia Financiera conserva íntegra su composición original. */
   /* Inventario: KPIs primero, listado con cabecera fija, filtros y herramientas al pie. */
   #view-inventario .desk-inv-kpis { order:0;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--desk-gap); }
   #view-inventario .desk-inv-kpis>div { padding:14px!important;min-height:0!important;box-shadow:var(--sh-1)!important; }
@@ -637,13 +623,13 @@ body{height:100vh;height:100dvh;width:100%}
   #metas-diarias>.desk-meta-distribution>div { margin-top:12px;display:grid;gap:12px; }
   #view-metas #metas-mensuales #metas-productos-grid { grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
   /* Patrimonio: información y categorías accionables; tabla independiente. */
-  #view-activos .desk-balance-position,#view-pasivos .desk-balance-position,#dash-posicion { flex-shrink:0; }
-  .desk-balance-position>section,#dash-posicion>section { padding:12px 16px!important; }
-  .desk-balance-position>section>div:first-child,#dash-posicion>section>div:first-child { margin-bottom:8px!important; }
-  .desk-balance-position>section>div:nth-child(2),#dash-posicion>section>div:nth-child(2) { grid-template-columns:repeat(5,minmax(0,1fr));gap:10px!important; }
-  .desk-balance-position>section>div:nth-child(2)>div,#dash-posicion>section>div:nth-child(2)>div { min-width:0; }
-  .desk-balance-position>section>div:nth-child(2)>div:nth-child(3),#dash-posicion>section>div:nth-child(2)>div:nth-child(3) { border-left:2px solid var(--brand);padding-left:10px; }
-  .desk-balance-position>section p:nth-child(2),#dash-posicion>section p:nth-child(2) { font-size:var(--fs-lg)!important;white-space:normal!important;overflow-wrap:normal; }
+  #view-activos .desk-balance-position,#view-pasivos .desk-balance-position{ flex-shrink:0; }
+  .desk-balance-position>section{ padding:12px 16px!important; }
+  .desk-balance-position>section>div:first-child{ margin-bottom:8px!important; }
+  .desk-balance-position>section>div:nth-child(2){ grid-template-columns:repeat(5,minmax(0,1fr));gap:10px!important; }
+  .desk-balance-position>section>div:nth-child(2)>div{ min-width:0; }
+  .desk-balance-position>section>div:nth-child(2)>div:nth-child(3){ border-left:2px solid var(--brand);padding-left:10px; }
+  .desk-balance-position>section p:nth-child(2){ font-size:var(--fs-lg)!important;white-space:normal!important;overflow-wrap:normal; }
   #activos-kpis,#pasivos-kpis { display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px!important; }
   #activos-kpis>*,#pasivos-kpis>* { padding:10px!important;min-width:0;min-height:0!important;border-radius:12px!important; }
   #activos-kpis span.text-xl,#pasivos-kpis span.text-xl { font-size:var(--fs-lg)!important;white-space:normal!important; }
@@ -692,7 +678,7 @@ body{height:100vh;height:100dvh;width:100%}
   #prov-grid .mk-card-kpis>div,#campanas-grid .mk-card-kpis>div { padding:7px 8px; }
   #view-campanas #mkt-resumen { padding:12px 16px!important; }
   #view-campanas #mkt-resumen .mk-head { margin-bottom:8px; }
-  #view-campanas #mkt-resumen .mk-kpis { grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0; }
+  #view-campanas #mkt-resumen .mk-kpis { grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0; }
   #view-campanas #mkt-resumen .mk-kpi { padding:8px 9px;min-width:0; }
   #view-campanas #mkt-resumen .mk-kpi dd { font-size:var(--fs-lg);white-space:normal;overflow-wrap:normal; }
   #view-campanas #mkt-resumen .mk-note { font-size:var(--fs-xs);line-height:1.25; }
@@ -701,31 +687,18 @@ body{height:100vh;height:100dvh;width:100%}
   @media (max-width:1250px) {
     .desk-context button,.desk-context .secondary-action { padding:6px 8px!important;font-size:var(--fs-xs)!important; }
     #activos-kpis,#pasivos-kpis { grid-template-columns:repeat(3,minmax(0,1fr))!important; }
-    #view-campanas #mkt-resumen .mk-kpis { grid-template-columns:repeat(3,minmax(0,1fr)); }
+
   }
 }
 @media(max-width:1023px){.desk-only{display:none!important}}
 @media (min-width:1024px) {
   /* Los selectores del tablero anterior trataban cualquier primer hijo como una rejilla KPI. */
-  #view-dashboard>div>.desk-dashboard:not([hidden]) { display:flex!important;flex-direction:column!important;gap:var(--desk-gap)!important; }
-  #view-dashboard>div>.desk-dashboard>div:first-child { padding:0!important;min-height:0!important;flex-shrink:0; }
-  #view-dashboard>div>.desk-dashboard>#dash-posicion { padding:0!important;min-height:0!important;flex-shrink:0; }
-  #view-dashboard>div>.desk-dashboard>.desk-nicho-panel { flex:1 1 auto!important;min-height:200px!important; }
-  #view-dashboard .desk-dashboard>div:first-child>div { justify-content:flex-start;gap:6px; }
-  #view-dashboard .desk-dashboard>div:first-child h4 { white-space:normal!important; }
-  #view-dashboard .desk-dashboard>div:first-child p { margin-top:0!important; }
-  #view-dashboard .desk-dashboard .desk-nicho-panel #tn-wrap { min-height:0;flex:1 1 auto; }
-  #view-dashboard .desk-dashboard .desk-nicho-panel table th,#view-dashboard .desk-dashboard .desk-nicho-panel table td { padding:8px 10px!important; }
-  #view-dashboard .desk-dashboard .desk-nicho-panel>div:first-child>p { max-width:320px; }
   #view-metas #metas-mensuales:not(.hidden)>* { margin-top:0!important;flex-shrink:0; }
   #view-metas #metas-diarias .desk-goal-hero { padding:12px 16px!important;gap:20px!important;flex-shrink:0;box-shadow:none!important;border-radius:var(--r-lg)!important; }
 }
 @media (min-width:1024px) {
   /* Evita la reducción extrema de tarjetas y tablas en escritorios de altura reducida. */
-  .desk-balance-position>section p:last-child,#dash-posicion>section p:last-child { max-width:100%; }
-  #view-dashboard #dash-posicion>section { max-width:100%; }
-  #view-dashboard .desk-dashboard>div:first-child>div { min-width:0; }
-  #view-dashboard .desk-annual #annual-panel>div:first-child { margin-bottom:8px!important; }
+  .desk-balance-position>section p:last-child{ max-width:100%; }
   #view-inventario .desk-inv-kpis p:last-child { white-space:normal!important;overflow-wrap:anywhere; }
   #view-proveedores #prov-grid,#view-campanas #campanas-grid { align-items:start; }
   #view-campanas #mkt-resumen .mk-kpi dd,#view-proveedores #prov-kpis .mk-kpi dd { font-variant-numeric:tabular-nums; }
@@ -739,6 +712,112 @@ body{height:100vh;height:100dvh;width:100%}
     #view-campanas #mkt-resumen { max-height:42vh;overflow:auto; }
     #view-activos .desk-balance-position,#view-pasivos .desk-balance-position { max-height:30vh;overflow:auto; }
     #view-activos #activos-kpis,#view-pasivos #pasivos-kpis { max-height:26vh;overflow:auto; }
+  }
+}
+@media (min-width:1024px) {
+  /* Metas: escala ejecutiva, SVG nativo y detalle integrado en la misma gráfica. */
+  #view-metas #metas-diarias:not(.hidden) { display:flex;flex-direction:column; }
+  #view-metas .desk-goal-chart { display:flex;flex-direction:column;gap:10px;padding:16px 20px!important;flex:1 0 auto;min-height:0; }
+  .goal-heading { display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px; }
+  .goal-heading h3 { color:var(--ink);font-weight:850;font-size:var(--fs-xl);line-height:1.15; }
+  .goal-heading p { font-size:var(--fs-xs);color:var(--mute);font-weight:650;margin-top:3px; }
+  .goal-inspect { display:flex;gap:10px;align-items:center;min-height:42px;max-width:54%;padding:8px 12px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;font-size:var(--fs-xs);color:var(--mute);font-weight:650; }
+  .goal-inspect strong { font-size:1.3rem;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums; }
+  .goal-inspect-date { font-variant-numeric:tabular-nums;font-weight:850;color:var(--ink); }
+  .goal-summary { grid-template-columns:repeat(5,minmax(0,1fr))!important; }
+  .goal-summary .mk-kpi { background:var(--surface-2);border-radius:12px; }
+  .goal-summary .mk-kpi dd { font-size:var(--fs-xl);font-weight:900; }
+  .desk-chart-svg { width:100%;flex:1 0 auto;min-height:205px;display:grid;place-items:center; }
+  .goal-svg { display:block;width:100%;height:auto;max-height:clamp(215px,43vh,420px);overflow:visible;font-family:inherit; }
+  .goal-grid { stroke:var(--line);stroke-width:1; }
+  .goal-axis { fill:var(--mute);font-size:12px;font-weight:650; }
+  .goal-reference { stroke:var(--pos);stroke-width:1.9;stroke-dasharray:7 5;opacity:.95; }
+  .goal-ref-text { fill:var(--pos);font-size:13px;font-weight:900; }
+  .goal-series { stroke:var(--brand);stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round; }
+  .goal-good { color:var(--pos)!important;fill:var(--pos); }
+  .goal-low { color:var(--neg)!important;fill:var(--neg); }
+  .goal-point { stroke:var(--surface);stroke-width:2; }
+  .goal-value { font-size:12px;font-weight:850; }
+  .goal-future { fill:var(--surface-2);opacity:.6; }
+  .goal-date.future { opacity:.5; }
+  .goal-day { cursor:pointer;outline:none; }
+  .goal-hit { fill:transparent;stroke:transparent;stroke-width:1.3; }
+  .goal-day.selected .goal-hit { fill:var(--brand);fill-opacity:.05;stroke:var(--brand);stroke-opacity:.5; }
+  .goal-day:hover .goal-hit,.goal-day:focus-visible .goal-hit { fill:var(--brand);fill-opacity:.12;stroke:var(--brand);stroke-opacity:.95; }
+  .goal-day.selected .goal-date { fill:var(--brand-ink);font-weight:900; }
+  .goal-empty { fill:var(--mute);font-size:14px;font-weight:650;pointer-events:none; }
+  .goal-legend { display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 19px;color:var(--mute);font-size:var(--fs-xs);font-weight:700; }
+  .goal-legend span { display:inline-flex;align-items:center;gap:6px; }
+  .goal-legend i { display:inline-block;width:16px;height:10px; }
+  .goal-legend-line { height:0!important;border-top:3px solid var(--brand); }
+  .goal-legend-dot { border-radius:50%;width:8px!important;height:8px!important; }
+  .goal-legend-dot.good { background:var(--pos); }.goal-legend-dot.low { background:var(--neg); }
+  .goal-legend-ref { height:0!important;border-top:2px dashed var(--pos); }
+  .goal-legend-future { background:var(--surface-2);border:1px solid var(--line);border-radius:2px; }
+  #view-metas .desk-goal-chart details { border-top:1px solid var(--line);padding-top:8px; }
+  /* Marketing: cinco cifras, distribución existente intacta y campañas organizadas. */
+  #view-campanas #mkt-resumen { max-height:none;overflow:visible;padding:15px 18px!important; }
+  #view-campanas #mkt-resumen .mkt-executive { grid-template-columns:repeat(5,minmax(0,1fr));gap:9px; }
+  #view-campanas .mkt-executive .mk-kpi { padding:13px 12px!important; }
+  #view-campanas .mkt-executive .mk-kpi dd { font-size:clamp(1rem,1.7vw,1.7rem)!important;line-height:1.1;overflow-wrap:anywhere; }
+  .desk-mkt-count { color:var(--mute);font-size:var(--fs-xs);font-weight:700; }
+  #view-campanas #campanas-grid { grid-template-columns:repeat(3,minmax(0,1fr));gap:12px!important; }
+  .desk-campaign .mk-card-top h3 { font-size:var(--fs-lg); }
+  .desk-campaign .mk-card-top .mk-meta { font-size:var(--fs-xs); }
+  .desk-campaign-result { display:grid;grid-template-columns:1.5fr 1fr;gap:8px;align-items:center;border:1px solid var(--line);background:var(--surface-2);padding:10px 12px;border-radius:12px; }
+  .desk-campaign-result dt,.desk-campaign-metrics dt { color:var(--mute);font-size:var(--fs-xs);font-weight:800; }
+  .desk-campaign-result dd { font-size:var(--fs-xl);font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere; }
+  .desk-campaign .pos,.pas-metrics .pos { color:var(--pos); }.desk-campaign .neg,.pas-metrics .neg,.pas-risk .neg { color:var(--neg); }.pas-metrics .warn,.pas-risk .warn { color:var(--warn); }
+  .desk-campaign .desk-campaign-metrics { grid-template-columns:repeat(3,minmax(0,1fr));gap:5px; }
+  .desk-campaign .desk-campaign-metrics>div { padding:8px!important; }
+  .desk-campaign .desk-campaign-metrics dd { font-size:var(--fs-sm);overflow-wrap:anywhere;line-height:1.25; }
+  .desk-campaign .mk-actions { gap:6px;margin:0; }.desk-campaign .mk-actions button { min-height:34px;font-size:var(--fs-xs);padding:7px 9px; }
+  .desk-campaign .mk-share { margin:0;font-size:var(--fs-xs); }
+  .mkt-roas-legacy { display:none!important; }
+  #modal-reporte-campana .grid:has(>.mkt-roas-legacy) { grid-template-columns:1fr!important; }
+  #modal-reporte-campana #rep-roi+p { display:none!important; }
+  /* Pasivos: saldo primero, horizontes, alertas, contexto patrimonial y detalle. */
+  #view-pasivos .desk-balance-position { max-height:none!important;overflow:visible!important; }
+  #pasivos-posicion .pas-executive { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:0!important;background:transparent;border:0; }
+  .pas-hero { display:flex;flex-direction:column;justify-content:space-between;gap:9px;min-width:0;padding:17px 20px;background:linear-gradient(122deg,#111c38,#202a53);border:1px solid #3b4a76;border-radius:var(--r-lg);color:#f6f8ff; }
+  .pas-hero-top,.pas-hero-foot { display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:var(--fs-xs);font-weight:650;color:#d0dbef; }
+  .pas-hero-top { font-size:var(--fs-sm);font-weight:750; }.pas-cut { font-size:var(--fs-xs);white-space:nowrap; }
+  .pas-hero>strong { display:block;font-size:clamp(1.65rem,3vw,2.7rem);line-height:1.05;font-weight:900;letter-spacing:-.045em;overflow-wrap:anywhere; }
+  .pas-hero-foot b { color:#fff;font-weight:850;white-space:nowrap; }
+  .pas-right { display:flex!important;flex-direction:column;justify-content:center;gap:9px!important;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 17px;min-width:0; }
+  .pas-horizon { display:grid;grid-template-columns:1fr 1fr;gap:7px; }
+  .pas-horizon>div:nth-child(2) { text-align:right; }.pas-horizon span { display:block;color:var(--mute);font-size:var(--fs-xs);font-weight:750; }
+  .pas-horizon strong { display:block;color:var(--ink);font-size:var(--fs-lg);font-weight:850;overflow-wrap:anywhere; }
+  .pas-horizon-track { display:flex;grid-column:1/-1;background:var(--surface-2);height:9px;border-radius:6px;overflow:hidden; }
+  .pas-horizon-track i:first-child { background:var(--warn); }.pas-horizon-track i:last-child { background:var(--brand); }
+  .pas-risk { display:flex;gap:10px;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;color:var(--mute);font-size:var(--fs-xs);font-weight:650; }
+  .pas-risk span { min-width:0; }.pas-risk b { font-weight:900; }
+  .pas-metrics { grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0; }
+  .pas-metric { background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 13px;min-width:0; }
+  .pas-metric dt { color:var(--mute);font-size:var(--fs-xs);font-weight:750; }.pas-metric dd { color:var(--ink);font-size:var(--fs-lg);font-weight:900;overflow-wrap:anywhere; }
+  .pas-link { grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative; }
+  .pas-link button { min-height:29px;padding:5px 10px;font-size:var(--fs-xs); }
+  #view-pasivos #pasivos-kpis { grid-template-columns:repeat(6,minmax(0,1fr))!important;max-height:none!important;overflow:visible;gap:7px!important; }
+  #pasivos-kpis .balance-card { min-width:0;text-align:left; }
+  #pasivos-kpis .balance-card span:first-child { min-height:29px;align-items:flex-start;font-weight:750;font-size:var(--fs-xs);line-height:1.2; }
+  #pasivos-kpis .balance-card span:first-child svg { flex:none; }
+  #pasivos-kpis .balance-card span:nth-child(2) { font-size:var(--fs-md)!important;overflow-wrap:anywhere; }
+  #pasivos-kpis .balance-card span:last-child { font-size:11px; }
+  #view-pasivos .desk-balance-table .refine-table th { position:sticky;top:0;background:var(--surface-2);z-index:5; }
+  #view-pasivos .desk-balance-table .refine-table td { padding:9px 10px!important; }
+  #view-pasivos .desk-balance-table details { flex-shrink:0;color:var(--mute);font-size:var(--fs-xs); }
+  #view-pasivos .desk-balance-table details summary { cursor:pointer;font-weight:750; }
+  #view-pasivos .desk-balance-table details p { max-height:90px;overflow:auto;margin-top:6px!important; }
+  @media(max-width:1150px) {
+    #view-campanas #campanas-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .goal-inspect { max-width:58%; }
+  }
+  @media(max-height:690px) {
+    #view-pasivos .pas-hero { padding:10px 15px; }.pas-right { padding:10px 13px; }.pas-metric { padding:7px 10px; }
+    #view-pasivos #pasivos-kpis>.balance-card { padding:7px!important; }
+    #view-pasivos .pas-link { position:absolute;right:8px;top:8px; }
+    #pasivos-posicion .pas-executive { position:relative; }
+    #view-pasivos .pas-link button { background:var(--surface); }
   }
 }
 
@@ -1496,7 +1575,7 @@ body{height:100vh;height:100dvh;width:100%}
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/60 pb-4"><div><h2 class="text-3xl font-black tracking-tight text-slate-900">Pasivos</h2><p class="text-slate-500 font-bold text-sm mt-1">Lo que debes: préstamos, tarjetas, financiamientos, cuentas por pagar y obligaciones pendientes, con sus vencimientos.</p></div><button type="button" class="bg-slate-900 text-white font-black text-sm px-5 py-3 rounded-xl" onclick="abrirPasivo()">+ Registrar deuda</button></div>
                     <div id="pasivos-posicion"></div>
                     <div id="pasivos-kpis" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3"></div>
-                    <section class="bg-white/90 rounded-[2.5rem] shadow-sm border border-white p-6 md:p-8"><div class="flex items-center justify-between gap-3 flex-wrap mb-4"><h3 id="pasivos-titulo" class="font-black text-xl text-slate-800">Detalle por categoría</h3><span id="pasivos-corte" class="text-sm font-bold text-slate-500"></span></div><div class="overflow-auto custom-scrollbar"><table class="w-full refine-table text-left whitespace-nowrap"><thead><tr><th>Obligación</th><th>Tipo</th><th>Vencimiento</th><th class="money">Capital recibido / cargos</th><th class="money">Capital pagado</th><th class="money">Saldo pendiente</th><th>Vínculo</th><th>Acciones</th></tr></thead><tbody id="pasivos-body"></tbody></table></div><p class="text-xs text-slate-500 mt-4">Los abonos reducen el capital; si eliges una cuenta, también bajan su saldo. Los intereses pagados se registran como gastos financieros dentro de operativos. No se calculan intereses automáticamente. Corto plazo: tarjetas, cuentas por pagar, obligaciones y préstamos que vencen en 12 meses; largo plazo: préstamos y financiamientos a más de 12 meses o sin fecha.</p></section>
+                    <section class="bg-white/90 rounded-[2.5rem] shadow-sm border border-white p-6 md:p-8"><div class="flex items-center justify-between gap-3 flex-wrap mb-4"><h3 id="pasivos-titulo" class="font-black text-xl text-slate-800">Detalle por categoría</h3><span id="pasivos-corte" class="text-sm font-bold text-slate-500"></span></div><div class="overflow-auto custom-scrollbar"><table class="w-full refine-table text-left whitespace-nowrap"><thead><tr><th>Obligación</th><th>Tipo</th><th>Vencimiento</th><th class="money">Capital recibido / cargos</th><th class="money">Capital pagado</th><th class="money">Saldo pendiente</th><th>Vínculo</th><th>Acciones</th></tr></thead><tbody id="pasivos-body"></tbody></table></div><p class="text-xs text-slate-500 mt-4 pas-rules">Los abonos reducen el capital; si eliges una cuenta, también bajan su saldo. Los intereses pagados se registran como gastos financieros dentro de operativos. No se calculan intereses automáticamente. Corto plazo: tarjetas, cuentas por pagar, obligaciones y préstamos que vencen en 12 meses; largo plazo: préstamos y financiamientos a más de 12 meses o sin fecha.</p></section>
                 </div>
             </div>
             <div id="view-metas" class="view-section">
@@ -1804,7 +1883,7 @@ body{height:100vh;height:100dvh;width:100%}
                         <h4 id="rep-roi" class="text-5xl font-black tracking-tighter drop-shadow-md text-emerald-400 relative z-10">0.0%</h4>
                         <p class="text-xs text-indigo-200/70 mt-2 font-bold relative z-10">Basado en Utilidad Pura de los Anuncios</p>
                     </div>
-                    <div class="bg-amber-500/10 border border-amber-500/30 p-8 rounded-[2rem] flex flex-col items-center justify-center text-center relative overflow-hidden shadow-lg shadow-amber-900/20">
+                    <div class="mkt-roas-legacy bg-amber-500/10 border border-amber-500/30 p-8 rounded-[2rem] flex flex-col items-center justify-center text-center relative overflow-hidden shadow-lg shadow-amber-900/20">
                         <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/diagonal-stripes.png')] opacity-5"></div>
                         <p class="text-[10px] font-black text-amber-300 uppercase tracking-widest mb-2 relative z-10">Return on Ad Spend (ROAS Global)</p>
                         <h4 id="rep-roas" class="text-5xl font-black tracking-tighter drop-shadow-md text-amber-400 relative z-10">0.00x</h4>
@@ -2309,7 +2388,7 @@ body{height:100vh;height:100dvh;width:100%}
                             <div class="text-right"><p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Ingresos Venta</p><p class="font-black text-indigo-600">RD$ ${formatMoney(met.ingresos)}</p></div>
                         </div>
                         <div class="flex justify-between items-center">
-                            <div><p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">ROAS Consolidado</p><p class="font-black text-lg ${met.roas >= 1 ? 'text-emerald-500' : (met.roas > 0 ? 'text-rose-500' : 'text-slate-700')}">${met.roas.toFixed(2)}x</p></div>
+                            <div class="mkt-roas-legacy"><p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">ROAS Consolidado</p><p class="font-black text-lg ${met.roas >= 1 ? 'text-emerald-500' : (met.roas > 0 ? 'text-rose-500' : 'text-slate-700')}">${met.roas.toFixed(2)}x</p></div>
                             <div class="text-right"><p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">ROI (Retorno Neto)</p><p class="font-black text-lg ${roiColor}">${met.roi.toFixed(1)}%</p></div>
                         </div>
                     </div>
@@ -3250,14 +3329,21 @@ body{height:100vh;height:100dvh;width:100%}
         }
         /* ── PASIVOS ── */
         function setGrupoPasivo(g) { AP.gPas = AP.gPas === g ? 'TODOS' : g; renderPasivos(); }
+        function posicionPasivosDesktop(T,pagado,ls) {
+            const m=v=>T.bad?'—':rd(v), liq=Number.isFinite(T.liquidez)?T.liquidez.toFixed(2)+'×':'—', ratio=Number.isFinite(T.endeudamiento)?pctTxt(T.endeudamiento):'—';
+            const short=T.pasivos>0?Math.min(100,Math.max(0,T.corto/T.pasivos*100)):0;
+            const metric=(label,val,sub='',cls='')=>`<div class="pas-metric"><dt>${label}</dt><dd class="${cls}">${val}</dd>${sub?`<small>${sub}</small>`:''}</div>`;
+            return `<section class="pas-executive" aria-label="Posición de pasivos"><div class="pas-hero"><div class="pas-hero-top"><span>Saldo pendiente total</span><span class="pas-cut">${esc(T.corte)}</span></div><strong>${rd(T.pasivos)}</strong><div class="pas-hero-foot"><span>${ls.filter(d=>saldoDeuda(d,T.corte)>0).length} obligaciones con saldo</span><span>Capital pagado <b>${rd(pagado)}</b></span></div></div><div class="pas-right"><div class="pas-horizon"><div><span>Corto plazo</span><strong>${rd(T.corto)}</strong></div><div><span>Largo plazo</span><strong>${rd(T.largo)}</strong></div><div class="pas-horizon-track" role="img" aria-label="Corto plazo ${rd(T.corto)}; largo plazo ${rd(T.largo)}"><i style="width:${short}%"></i><i style="width:${T.pasivos>0?100-short:0}%"></i></div></div><div class="pas-risk"><span class="${T.nVencidas?'neg':''}"><b>${T.nVencidas}</b> vencidas</span><span class="${T.nVencer?'warn':''}"><b>${rd(T.porVencer)}</b> exigibles en 30 días o vencidas</span></div></div><dl class="pas-metrics">${metric('Activos',m(T.activos))}${metric('Patrimonio neto',m(T.patrimonio),'',T.patrimonio<0?'neg':'pos')}${metric('Endeudamiento',ratio,'',T.endeudamiento>60?'warn':'')}${metric('Liquidez',liq,'',Number.isFinite(T.liquidez)&&T.liquidez<1?'neg':'')}</dl><div class="pas-link"><button type="button" class="secondary-action" onclick="navigate('activos')">Ver activos</button>${T.bad?'<span class="text-xs text-slate-500">Inventario sin lotes verificables.</span>':''}</div></section>`;
+        }
         function renderPasivos() {
             if (!$id('pasivos-body')) return; const corte = corteBalance(), T = balanceTotales(corte), ls = (state.balance.pasivos || []).filter(d => d.fecha <= corte);
             const pagado = sumBy(ls, d => sumBy((d.movimientos || []).filter(m => m.tipo === 'PAGO' && m.fecha <= corte), m => m.capital)), sh = v => T.pasivos > 0 ? pctTxt(100 * v / T.pasivos) + ' de los pasivos' : '—';
-            $id('pasivos-corte').textContent = 'Al ' + corte; $id('pasivos-posicion').innerHTML = posicionHTML(T, 'pasivos');
+            const desktop=matchMedia('(min-width:1024px)').matches;
+            $id('pasivos-corte').textContent = 'Al ' + corte; $id('pasivos-posicion').innerHTML = desktop?posicionPasivosDesktop(T,pagado,ls):posicionHTML(T, 'pasivos');
             const ic = { 'Préstamos': 'landmark', 'Tarjetas de crédito': 'credit-card', 'Financiamientos': 'hand-coins', 'Cuentas por pagar': 'receipt', 'Obligaciones pendientes': 'clipboard-list' };
-            $id('pasivos-kpis').innerHTML = Object.keys(PASIVO_GRUPOS).map(g => balanceCard(g, rd(T.pG[g]), sh(T.pG[g]), ic[g], AP.gPas === g, `setGrupoPasivo('${g}')`)).join('') + balanceKpi('Capital pagado acumulado', rd(pagado));
+            $id('pasivos-kpis').innerHTML = (desktop?balanceCard('Todas',rd(T.pasivos),ls.length+' obligaciones','list',AP.gPas==='TODOS',"setGrupoPasivo('TODOS')"):'')+Object.keys(PASIVO_GRUPOS).map(g => balanceCard(g, rd(T.pG[g]), sh(T.pG[g]), ic[g], AP.gPas === g, `setGrupoPasivo('${g}')`)).join('') + (desktop?'':balanceKpi('Capital pagado acumulado', rd(pagado)));
             const vis = ls.filter(d => AP.gPas === 'TODOS' || grupoPasivo(d.tipo) === AP.gPas).sort((a, b) => estadoVencimiento(a, corte).n - estadoVencimiento(b, corte).n || String(a.vencimiento || '9').localeCompare(String(b.vencimiento || '9')));
-            $id('pasivos-titulo').textContent = AP.gPas === 'TODOS' ? 'Detalle por categoría' : AP.gPas;
+            $id('pasivos-titulo').textContent = AP.gPas === 'TODOS' ? (desktop?'Obligaciones registradas':'Detalle por categoría') : AP.gPas;
             $id('pasivos-body').innerHTML = vis.map(d => {
                 const ms = (d.movimientos || []).filter(m => m.fecha <= corte), cargos = sumBy(ms.filter(m => m.tipo !== 'PAGO'), m => m.capital), pagos = sumBy(ms.filter(m => m.tipo === 'PAGO'), m => m.capital), sal = saldoDeuda(d, corte), ev = estadoVencimiento(d, corte);
                 const fin = (state.balance.activos || []).filter(a => a.deudaId === d.id);
@@ -3808,39 +3894,50 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
     const desktop=matchMedia('(min-width:1024px)').matches;
     const chip=(t,v,c)=>`<div class="mk-kpi"><dt>${t}</dt><dd class="${c||''}">${v}</dd></div>`;
     if(desktop){
-      const planificados=pas.filter(r=>r.t>0).length;
-      return `<section class="${CARD} desk-goal-chart space-y-2" aria-label="Evolución porcentual del cumplimiento diario"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-black text-slate-800">Cumplimiento diario · ${esc(mesLabel(mes))}</h3><p class="text-xs font-bold text-slate-500">Día seleccionado: ${esc(sel.slice(8,10))}/${esc(sel.slice(5,7))}</p></div>
-        <dl class="mk-kpis" style="grid-template-columns:repeat(auto-fit,minmax(8rem,1fr))">${chip('Cumplimiento acumulado',pct==null?'—':pct+'%',pct==null?'':(pct>=100?'pos':'warn'))}${chip('Brecha acumulada',teo?(brecha>0?'-'+brecha:'+'+(-brecha))+' uds.':'—',brecha>0?'neg':(teo?'pos':''))}${chip('Días cumplidos',cum,'pos')}${chip('Días sin cumplir',inc,inc?'neg':'')}${chip('Días futuros',fut)}</dl>
-        <div class="desk-chart-canvas"><canvas id="metas-chart" role="img" aria-label="Cumplimiento porcentual diario, con referencia del 100%. Los días futuros o sin meta no tienen resultado. El detalle está en la tabla inferior."></canvas></div>
-        <p class="desk-goal-caption">${planificados?'Selecciona cualquier día para consultar o editar su meta. Los días sin meta y los futuros no tienen porcentaje.':'No hay metas diarias definidas para los días transcurridos del mes. Selecciona un día para definir su objetivo.'}</p>
-        <details><summary class="cursor-pointer text-sm font-black">Detalle de metas y resultados por día</summary><div class="mt-2">${tablaBase('dia',mes).replace(/^<div class="[^"]*overflow-hidden">/,'<div>')}</div></details></section>`;
+      return `<section class="${CARD} desk-goal-chart" aria-label="Evolución porcentual del cumplimiento diario"><div class="goal-heading"><div><h3>Cumplimiento diario</h3><p>${esc(mesLabel(mes))}</p></div><div id="goal-day-info" class="goal-inspect" aria-live="polite"></div></div>
+        <dl class="mk-kpis goal-summary">${chip('Cumplimiento acumulado',pct==null?'—':pct+'%',pct==null?'':(pct>=100?'pos':'warn'))}${chip('Brecha acumulada',teo?(brecha>0?'-'+brecha:'+'+(-brecha))+' uds.':'—',brecha>0?'neg':(teo?'pos':''))}${chip('Días cumplidos',cum,'pos')}${chip('Días sin cumplir',inc,inc?'neg':'')}${chip('Días futuros',fut)}</dl>
+        <div id="metas-svg-host" class="desk-chart-svg"></div><div class="goal-legend"><span><i class="goal-legend-line"></i>Evolución</span><span><i class="goal-legend-dot good"></i>Meta alcanzada</span><span><i class="goal-legend-dot low"></i>Bajo la meta</span><span><i class="goal-legend-ref"></i>Referencia 100%</span><span><i class="goal-legend-future"></i>Días futuros</span></div>
+        <details><summary class="cursor-pointer text-sm font-black">Detalle por día</summary><div class="mt-2">${tablaBase('dia',mes).replace(/^<div class="[^"]*overflow-hidden">/,'<div>')}</div></details></section>`;
     }
     return `<section class="${CARD} p-5 space-y-4" aria-label="Evolución del cumplimiento diario"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-black text-slate-800">Cumplimiento diario · ${esc(mesLabel(mes))}</h3><p class="text-xs font-bold text-slate-500">Toca un día para ver su detalle</p></div>
       <dl class="mk-kpis" style="grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))">${chip('Cumplimiento acumulado',pct==null?'—':pct+'%',pct==null?'':(pct>=100?'pos':'warn'))}${chip('Brecha acumulada',teo?(brecha>0?'-'+brecha:'+'+(-brecha))+' uds.':'—',brecha>0?'neg':(teo?'pos':''))}${chip('Días cumplidos',cum,'pos')}${chip('Días sin cumplir',inc,inc?'neg':'')}${chip('Días pendientes',fut)}</dl>
       <div style="position:relative;height:clamp(240px,34vh,360px)"><canvas id="metas-chart" role="img" aria-label="Gráfico de meta diaria, resultado diario, meta acumulada y resultado acumulado del mes. El detalle por día está en la tabla inferior."></canvas></div>
       <details class="group"><summary class="cursor-pointer text-sm font-black text-slate-600">Ver detalle por día</summary><div class="mt-3">${tablaBase('dia',mes).replace(/^<div class="[^"]*overflow-hidden">/,'<div>')}</div></details></section>`;
   };
+  // Serie diaria: utiliza exclusivamente los porcentajes del histórico original.
+  function goalSVG(d,sel){
+    const W=1120,H=300,L=55,R=55,T=30,B=260,step=(W-L-R)/(Math.max(d.length,1));
+    const vals=d.map(r=>r.future||!(r.t>0)||!Number.isFinite(r.pct)?null:r.pct);
+    const max=Math.max(125,...vals.filter(v=>v!==null)),tick=max>250?Math.ceil(max/5/50)*50:25,top=Math.ceil(max/tick)*tick;
+    const x=i=>L+step*(i+.5),y=v=>B-(B-T)*v/top, fmt=v=>new Intl.NumberFormat('es-DO',{maximumFractionDigits:1}).format(v)+'%';
+    const n=v=>Number(v.toFixed(2)),axes=[];
+    for(let v=0;v<=top;v+=tick){if(v===100)continue;axes.push(`<line x1="${L}" y1="${n(y(v))}" x2="${W-R}" y2="${n(y(v))}" class="goal-grid"/><text x="${L-10}" y="${n(y(v)+4)}" text-anchor="end" class="goal-axis">${v}%</text>`);}
+    let paths='',points='';
+    vals.forEach((v,i)=>{
+      if(v===null)return;const xx=n(x(i)),yy=n(y(v)),tone=v>=100?'goal-good':'goal-low';
+      if(i&&vals[i-1]!==null)paths+=`<path class="goal-series" d="M${n(x(i-1))} ${n(y(vals[i-1]))} L${xx} ${yy}"/>`;
+      points+=`<circle cx="${xx}" cy="${yy}" r="5" class="${tone} goal-point"/>`;
+      if(d[i].k===sel||i===vals.findIndex(v=>v!==null)||i===vals.findLastIndex(v=>v!==null)||v===Math.max(...vals.filter(v=>v!==null))||v===Math.min(...vals.filter(v=>v!==null)))points+=`<text x="${xx}" y="${Math.max(15,yy-12)}" class="goal-value ${tone}" text-anchor="middle">${fmt(v)}</text>`;
+    });
+    const label=r=>r.k.slice(8,10)+'/'+r.k.slice(5,7)+' · '+(r.future?'Sin resultado · día futuro':r.t?fmt(r.pct)+' · '+r.s+' de '+r.t+' uds.':r.s+' uds. · sin meta');
+    const fi=d.findIndex(r=>r.future), shade=fi<0?'':`<rect x="${n(L+fi*step)}" y="${T}" width="${n(step*(d.length-fi))}" height="${B-T}" class="goal-future"/>`;
+    return `<svg id="metas-svg" class="goal-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Evolución porcentual diaria. Selecciona un día para consultar su detalle.">${shade}${axes.join('')}<line x1="${L}" y1="${n(y(100))}" x2="${W-R}" y2="${n(y(100))}" class="goal-reference"/><text x="${W-R+4}" y="${n(y(100)+4)}" class="goal-ref-text">100%</text>${paths}${points}
+      ${d.map((r,i)=>`<g class="goal-day ${r.k===sel?'selected':''}" data-index="${i}" role="button" tabindex="0" aria-label="${esc(label(r))}" aria-pressed="${r.k===sel}"><rect class="goal-hit" x="${n(L+i*step)}" y="${T-14}" width="${n(step)}" height="${B-T+35}" rx="5"/><text class="goal-axis goal-date ${r.future?'future':''}" x="${n(x(i))}" y="${B+25}" text-anchor="middle">${r.dia}</text></g>`).join('')}
+      ${vals.every(v=>v===null)?`<text x="${(L+W-R)/2}" y="${B-45}" class="goal-empty" text-anchor="middle">Sin metas diarias con resultados en este mes</text>`:''}</svg>`;
+  }
+  function drawGoalSVG(d,sel){
+    const host=$id('metas-svg-host'),info=$id('goal-day-info');if(!host||!info)return;
+    host.innerHTML=goalSVG(d,sel);
+    const fmt=v=>new Intl.NumberFormat('es-DO',{maximumFractionDigits:1}).format(v)+'%';
+    const show=i=>{const r=d[i];if(!r)return;const v=r.future||!r.t?null:r.pct;info.innerHTML=`<span class="goal-inspect-date">${r.k.slice(8,10)}/${r.k.slice(5,7)}</span><strong class="${v===null?'':v>=100?'goal-good':'goal-low'}">${v===null?'—':fmt(v)}</strong><span>${r.future?'Día futuro · sin resultado':r.t?r.s+' / '+r.t+' unidades':r.s+' unidades · sin objetivo'}${r.future&&r.t?' · meta '+r.t:''}</span>`;};
+    const si=d.findIndex(r=>r.k===sel);show(si);
+    host.querySelectorAll('.goal-day').forEach(g=>{const i=Number(g.dataset.index),choose=()=>{seleccionarPeriodoMeta('dia',d[i].k);};g.addEventListener('pointerenter',()=>show(i));g.addEventListener('pointerleave',()=>show(si));g.addEventListener('focus',()=>show(i));g.addEventListener('blur',()=>show(si));g.addEventListener('click',choose);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();$id('metas-svg-host')?.querySelector(`[data-index="${i}"]`)?.focus();}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();host.querySelector(`[data-index="${i+(e.key==='ArrowRight'?1:-1)}"]`)?.focus();}});});
+  }
   function dibujar(){
+    if(matchMedia('(min-width:1024px)').matches){drawGoalSVG(serie(mesMetaSeleccionado()),$id('meta-fecha').value);return;}
     const cv=$id('metas-chart');if(!cv||!window.Chart)return;Chart.defaults.font.family="Outfit,system-ui,-apple-system,'Segoe UI',sans-serif";if(chart){chart.destroy();chart=null;}
     const mes=mesMetaSeleccionado(),d=serie(mes),cs=getComputedStyle(document.documentElement),c=n=>cs.getPropertyValue(n).trim();
     const ink=c('--mute'),line=c('--line'),pos=c('--pos'),neg=c('--neg'),brand=c('--brand'),warn=c('--warn'),sel=$id('meta-fecha').value;
-    if(matchMedia('(min-width:1024px)').matches){
-      const values=d.map(r=>r.future||!(r.t>0)?null:r.pct);
-      const pointColors=values.map(v=>v===null?'transparent':v>=100?pos:neg);
-      chart=new Chart(cv,{type:'line',data:{labels:d.map(r=>r.dia),datasets:[
-        {label:'Cumplimiento diario',data:values,borderColor:brand,borderWidth:2.5,pointBackgroundColor:pointColors,pointBorderColor:pointColors,pointRadius:d.map(r=>r.k===sel?5:3.5),pointHoverRadius:6,spanGaps:false,tension:0,order:0},
-        {label:'Referencia 100%',data:d.map(()=>100),borderColor:ink,borderDash:[6,5],borderWidth:1.5,pointRadius:0,pointHoverRadius:0,order:1}]},
-        options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},
-          onClick:(ev)=>{const a=chart.chartArea;if(ev.x<a.left||ev.x>a.right||ev.y<a.top||ev.y>a.bottom)return;const i=Math.round(chart.scales.x.getValueForPixel(ev.x));if(d[i])setTimeout(()=>seleccionarPeriodoMeta('dia',d[i].k),0);},
-          plugins:{legend:{position:'bottom',labels:{color:ink,boxWidth:18,font:{weight:'700'}}},tooltip:{callbacks:{
-            title:items=>'Día '+items[0].label,
-            label:item=>item.datasetIndex===1?'Referencia: 100%':'Cumplimiento: '+new Intl.NumberFormat('es-DO',{maximumFractionDigits:1}).format(item.raw)+'%',
-            afterBody:items=>{const r=d[items[0].dataIndex];return r.future?['Día futuro · sin resultado','Meta: '+(r.t||'sin definir')]:['Meta: '+(r.t||'sin definir'),'Resultado: '+r.s+' uds.',r.t?'':'Sin meta: porcentaje no calculable'].filter(Boolean);}
-          }}},
-          scales:{x:{grid:{display:false},ticks:{color:ink,autoSkip:false,maxRotation:0}},y:{beginAtZero:true,suggestedMax:125,grid:{color:line},ticks:{color:ink,callback:v=>v+'%'},title:{display:true,text:'Cumplimiento (%)',color:ink}}}
-        }});
-      return;
-    }
     const colores=d.map(r=>r.future?line:(!r.t?c('--faint'):(r.s>=r.t?pos:neg)));
     chart=new Chart(cv,{data:{labels:d.map(r=>r.dia),datasets:[
       {type:'bar',label:'Resultado diario',data:d.map(r=>r.future?null:r.s),backgroundColor:colores,borderRadius:4,yAxisID:'y',order:3,borderColor:d.map(r=>r.k===sel?brand:'transparent'),borderWidth:d.map(r=>r.k===sel?2:0)},
@@ -3861,12 +3958,9 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
     if(metaVista==='dia'){
       if(matchMedia('(min-width:1024px)').matches){
         const panel=$id('metas-diarias'), chartPanel=panel.querySelector('.desk-goal-chart'), hero=panel.firstElementChild;
-        if(chartPanel&&hero){panel.insertBefore(chartPanel,hero);hero.classList.add('desk-goal-hero');
-          const day=panel.querySelector('.desk-goal-hero>div:first-child>p:first-child');
-          if(day)day.textContent='Día '+$id('meta-fecha').value.slice(8,10)+' · cumplimiento';
-          if($id('meta-fecha').value>hoyISO()){const result=hero.querySelector('.text-6xl');if(result)result.textContent='—';const sold=hero.querySelector('.text-slate-300');if(sold)sold.textContent='Sin resultado';}
-          const extra=hero.nextElementSibling;
-          if(extra){const detail=document.createElement('details');detail.className='desk-panel desk-meta-distribution';const summary=document.createElement('summary');summary.textContent='Distribución por nicho, categoría y producto';detail.appendChild(summary);const content=document.createElement('div');detail.appendChild(content);extra.before(detail);const nodes=[];for(let el=extra;el;el=el.nextElementSibling)nodes.push(el);nodes.forEach(el=>content.appendChild(el));extra.querySelector('button')?.remove();}
+        if(chartPanel&&hero&&hero!==chartPanel){hero.remove();
+          const extra=chartPanel.nextElementSibling;
+          if(extra){const detail=document.createElement('details');detail.className='desk-panel desk-meta-distribution';const summary=document.createElement('summary');summary.textContent='Distribución por nicho, categoría y producto · '+$id('meta-fecha').value;detail.appendChild(summary);const content=document.createElement('div');detail.appendChild(content);extra.before(detail);const nodes=[];for(let el=extra;el;el=el.nextElementSibling)nodes.push(el);nodes.forEach(el=>content.appendChild(el));extra.querySelector('button')?.remove();}
         }
       }
       dibujar();
@@ -3893,6 +3987,7 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
   window.setMktOrden=function(o){orden=o;renderCampanas();$('mkt-orden')&&$('mkt-orden').focus();};
   window.renderCampanas=function(){
     const grid=$('campanas-grid');if(!grid)return;
+    const desktop=matchMedia('(min-width:1024px)').matches;
     const all=state.campanas||[];
     const rows=all.map(c=>({c,m:calcularMetricasCampana(c.id)}));
     // KPIs globales: activas + pausadas (regla original)
@@ -3903,8 +3998,9 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
     const tot=Math.max(g.inv+g.cp+Math.max(gan,0),1);
     const w=v=>Math.max(0,v/tot*100).toFixed(2)+'%';
     const per=gan<0?Math.min(-gan,g.inv+g.cp):0;
+    const kpisDesktop=`<dl class="mk-kpis mkt-executive"><div class="mk-kpi"><dt>Total invertido</dt><dd id="mkt-kpi-inversion">${rd(g.inv)}</dd></div><div class="mk-kpi"><dt>Ingresos brutos</dt><dd id="mkt-kpi-ingresos">${rd(g.ing)}</dd></div><div class="mk-kpi hero"><dt>Ganancias netas</dt><dd class="${cls(gan)}">${rd(gan)}</dd></div><div class="mk-kpi"><dt>ROI</dt><dd id="mkt-kpi-roi" class="${cls(roi)}">${g.inv?pct(roi):'—'}</dd></div><div class="mk-kpi"><dt>Costo por pedido</dt><dd>${g.ped?rd(cpa):'—'}</dd></div></dl>`;
     $('mkt-resumen').innerHTML=`
-      <div class="mk-head"><div><h3>Resumen global de marketing</h3><p>${nAct} activa${nAct===1?'':'s'} · ${nPau} pausada${nPau===1?'':'s'} · consolida inversión y ventas atribuidas</p></div><span class="mk-verdict ${vg.c}" role="status">${esc(vg.t)}</span></div>
+      ${desktop?`<div class="mk-head"><h3>Rendimiento de campañas</h3><span class="desk-mkt-count">${nAct} activas · ${nPau} pausadas</span></div>${kpisDesktop}`:`<div class="mk-head"><div><h3>Resumen global de marketing</h3><p>${nAct} activa${nAct===1?'':'s'} · ${nPau} pausada${nPau===1?'':'s'} · consolida inversión y ventas atribuidas</p></div><span class="mk-verdict ${vg.c}" role="status">${esc(vg.t)}</span></div>
       <dl class="mk-kpis">
         <div class="mk-kpi"><dt><i data-lucide="wallet" class="w-4 h-4" aria-hidden="true"></i>Total invertido</dt><dd id="mkt-kpi-inversion">${rd(g.inv)}</dd><dd class="mk-note">Suma de gastos de campañas y subcampañas</dd></div>
         <div class="mk-kpi"><dt><i data-lucide="trending-up" class="w-4 h-4" aria-hidden="true"></i>Ingreso bruto</dt><dd id="mkt-kpi-ingresos">${rd(g.ing)}</dd><dd class="mk-note">${g.ped} pedido${g.ped===1?'':'s'} · ticket ${rd(ticket)}</dd></div>
@@ -3912,15 +4008,16 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
         <div class="mk-kpi"><dt>Retorno neto (ROI)</dt><dd id="mkt-kpi-roi" class="${cls(roi)}">${pct(roi)}</dd><dd class="mk-note">Ganancia neta ÷ inversión</dd></div>
         <div class="mk-kpi"><dt>ROAS</dt><dd id="mkt-kpi-roas" class="${roas>=1?'pos':(roas>0?'warn':'')}">${roas.toFixed(2)}x</dd><dd class="mk-note">${roas>=1?'Cada RD$ 1 invertido devuelve RD$ '+roas.toFixed(2):(roas>0?'Aún no recupera lo invertido (meta ≥ 1.00x)':'Sin ventas atribuidas')}</dd></div>
         <div class="mk-kpi"><dt>Costo por pedido</dt><dd>${g.ped?rd(cpa):'—'}</dd><dd class="mk-note">Inversión ÷ pedidos atribuidos</dd></div>
-      </dl>
+      </dl>`}
       <div class="mk-bar" role="img" aria-label="Distribución del ingreso: inversión ${rd(g.inv)}, costo del producto ${rd(g.cp)}, ganancia ${rd(Math.max(gan,0))}">
         <div class="mk-bar-track"><i class="c-inv" style="width:${w(g.inv)}"></i><i class="c-cost" style="width:${w(g.cp)}"></i><i class="c-gan" style="width:${w(Math.max(gan,0))}"></i></div>
         <div class="mk-legend"><span style="--dot:var(--warn)">Inversión ${rd(g.inv)}</span><span style="--dot:var(--info)">Costo producto ${rd(g.cp)}</span><span style="--dot:var(--pos)">Ganancia ${rd(Math.max(gan,0))}</span>${per?`<span style="--dot:var(--neg)">Pérdida ${rd(per)}</span>`:''}</div>
       </div>`;
     const estados=['Todas',...['Activa','Pausada','Desactivada','Archivada'].filter(e=>rows.some(r=>r.c.estado===e))];
     if(!estados.includes(filtro))filtro='Todas';
+    if(desktop&&orden==='roas')orden='reciente';
     $('mkt-tools').innerHTML=all.length?`<div class="mk-chips" role="group" aria-label="Filtrar campañas por estado">${estados.map(e=>`<button type="button" class="mk-chip" aria-pressed="${e===filtro}" onclick="setMktFiltro('${e}')">${e}${e==='Todas'?' ('+rows.length+')':' ('+rows.filter(r=>r.c.estado===e).length+')'}</button>`).join('')}</div>
-      <label class="mk-sort">Ordenar por<select id="mkt-orden" onchange="setMktOrden(this.value)">${[['reciente','Más recientes'],['roi','Mejor ROI'],['roas','Mejor ROAS'],['inv','Mayor inversión'],['ing','Mayores ingresos'],['nombre','Nombre (A–Z)']].map(([v,l])=>`<option value="${v}"${v===orden?' selected':''}>${l}</option>`).join('')}</select></label>`:'';
+      <label class="mk-sort">Ordenar por<select id="mkt-orden" onchange="setMktOrden(this.value)">${[['reciente','Más recientes'],['roi','Mejor ROI'],['roas','Mejor ROAS'],['inv','Mayor inversión'],['ing','Mayores ingresos'],['nombre','Nombre (A–Z)']].filter(([v])=>!desktop||v!=='roas').map(([v,l])=>`<option value="${v}"${v===orden?' selected':''}>${l}</option>`).join('')}</select></label>`:'';
     let list=rows.filter(r=>filtro==='Todas'||r.c.estado===filtro);
     const key={roi:r=>-r.m.roi,roas:r=>-r.m.roas,inv:r=>-r.m.inversion,ing:r=>-r.m.ingresos}[orden];
     if(orden==='nombre')list.sort((a,b)=>String(a.c.nombre).localeCompare(String(b.c.nombre),'es'));
@@ -3931,19 +4028,19 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
     const maxInv=Math.max(...rows.map(r=>r.m.inversion),1);
     grid.innerHTML=list.map(({c,m})=>{
       const v=veredicto(m),nSub=(state.anuncios||[]).filter(a=>a.campanaId===c.id).length;
-      return`<article class="mk-card bg-white p-8">
+      return`<article class="mk-card bg-white p-8 ${desktop?'desk-campaign':''}">
         <button type="button" class="mk-del" aria-label="Eliminar campaña ${esc(c.nombre)}" onclick="eliminarRegistro('CAMPANA','${c.id}','Campanas')"><i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i></button>
         <div class="mk-card-top"><div style="min-width:0;padding-right:2.2rem"><span class="mk-estado ${esc(c.estado)}">${esc(c.estado)}</span><h3>${esc(c.nombre)}</h3><p class="mk-meta">${nSub} subcampaña${nSub===1?'':'s'} · ${m.pedidos} pedido${m.pedidos===1?'':'s'}</p></div></div>
-        <span class="mk-verdict ${v.c}">${esc(v.t)}</span>
-        <dl class="mk-card-kpis">
+        ${desktop?'':`<span class="mk-verdict ${v.c}">${esc(v.t)}</span>`}
+        ${desktop?`<dl class="desk-campaign-result"><div><dt>Ganancia neta</dt><dd class="${cls(m.gananciaNeta)}">${rd(m.gananciaNeta)}</dd></div><div><dt>ROI</dt><dd class="${cls(m.roi)}">${m.inversion?pct(m.roi):'—'}</dd></div></dl><dl class="mk-card-kpis desk-campaign-metrics"><div><dt>Invertido</dt><dd>${rd(m.inversion)}</dd></div><div><dt>Ingresos</dt><dd>${rd(m.ingresos)}</dd></div><div><dt>Costo por pedido</dt><dd>${m.pedidos?rd(m.inversion/m.pedidos):'—'}</dd></div></dl>`:`<dl class="mk-card-kpis">
           <div><dt>Invertido</dt><dd>${rd(m.inversion)}</dd></div>
           <div><dt>Ingresos</dt><dd>${rd(m.ingresos)}</dd></div>
           <div class="big"><dt>ROAS</dt><dd class="${m.roas>=1?'pos':(m.roas>0?'neg':'')}">${m.roas.toFixed(2)}x</dd></div>
           <div class="big"><dt>ROI</dt><dd class="${cls(m.roi)}">${pct(m.roi)}</dd></div>
           <div><dt>Ganancia neta</dt><dd class="${cls(m.gananciaNeta)}">${rd(m.gananciaNeta)}</dd></div>
           <div><dt>Costo/pedido</dt><dd>${m.pedidos?rd(m.inversion/m.pedidos):'—'}</dd></div>
-        </dl>
-        <div class="mk-share">Pesa ${(m.inversion/maxInv*100).toFixed(0)}% de la mayor inversión<div class="mk-share-track"><i style="width:${(m.inversion/maxInv*100).toFixed(1)}%"></i></div></div>
+        </dl>`}
+        <div class="mk-share">${desktop?'Peso frente a la mayor inversión: ':'Pesa '}${(m.inversion/maxInv*100).toFixed(0)}%${desktop?'':' de la mayor inversión'}<div class="mk-share-track"><i style="width:${(m.inversion/maxInv*100).toFixed(1)}%"></i></div></div>
         <div class="mk-actions">
           <button type="button" class="pri" onclick="abrirModalReporteCampana('${c.id}')"><i data-lucide="bar-chart" class="w-4 h-4" aria-hidden="true"></i>Reporte macro</button>
           <button type="button" aria-label="Editar campaña ${esc(c.nombre)}" onclick="abrirModalFormCampana('${c.id}')"><i data-lucide="edit-3" class="w-4 h-4" aria-hidden="true"></i></button>
@@ -4103,7 +4200,7 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
 (function(){
   'use strict';
   const media=matchMedia('(min-width:1024px)'), q=(s,p=document)=>p.querySelector(s);
-  let cleanup=[], headerRestore=[], mounted=false, dashboardMode='summary', crmQuery='';
+  let cleanup=[], headerRestore=[], mounted=false, crmQuery='';
   const make=(tag,cls,html='')=>{const el=document.createElement(tag);el.className=cls;el.innerHTML=html;return el;};
   const add=(el,parent)=>{parent.appendChild(el);cleanup.push(()=>el.remove());return el;};
   const mark=(el,cls)=>{if(!el)return;el.classList.add(cls);cleanup.push(()=>el.classList.remove(cls));};
@@ -4111,11 +4208,6 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
   const button=(label,fn)=>{const b=make('button','secondary-action',label);b.type='button';b.addEventListener('click',fn);return b;};
   const view=v=>q('#view-'+v+'>div:first-child');
   const clearHeader=()=>{headerRestore.splice(0).reverse().forEach(fn=>fn());};
-  const setDashboard=mode=>{
-    dashboardMode=mode;const sum=q('#desk-dash-summary'),annual=q('#desk-dash-annual'),bar=q('#desk-dash-dock');if(!sum||!annual||!bar)return;
-    sum.hidden=mode!=='summary';annual.hidden=mode!=='annual';
-    [...bar.querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===(mode==='annual'?1:0))));
-  };
   const refreshHeader=()=>{
     clearHeader();if(!mounted)return;
     const v=q('.view-section.active')?.id.replace('view-','');if(!v)return;document.body.dataset.deskView=v;
@@ -4128,15 +4220,6 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
     source.classList.add('desk-source','desk-reparented');
     headerRestore.push(()=>source.classList.remove('desk-source','desk-reparented'));
   };
-  function setupDashboard(){
-    const v=view('dashboard'), children=[...v.children], summary=make('div','desk-dashboard'), annual=make('div','desk-annual');
-    summary.id='desk-dash-summary';annual.id='desk-dash-annual';add(summary,v);add(annual,v);
-    children.filter(el=>el.id!=='annual-panel').forEach(el=>move(el,summary));mark(q('#tn-wrap')?.parentElement,'desk-nicho-panel');
-    const table=q('#annual-panel');move(table,annual);
-    const note=table?.lastElementChild;
-    if(note&&note.tagName==='P'){const box=make('div','desk-panel desk-annual-note');add(box,annual);move(note,box);}
-    const bar=make('div','desk-dock');bar.id='desk-dash-dock';const group=make('div','desk-dock-group');group.append(button('Resumen',()=>setDashboard('summary')),button('Ingresos anuales',()=>setDashboard('annual')));bar.appendChild(group);add(bar,v);setDashboard(dashboardMode);
-  }
   function setupInventory(){
     const v=view('inventario'),bar=q('.inv-bar',v),tools=q('.inv-tools',v);mark(bar,'desk-dock');mark(v.children[1],'desk-inv-kpis');mark(v.children[2],'desk-inv-table');
     const a=[...tools.querySelectorAll('button[onclick^="abrirAjusteInventario"]')];
@@ -4175,19 +4258,24 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
   function setup(){
     if(mounted||!media.matches)return;mounted=true;
     const ctx=make('div','desk-context');ctx.id='desk-context';q('main>header>div:last-child').prepend(ctx);cleanup.push(()=>ctx.remove());
-    setupDashboard();setupInventory();setupCRM();
+    setupInventory();setupCRM();
     mark(q('#metas-tabs'),'desk-dock');
     for(const v of ['activos','pasivos']){mark(q('#'+v+'-posicion'),'desk-balance-position');mark(q('#'+v+'-body').closest('section'),'desk-balance-table');}
+    const rules=q('.pas-rules');if(rules){const d=make('details','pas-rules-detail','<summary>Reglas de registro y abonos</summary>');rules.before(d);cleanup.push(()=>d.remove());move(rules,d);}
     mark(q('#form-venta').closest('.lg\\:col-span-7')?.parentElement||view('ventas').children[1],'desk-pos-grid');
     mark(view('agenda').children[1],'desk-agenda-kpis');mark(q('#tab-agenda-kanban').parentElement,'desk-agenda-tabs');mark(q('#tab-agenda-kanban').parentElement,'desk-dock');
     mark(q('#form-egreso').closest('.relative.z-10')?.parentElement||view('finanzas').children[1],'desk-form-card');
     refreshHeader();
     if(q('#view-metas.active'))renderMetas();
+    if(q('#view-pasivos.active'))renderPasivos();
+    if(q('#view-campanas.active'))renderCampanas();
     if(window.lucide)lucide.createIcons();
   }
   function teardown(){
     if(!mounted)return;clearHeader();mounted=false;cleanup.splice(0).reverse().forEach(fn=>fn());delete document.body.dataset.deskView;oldCRM();
     if(q('#view-metas.active'))renderMetas();
+    if(q('#view-pasivos.active'))renderPasivos();
+    if(q('#view-campanas.active'))renderCampanas();
   }
   const nav=navigate;navigate=function(v){
     if(mounted)clearHeader();const result=nav.apply(this,arguments);if(mounted)refreshHeader();return result;
