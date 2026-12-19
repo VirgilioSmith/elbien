@@ -588,9 +588,9 @@ body{height:100vh;height:100dvh;width:100%}
   #view-inventario .desk-inv-table td,#view-inventario .desk-inv-table th { padding:10px 12px!important; }
   #view-inventario .inv-bar { order:2;flex:0 0 auto!important;gap:8px;padding:9px 12px!important; }
   #view-inventario .inv-bar>div:first-child { gap:6px; }
-  #inv-nicho-filters,#inv-grupo-filters,#inv-cat-filters { gap:4px!important; }
-  #inv-nicho-filters button,#inv-grupo-filters button,#inv-cat-filters button { padding:6px 10px!important;font-size:var(--fs-xs);min-height:30px; }
-  #inv-grupo-filters-container,#inv-cat-filters-container { padding-top:5px!important;gap:5px!important; }
+  #inv-macrocategoria-filters,#inv-categoria-filters,#inv-macronicho-filters,#inv-nivel3-filters,#inv-nivel4-filters { gap:4px!important; }
+  #inv-macrocategoria-filters button,#inv-categoria-filters button,#inv-macronicho-filters button,#inv-nivel3-filters button,#inv-nivel4-filters button { padding:6px 10px!important;font-size:var(--fs-xs);min-height:30px; }
+  #inv-categoria-filters-container,#inv-macronicho-filters-container,#inv-nivel3-filters-container,#inv-nivel4-filters-container { padding-top:5px!important;gap:5px!important; }
   #view-inventario .inv-tools { align-self:center;gap:5px; }
   .desk-adjust { position:relative; }
   .desk-adjust summary { list-style:none; } .desk-adjust summary::-webkit-details-marker { display:none; }
@@ -1016,7 +1016,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
 }
 
 </style>
-    <link rel="stylesheet" href="territorio.css?v=20261219-5">
+    <link rel="stylesheet" href="territorio.css?v=20261219-6">
     <link rel="stylesheet" href="revision.css?v=1">
     <style>#view-territorio .ter-top h2{position:static!important;width:auto!important;height:auto!important;padding:0!important;margin:0!important;clip:auto!important;overflow:visible!important;white-space:normal!important;border:0!important}</style>
 </head>
@@ -1165,14 +1165,14 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                     </div>
                     <div id="dash-posicion"></div>
 
-                    <!-- Cuadro por nicho > grupo > categoría -->
+                    <!-- Cuadro por jerarquía comercial -->
                     <div class="bg-white/90 rounded-[2.5rem] shadow-sm border border-white p-7 md:p-8">
                         <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
                             <div>
-                                <h3 id="tn-titulo" class="font-black text-xl text-slate-800">Resultado por Nicho</h3>
+                                <h3 id="tn-titulo" class="font-black text-xl text-slate-800">Resultado por Macrocategoría</h3>
                                 <nav id="tn-migas" class="text-[12px] font-bold text-slate-500 mt-1 flex flex-wrap items-center gap-1" aria-label="Nivel"></nav>
                             </div>
-                            <p class="text-[11px] font-bold text-slate-400 max-w-xs text-right">Toca el nombre de una columna para bajar de nivel: nicho → grupo → categoría → producto.</p>
+                            <p class="text-[11px] font-bold text-slate-400 max-w-xs text-right">Toca el nombre de una columna para bajar de nivel: macrocategoría → categoría → macronicho → nicho → subnicho → producto.</p>
                         </div>
                         <div id="tn-wrap" class="overflow-x-auto custom-scrollbar -mx-2 px-2"></div>
                         
@@ -1192,15 +1192,11 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                     <!-- Filtros Dinámicos Multi-Nicho -->
                     <div class="inv-bar">
                         <div class="flex flex-col gap-3 min-w-0 flex-1">
-                            <div class="flex items-center gap-3 flex-wrap" id="inv-nicho-filters"></div>
-                            <div class="flex items-center gap-3 flex-wrap pt-4 border-t border-slate-100 hidden" id="inv-grupo-filters-container">
-                                <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-2 flex items-center gap-1"><i data-lucide="corner-down-right" class="w-3 h-3"></i> Grupo:</div>
-                                <div class="flex items-center gap-2 flex-wrap" id="inv-grupo-filters"></div>
-                            </div>
-                            <div class="flex items-center gap-3 flex-wrap pt-4 border-t border-slate-100 hidden" id="inv-cat-filters-container">
-                                <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-2 flex items-center gap-1"><i data-lucide="corner-down-right" class="w-3 h-3 text-indigo-400"></i> Categoria:</div>
-                                <div class="flex items-center gap-2 flex-wrap" id="inv-cat-filters"></div>
-                            </div>
+                            <div class="flex items-center gap-3 flex-wrap" id="inv-macrocategoria-filters"></div>
+                            <div class="flex items-center gap-3 flex-wrap pt-4 border-t border-slate-100 hidden" id="inv-categoria-filters-container"><div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-2">Categoría:</div><div class="flex items-center gap-2 flex-wrap" id="inv-categoria-filters"></div></div>
+                            <div class="flex items-center gap-3 flex-wrap pt-4 border-t border-slate-100 hidden" id="inv-macronicho-filters-container"><div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-2">Macronicho:</div><div class="flex items-center gap-2 flex-wrap" id="inv-macronicho-filters"></div></div>
+                            <div class="flex items-center gap-3 flex-wrap pt-4 border-t border-slate-100 hidden" id="inv-nivel3-filters-container"><div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-2">Nicho:</div><div class="flex items-center gap-2 flex-wrap" id="inv-nivel3-filters"></div></div>
+                            <div class="flex items-center gap-3 flex-wrap pt-4 border-t border-slate-100 hidden" id="inv-nivel4-filters-container"><div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-2">Subnicho:</div><div class="flex items-center gap-2 flex-wrap" id="inv-nivel4-filters"></div></div>
                         </div>
                         <div class="inv-tools" role="toolbar" aria-label="Herramientas de inventario">
                             <button type="button" class="secondary-action" onclick="navigate('catalogo')"><i data-lucide="tags" class="w-4 h-4" aria-hidden="true"></i> Productos</button>
@@ -1303,27 +1299,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                                     </div>
                                     
                                     <div class="bg-slate-50 p-6 rounded-[2rem] border border-slate-100 shadow-inner space-y-5">
-                                        <div>
-                                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">1. Nicho de Mercado</label>
-                                            <div class="flex gap-2">
-                                                <select id="prod-nicho" onchange="syncGruposSelect()" class="input-premium !p-3.5 !text-sm appearance-none bg-white shadow-sm"><option value="" disabled selected>Seleccione Nicho...</option></select>
-                                                <button type="button" onclick="crearNicho()" class="bg-white border border-slate-200 px-4 rounded-xl text-indigo-600 hover:bg-slate-50 shadow-sm shrink-0 font-black"><i data-lucide="plus" class="w-4 h-4"></i></button>
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">2. Grupo</label>
-                                            <div class="flex gap-2">
-                                                <select id="prod-grupo" onchange="syncCategoriasSelect()" class="input-premium !p-3.5 !text-sm appearance-none bg-white shadow-sm"><option value="" disabled selected>-- Primero elija Nicho --</option></select>
-                                                <button type="button" onclick="crearGrupo()" class="bg-white border border-slate-200 px-4 rounded-xl text-indigo-600 hover:bg-slate-50 shadow-sm shrink-0 font-black"><i data-lucide="plus" class="w-4 h-4"></i></button>
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <label class="block text-[10px] font-black text-indigo-500 uppercase tracking-widest mb-2 ml-1">3. Categoría</label>
-                                            <div class="flex gap-2">
-                                                <select id="prod-categoria" class="input-premium !p-3.5 !text-sm appearance-none bg-white shadow-sm"><option value="" disabled selected>-- Primero elija Grupo --</option></select>
-                                                <button type="button" onclick="crearCategoria()" class="bg-white border border-slate-200 px-4 rounded-xl text-indigo-600 hover:bg-slate-50 shadow-sm shrink-0 font-black"><i data-lucide="plus" class="w-4 h-4"></i></button>
-                                            </div>
-                                        </div>
+                                        <div id="prod-clasificacion" class="space-y-5"></div>
                                     </div>
                                 </div>
 
@@ -1712,9 +1688,9 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                                         </div>
                                     </div>
                                     <div class="w-full">
-                                        <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Nicho al que pertenece (opcional)</label>
-                                        <select id="egre-nicho" class="input-premium !bg-white appearance-none !py-4 !text-base shadow-sm w-full"><option value="">General (compartido)</option></select>
-                                        <p class="text-[11px] font-bold text-slate-400 mt-2 ml-1">Así el gasto se descuenta del nicho correcto en Inteligencia Financiera.</p>
+                                        <label class="block text-[11px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-1">Clasificación comercial (opcional)</label>
+                                        <select id="egre-clasificacion" class="input-premium !bg-white appearance-none !py-4 !text-base shadow-sm w-full"><option value="">General (compartido)</option></select>
+                                        <p class="text-[11px] font-bold text-slate-400 mt-2 ml-1">El gasto se atribuye al nivel comercial seleccionado en Inteligencia Financiera.</p>
                                     </div>
                                     <div><label for="egre-proveedor" class="block text-xs font-bold text-slate-500 mb-1">Proveedor</label><div class="flex gap-2 items-center"><select id="egre-proveedor" class="input-premium !bg-white !py-3 flex-1 min-w-0"><option value="">Sin proveedor</option></select><button type="button" onclick="abrirFormularioProveedor('','egreso')" class="secondary-action shrink-0">+ Registrar</button></div></div>
                                     <p class="text-xs text-amber-600 font-bold bg-amber-50 p-3 rounded-xl border border-amber-100">
@@ -1945,8 +1921,9 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                     </div>
                     <div class="col-span-1 md:col-span-2">
                         <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Objetivo Estratégico</label>
-                        <input type="text" id="campana-objetivo" placeholder="Ej: Aumentar ventas del nicho Relojes" class="input-premium !py-3.5 !text-sm border-slate-200">
+                        <input type="text" id="campana-objetivo" placeholder="Ej: Aumentar ventas de Relojes" class="input-premium !py-3.5 !text-sm border-slate-200">
                     </div>
+                    <div><label for="campana-clasificacion" class="block text-xs font-bold text-slate-500 mb-2">Clasificación comercial (opcional)</label><select id="campana-clasificacion" class="input-premium !py-3.5 !text-sm border-slate-200"></select></div>
                     <div>
                         <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">Estado de la Campaña</label>
                         <select id="campana-estado" class="input-premium !py-3.5 !text-sm appearance-none bg-white">
@@ -2150,8 +2127,8 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
         };
 
         let carritoPOS = [];
-        let activeNicho = 'ALL'; let activeGrupo = 'ALL'; let activeCategoria = 'ALL';
-        let dashNicho = 'ALL'; let dashGrupo = 'ALL'; let dashCat = 'ALL';
+        
+        
         let charts = {};
         let activeKardexProdId = null;
 
@@ -2522,7 +2499,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
         function abrirModalFormCampana(id = null) {
             const modal = document.getElementById('modal-form-campana');
             renderSelectProveedores(undefined,'campana-proveedor',state.campanas.find(c=>c.id===id)?.proveedorId||'');
-            document.getElementById('campana-id').value = id || '';
+            document.getElementById('campana-id').value=id||''; $id('campana-clasificacion').innerHTML=opcionesComerciales(Comercial.pathOf(state.campanas.find(c=>c.id===id)),0,'General (compartido)');
             if(id) {
                 const c = state.campanas.find(x => x.id === id);
                 document.getElementById('campana-modal-title').innerText = 'Editar Estrategia Macro';
@@ -2546,6 +2523,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             e.preventDefault();
             const id = $id('campana-id').value || uid('MKT-');
             const obj = { ...state.campanas.find(c=>c.id===id), id, nombre: document.getElementById('campana-nombre').value.trim(), objetivo: document.getElementById('campana-objetivo').value.trim(), presupuesto: state.campanas.find(c=>c.id===id)?.presupuesto || 0, estado: document.getElementById('campana-estado').value, horas: parseInt(document.getElementById('campana-horas').value) || 0, notas: document.getElementById('campana-notas').value.trim() };
+            const campaignPath=Comercial.decode($id('campana-clasificacion').value);if($id('campana-clasificacion').value&&(!campaignPath.length||!Comercial.valid(state,campaignPath)))return showToast('Selecciona una clasificación comercial válida.','error');obj.clasificacionComercial=Comercial.object(campaignPath);
             const provId=$id('campana-proveedor').value, prov=provId?state.proveedores.find(p=>p.id===provId&&p.activo!==false):null;
             if(provId&&!prov)return showToast('Selecciona un proveedor activo.','error');
             obj.proveedorId=prov?.id||null;obj.proveedorNombre=prov?.nombre||'';
@@ -2773,13 +2751,13 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             const provNames=['Distribuidora Horizonte','Importadora Punto Norte','Mayorista Delta','Suministros Sierra','Estudio Creativo Prisma','Medios Brújula','Mensajería Vía Local','Servicios de Oficina Uno','Tecnología Atlas','Almacén Costa','Papelería Puente','Proveedor histórico'];
             state.proveedores=provNames.map((nombre,i)=>({id:'DM-PR-'+(i+1),nombre,activo:i!==11,tipos:[i<4||i===8||i===9?'Gastos de inventario':i===4||i===5?'Gastos de marketing':i===6?'Gastos de logística':'Gastos operativos']}));
             const prov=i=>state.proveedores[i], ref=p=>p?{proveedorId:p.id,proveedorNombre:p.nombre}:{proveedorId:null,proveedorNombre:''};
-            const niches=[...new Set(state.catalogo.map(p=>p.nicho))];
+            const niches=[...new Set(state.catalogo.map(p=>Comercial.full(p)[0]))];
             // Nuevos productos y campañas con rendimientos diversos.
-            state.catalogo.push({id:'P18',nombre:'Batería externa 10000 mAh',nicho:'Tecnología móvil',grupo:'Cargadores',categoria:'Carga portátil',precio:1990,costo:850,descuento:10,atributos:[{clave:'Capacidad',valor:'10000 mAh'}]},{id:'P19',nombre:'Botella térmica 650 ml',nicho:'Equipos outdoor',grupo:'Accesorios de campo',categoria:'Hidratación',precio:1150,costo:490,descuento:10,atributos:[]},{id:'P20',nombre:'Kit de mantenimiento (lote vencido)',nicho:'Equipos outdoor',grupo:'Accesorios de campo',categoria:'Mantenimiento',precio:390,costo:160,descuento:5,atributos:[]});
+            state.catalogo.push({id:'P18',nombre:'Batería externa 10000 mAh',clasificacionComercial:Comercial.object(['Tecnología móvil','Cargadores','Carga portátil',Comercial.pending,Comercial.pending]),precio:1990,costo:850,descuento:10,atributos:[{clave:'Capacidad',valor:'10000 mAh'}]},{id:'P19',nombre:'Botella térmica 650 ml',clasificacionComercial:Comercial.object(['Equipos outdoor','Accesorios de campo','Hidratación',Comercial.pending,Comercial.pending]),precio:1150,costo:490,descuento:10,atributos:[]},{id:'P20',nombre:'Kit de mantenimiento (lote vencido)',clasificacionComercial:Comercial.object(['Equipos outdoor','Accesorios de campo','Mantenimiento',Comercial.pending,Comercial.pending]),precio:390,costo:160,descuento:5,atributos:[]});
             const marketNames=['Gorras · Comunidad','Outdoor · Temporada','Fundas rugged','Tecnología · Conversión','Prospección sin ventas','Semana de lanzamiento','Campaña archivada'];
-            state.campanas=marketNames.map((nombre,i)=>({id:'DM-MKT-'+(i+1),nombre,objetivo:'Seguimiento comercial de '+nombre,estado:i===2?'Pausada':i===6?'Archivada':'Activa',horas:10+i*3,notas:'Datos simulados',nicho:niches[[0,1,2,2,1,0,0][i]],...ref(prov(i%2+4))}));
+            state.campanas=marketNames.map((nombre,i)=>({id:'DM-MKT-'+(i+1),nombre,objetivo:'Seguimiento comercial de '+nombre,estado:i===2?'Pausada':i===6?'Archivada':'Activa',horas:10+i*3,notas:'Datos simulados',clasificacionComercial:Comercial.object([niches[[0,1,2,2,1,0,0][i]]]),...ref(prov(i%2+4))}));
             state.anuncios=state.campanas.flatMap((c,i)=>['Video','Carrusel','Búsqueda'].slice(0,i%2+2).map((n,j)=>({id:c.id+'-AD-'+(j+1),campanaId:c.id,nombre:n+' · '+c.nombre,estado:c.estado==='Archivada'?'Archivada':j===1&&i===2?'Pausada':'Activa'})));
-            const products=state.catalogo.filter(p=>p.id!=='P20'), byNiche=n=>products.filter(p=>p.nicho===n), allocations=(target)=>{const map={};for(let i=0;i<target;i++){const p=products[(i*7+target)%products.length];map[p.id]=(map[p.id]||0)+1;}return map;};
+            const products=state.catalogo.filter(p=>p.id!=='P20'), byNiche=n=>products.filter(p=>Comercial.full(p)[0]===n), allocations=(target)=>{const map={};for(let i=0;i<target;i++){const p=products[(i*7+target)%products.length];map[p.id]=(map[p.id]||0)+1;}return map;};
             for(const [mi,m] of monthKeys.entries()){
                 const [y,mm]=m.split('-').map(Number),last=new Date(y,mm,0).getDate(),monthTarget={global:0,productos:{}};
                 for(let d=1;d<=last;d++){
@@ -2792,7 +2770,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                         const q=Math.min(left,int(3,9)),n=pick(niches),choices=byNiche(n),lines=q>4&&rand()>.35?2:1,det=[];let remaining=q;
                         for(let j=0;j<lines;j++){const p=pick(choices),cantidad=j===lines-1?remaining:int(1,remaining-1);remaining-=cantidad;const price=rndMoney(p.precio*(rand()<.17?.95:1));const existing=det.find(x=>x.productoId===p.id&&x.precio===price);if(existing)existing.cantidad+=cantidad;else det.push({productoId:p.id,nombre:p.nombre,cantidad,precio:price,costo_fifo:0,asignaciones:[]});}
                         const client=rand()<.72?pick(state.clientes):null,ag=rand()<.14||date===today&&order<3,entrega=ag?sumarDias(date,date===today?order%3:int(0,2)):'',status=ag?(entrega<today?'Entregada':entrega>today?'Pendiente':pick(['Pendiente','Preparándose','En ruta','Entregada'])):'Entregada';
-                        const shipping=ag&&rand()<.75?pick([150,200,250,300]):0,camps=state.campanas.filter(c=>c.nicho===n&&c.id!=='DM-MKT-5'&&c.id!=='DM-MKT-7'),campaign=rand()<.5?pick(camps):null,ad=campaign&&rand()<.8?pick(state.anuncios.filter(a=>a.campanaId===campaign.id)):null;
+                        const shipping=ag&&rand()<.75?pick([150,200,250,300]):0,camps=state.campanas.filter(c=>Comercial.pathOf(c)[0]===n&&c.id!=='DM-MKT-5'&&c.id!=='DM-MKT-7'),campaign=rand()<.5?pick(camps):null,ad=campaign&&rand()<.8?pick(state.anuncios.filter(a=>a.campanaId===campaign.id)):null;
                         const v={id:id('VNT'),fecha:date,creadoEn:ts(date,9+order%9),cliente:client?.nombre||'Consumidor Final',clienteId:client?.id||null,metodoPago:shipping?'Contraentrega':'Efectivo',tipoEntrega:ag?(shipping?'Envio':'Pickup'):'Local',lugarEnvio:shipping?pick(['Santo Domingo Este','Distrito Nacional','San Pedro de Macorís','Santo Domingo Norte']):'',costoEnvio:shipping,detalle:det,campanaId:campaign?.id||null,anuncioId:ad?.id||null,is_agendada:ag,estado_entrega:status,fecha_entrega:entrega,hora_entrega:ag?String(9+order%8).padStart(2,'0')+':'+(order%2?'30':'00'):'',repartidor:ag?pick(['Interno','Mensajero Expreso','Agencia Externa']):'',prioridad:ag?pick(['Normal','Normal','Alta','Baja']):'',notas_agenda:ag?'Confirmar recepción.':'',historial_estados:ag?[{estado:'Pendiente',fecha:ts(date,8),nota:'Orden creada'},{estado:status,fecha:ts(date,12),nota:'Seguimiento de demostración'}]:[]};
                         state.ventas.push(v);left-=q;order++;
                     }
@@ -2821,8 +2799,8 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             for(const [mi,m] of monthKeys.entries()){
                 const on=d=>day(m,Math.min(d,Number(m===current?today.slice(8):28)));
                 const fixed=[['Nómina y apoyo comercial',28500,'Gastos operativos',null],['Alquiler de espacio',18000,'Gastos operativos',prov(7)],['Servicios y conectividad',3800,'Gastos operativos',prov(7)],['Mensajería y entregas',5200,'Gastos de logística',prov(6)],['Embalaje y despacho',2400,'Gastos de logística',prov(10)],['Mantenimiento de equipos',1800,'Gastos operativos',prov(8)]];
-                fixed.forEach(([concepto,base,categoria_gasto,p],i)=>state.egresos.push({id:id('EGR'),fecha:on(i+2),concepto,monto:rndMoney(base*(.9+rand()*.2)),categoria_gasto,nicho:i===4?niches[1]:'',metodoPago:'Efectivo',...ref(p)}));
-                state.campanas.filter(c=>c.estado!=='Archivada'||mi<3).forEach((c,i)=>{const ads=state.anuncios.filter(a=>a.campanaId===c.id);for(const a of ads){const usd=int(i===4?65:12,i===4?95:40),rate=62+mi*.06,p=prov(i%2+4);state.egresos.push({id:id('MKT'),fecha:on(5+i),concepto:'Pauta · '+a.nombre,monto:rndMoney(usd*rate),categoria_gasto:'Marketing',nicho:c.nicho,campanaId:c.id,anuncioId:a.id,moneda:'USD',monto_original:usd,monto_usd:usd,tasa_usd:rate,metodoPago:'Efectivo',...ref(p)});}});
+                fixed.forEach(([concepto,base,categoria_gasto,p],i)=>state.egresos.push({id:id('EGR'),fecha:on(i+2),concepto,monto:rndMoney(base*(.9+rand()*.2)),categoria_gasto,clasificacionComercial:Comercial.object(i===4?[niches[1]]:[]),metodoPago:'Efectivo',...ref(p)}));
+                state.campanas.filter(c=>c.estado!=='Archivada'||mi<3).forEach((c,i)=>{const ads=state.anuncios.filter(a=>a.campanaId===c.id);for(const a of ads){const usd=int(i===4?65:12,i===4?95:40),rate=62+mi*.06,p=prov(i%2+4);state.egresos.push({id:id('MKT'),fecha:on(5+i),concepto:'Pauta · '+a.nombre,monto:rndMoney(usd*rate),categoria_gasto:'Marketing',clasificacionComercial:Comercial.object(Comercial.pathOf(c)),campanaId:c.id,anuncioId:a.id,moneda:'USD',monto_original:usd,monto_usd:usd,tasa_usd:rate,metodoPago:'Efectivo',...ref(p)});}});
             }
             // Cuentas y obligaciones compartiendo las referencias de cada abono y compra.
             const bank={id:'DM-CTA-BANCO',nombre:'Cuenta operativa demo',tipo:'Cuenta bancaria',entidad:'Banco simulado',fecha:first,saldoInicial:950000,movimientos:[]},box={id:'DM-CTA-CAJA',nombre:'Caja comercial demo',tipo:'Caja',entidad:'',fecha:first,saldoInicial:18000,movimientos:[]},wallet={id:'DM-CTA-DIGITAL',nombre:'Caja digital demo',tipo:'Billetera digital',entidad:'',fecha:first,saldoInicial:24000,movimientos:[]};state.balance.cuentas=[bank,box,wallet];
@@ -2861,30 +2839,26 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
         function handleMonthChange() { periodo = $id('month-filter').value; renderAll(); }
         function getFilteredData(arr, key) { return periodo === 'ALL' ? arr : arr.filter(x => x[key] && String(x[key]).startsWith(periodo)); }
 
-        /* ── Segmentación nicho > grupo > categoría > producto (se baja de nivel desde el cuadro) ── */
-        let segN = 'ALL', segG = 'ALL', segC = 'ALL';
-        const uniq = (a) => [...new Set(a.filter(Boolean))].sort((x, y) => String(x).localeCompare(String(y), 'es'));
-        const prodDe = (id) => state.catalogo.find(c => c.id === id) || {};
-        const enNodo = (p) => (segN === 'ALL' || p.nicho === segN) && (segG === 'ALL' || p.grupo === segG) && (segC === 'ALL' || p.categoria === segC);
-        function filterVentasByHierarchy(ventas) {
-            if (segN === 'ALL') return ventas;
-            return ventas.map(v => {
-                const det = (v.detalle || []).filter(d => enNodo(prodDe(d.productoId)));
-                if (!det.length) return null;
-                const total = det.reduce((s, d) => s + d.cantidad * d.precio, 0), costo = det.reduce((s, d) => s + (d.costo_fifo || 0), 0);
-                return { ...v, detalle: det, total, costo_fifo: costo, ganancia: total - costo };
+        /* ── Segmentación comercial de cinco niveles (se baja de nivel desde el cuadro) ── */
+        let segPath=[];
+        const uniq = (a) => [...new Set(a.filter(Boolean))].sort((x,y)=>String(x).localeCompare(String(y),'es'));
+        const prodDe = id => state.catalogo.find(c=>c.id===id)||{};
+        const enNodo = p => Comercial.prefix(Comercial.full(p),segPath);
+        function filterVentasByHierarchy(ventas){
+            if(!segPath.length)return ventas;
+            return ventas.map(v=>{const det=(v.detalle||[]).filter(d=>enNodo(prodDe(d.productoId)));if(!det.length)return null;
+                const total=sumBy(det,d=>d.cantidad*d.precio),costo=sumBy(det,d=>d.costo_fifo);return {...v,detalle:det,total,costo_fifo:costo,ganancia:total-costo};
             }).filter(Boolean);
         }
-        const renderDashboardSelects = () => { };
-        const syncDashboardFilters = () => { };
-        const nivelActual = () => segN === 'ALL' ? 'nicho' : segG === 'ALL' ? 'grupo' : segC === 'ALL' ? 'categoria' : 'producto';
-        // Gastos operativos que se pueden atribuir al nodo actual (solo se asignan a nivel de nicho).
-        const opexDelNodo = (eg) => segN === 'ALL' ? eg : (segG === 'ALL' ? eg.filter(e => e.nicho === segN) : []);
+        const renderDashboardSelects=()=>{};
+        const syncDashboardFilters=()=>{};
+        const nivelActual=()=>Comercial.levels[segPath.length]||'producto';
+        const opexDelNodo=eg=>!segPath.length?eg:eg.filter(e=>Comercial.prefix(Comercial.pathOf(e),segPath));
 
         function renderDashboard() {
             if (!$id('kpi-ingresos')) return;
             const vRaw = getFilteredData(state.ventas, 'fecha');
-            $id('dash-kpi-scope').textContent=(periodo==='ALL'?'Histórico global':mesLabel(periodo))+' · '+(segN==='ALL'?'Todo el negocio':[segN,segG,segC].filter(x=>x!=='ALL').join(' › ')+' · solo importes atribuibles')+' · posición patrimonial: negocio completo al corte.';
+            $id('dash-kpi-scope').textContent=(periodo==='ALL'?'Histórico global':mesLabel(periodo))+' · '+(!segPath.length?'Todo el negocio':segPath.join(' › ')+' · solo importes atribuibles')+' · posición patrimonial: negocio completo al corte.';
 
             const vnt = filterVentasByHierarchy(vRaw);
             const opexAll = getFilteredData([...state.egresos,...depreciacionesResultado(hoyISO())], 'fecha').filter(esEgresoResultado);
@@ -2906,6 +2880,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
         const annualLabels=['Ingresos','Egresos','Neto','Activos','Pasivos'];
         let annualNav={year:null,k:null,path:[],focus:null}, annualKeys=[];
         const annualNum=v=>Number(v)||0;
+        function rutaEgresoAnual(e){const path=Comercial.pathOf(e);if(!path.length)path.push('General (compartido)');while(path.length<5)path.push('Sin asignación comercial');return path;}
         function annualMonths(year,today){
             const last=year===today.slice(0,4)?Number(today.slice(5,7)):12;
             return Array.from({length:last},(_,n)=>year+'-'+String(n+1).padStart(2,'0')).filter(m=>m<=today.slice(0,7));
@@ -2917,15 +2892,15 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             [...state.ventas,...(state.ventasAnuladas||[])].forEach(v=>dates(v,(date,sign)=>{
                 let si=0,se=0;
                 (v.detalle||[]).forEach(d=>{const p=prodDe(d.productoId),name=p.nombre||d.nombre||d.productoId||'Sin producto',i=annualNum(d.cantidad)*annualNum(d.precio),e=annualNum(d.costo_fifo);si+=i;se+=e;
-                    add(date,[p.nicho||'Sin clasificar',p.grupo||'Sin grupo',p.categoria||'Sin categoría',name,v.id],['Costo de mercancía',name,v.id],sign*i,sign*e);
+                    add(date,[...Comercial.full(p),name,v.id],['Costo de mercancía',name,v.id],sign*i,sign*e);
                 });
                 // El total del ticket puede incluir envío u otros importes no asignados al producto.
                 const ri=annualNum(v.total)-si,re=annualNum(v.costo_fifo)-se;
-                if(Math.abs(ri)>1e-8||Math.abs(re)>1e-8)add(date,['General (compartido)','Otros importes del ticket','Sin clasificación de producto','Otros importes',v.id],['Costo de mercancía','Otros costos del ticket',v.id],sign*ri,sign*re);
+                if(Math.abs(ri)>1e-8||Math.abs(re)>1e-8)add(date,['General (compartido)',...Array(4).fill('Sin asignación comercial'),'Otros importes del ticket',v.id],['Costo de mercancía','Otros costos del ticket',v.id],sign*ri,sign*re);
             }));
             [...state.egresos,...(state.egresosAnulados||[]),...depreciacionesResultado(today)].filter(esEgresoResultado).forEach(e=>dates(e,(date,sign)=>{
                 const cat=categoriaEjecutiva(e),c=e.concepto||e.categoria_gasto||'Sin concepto';
-                add(date,[e.nicho||'General (compartido)','Gastos del nicho / generales',cat,c,e.id],[cat,c,e.id],0,sign*annualNum(e.monto));
+                add(date,[...rutaEgresoAnual(e),c,e.id],[cat,c,e.id],0,sign*annualNum(e.monto));
             }));
             return out;
         }
@@ -2934,7 +2909,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             for(const month of months){
                 const grouped=new Map();
                 for(const x of moves.filter(m=>String(m.fecha).slice(0,7)<=month)){
-                    const id=x.prod,p=prodDe(id),keys=[p.nicho||'Sin clasificar',p.grupo||'Sin grupo',p.categoria||'Sin categoría',p.nombre||id];
+                    const id=x.prod,p=prodDe(id),keys=[...Comercial.full(p),p.nombre||id];
                     const a=grouped.get(id)||{keys,q:0,a:0,bad:false};
                     a.q+=annualNum(x.qty);a.a+=annualNum(x.valor);a.bad||=!!x.sinLote;grouped.set(id,a);
                 }
@@ -2968,7 +2943,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             $id('annual-year').textContent=year+' · '+(detail?(focus?'Mes seleccionado: '+MESES[Number(focus.slice(5,7))-1]:'Acumulado al cierre'):'Acumulado al cierre');
             $id('annual-nav').innerHTML=detail?'<button type="button" class="annual-back" onclick="annualBack(-1)">← Resumen anual</button><span class="text-slate-300">›</span>'+[annualLabels[k],...path].map((label,j)=>j===path.length?'<span class="font-black text-slate-800">'+esc(label)+'</span>':'<button type="button" class="annual-link" onclick="annualBack('+j+')">'+esc(label)+'</button><span class="text-slate-300">›</span>').join(''):'';
             $id('annual-nav').classList.toggle('hidden',!detail);
-            const levels=k===1?['Categoría de gasto','Concepto','Referencia']:k===3?(!path.length||path[0]==='Inventario'?['Tipo de activo','Nicho','Grupo','Categoría','Producto']:['Tipo de activo','Categoría','Equipo']):k===4?['Tipo de deuda','Obligación']:['Nicho','Grupo','Categoría','Producto / concepto','Referencia'];
+            const levels=k===1?['Categoría de gasto','Concepto','Referencia']:k===3?(!path.length||path[0]==='Inventario'?['Tipo de activo',...Comercial.labels,'Producto']:['Tipo de activo','Categoría','Equipo']):k===4?['Tipo de deuda','Obligación']:[...Comercial.labels,'Producto / concepto','Referencia'];
             const heading=!detail?'Indicador':levels[path.length]||'Detalle';
             $id('annual-head').innerHTML='<tr><th scope="col" class="annual-sticky">'+heading+'</th>'+months.map(m=>'<th scope="col" class="money '+(focus===m?'annual-focus':'')+'">'+MESES[+m.slice(5,7)-1].slice(0,3).toUpperCase()+'</th>').join('')+'<th scope="col" class="money annual-acum">'+(k===3||k===4?'Al cierre':'Acumulado')+'</th></tr>';
             const cells=(idx,values,fn,total=false)=>values.map((v,j)=>{const month=months[j]||'', cls='money '+(j===months.length?'annual-acum font-black':focus&&month===focus?'annual-focus':'');return '<td class="'+cls+'">'+(fn?'<button type="button" class="annual-value" onclick="'+fn(idx,month)+'">'+annualDisplay(total?k:idx,v)+'</button>':annualDisplay(total?k:idx,v))+'</td>';}).join('');
@@ -2992,29 +2967,30 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             $id('annual-body').innerHTML=html+'<tr class="annual-total"><th scope="row" class="annual-sticky">Total '+annualLabels[k]+'</th>'+cells(k,values,null,true)+'</tr>';
         }
         function renderTablaNiveles(vRaw, opexAll) {
-            const nivel = nivelActual(), nombres = { nicho: 'Nicho', grupo: 'Grupo', categoria: 'Categoría', producto: 'Producto' };
+            const nivel=nivelActual(), nombres={...Object.fromEntries(Comercial.levels.map((k,i)=>[k,Comercial.labels[i]])),producto:'Producto'};
             const cols = new Map(); // clave -> {ing,cost,opex,qty,real}
             const col = (k, real = true) => { if (!cols.has(k)) cols.set(k, { ing: 0, cost: 0, opex: 0, qty: 0, real }); return cols.get(k); };
             // columnas posibles según el catálogo (aunque no tengan ventas)
-            state.catalogo.filter(enNodo).forEach(p => col((nivel === 'producto' ? p.nombre : p[nivel]) || 'Sin clasificar'));
+            state.catalogo.filter(enNodo).forEach(p => col((nivel==='producto'?p.nombre:Comercial.full(p)[segPath.length]) || 'Sin clasificar'));
             vRaw.forEach(v => (v.detalle || []).forEach(d => {
                 const p = prodDe(d.productoId); if (!enNodo(p)) return;
-                const c = col((nivel === 'producto' ? (p.nombre || d.nombre) : p[nivel]) || 'Sin clasificar');
+                const c = col((nivel==='producto'?(p.nombre||d.nombre):Comercial.full(p)[segPath.length]) || 'Sin clasificar');
                 c.ing += (d.cantidad || 0) * (d.precio || 0); c.cost += d.costo_fifo || 0; c.qty += d.cantidad || 0;
             }));
-            // gastos operativos asignados
-            if (nivel === 'nicho') {
+            // Atribuir cada gasto una sola vez al nivel comercial donde fue registrado.
+            if(!segPath.length){
                 const extraI=sumBy(vRaw,v=>v.total-sumBy(v.detalle||[],d=>d.cantidad*d.precio)),extraC=sumBy(vRaw,v=>v.costo_fifo-sumBy(v.detalle||[],d=>d.costo_fifo||0));
                 if(Math.abs(extraI)>.001||Math.abs(extraC)>.001){const e=col('General (compartido)',false);e.ing+=extraI;e.cost+=extraC;}
-                opexAll.forEach(e => { if (e.nicho) col(e.nicho).opex += e.monto || 0; });
-                const gen = sumBy(opexAll.filter(e => !e.nicho), e => e.monto); if (gen > 0) col('General (compartido)', false).opex += gen;
-            } else if(segG==='ALL') {
-                const propio = sumBy(opexAll.filter(e => e.nicho === segN), e => e.monto); if (propio > 0) col('Gastos del nicho', false).opex += propio;
             }
+            opexDelNodo(opexAll).forEach(e=>{const path=Comercial.pathOf(e);
+                const next=path[segPath.length];
+                const key=next||(!segPath.length?'General (compartido)':'Gastos del nivel');
+                col(key,!!next).opex+=Number(e.monto)||0;
+            });
             const rows = [...cols].map(([k, c]) => ({ k, ...c, egr: c.cost + c.opex, neto: c.ing - c.cost - c.opex }));
             rows.sort((a, b) => (a.real === b.real ? b.ing - a.ing || String(a.k).localeCompare(String(b.k), 'es') : (a.real ? -1 : 1)));
             const T = { ing: sumBy(rows, r => r.ing), egr: sumBy(rows, r => r.egr), qty: sumBy(rows, r => r.qty) }; T.neto = T.ing - T.egr;
-            const migas = [['Todo el negocio']]; if (segN !== 'ALL') migas.push([segN]); if (segG !== 'ALL') migas.push([segG]); if (segC !== 'ALL') migas.push([segC]);
+            const migas=[['Todo el negocio'],...segPath.map(v=>[v])];
             $id('tn-titulo').innerText = 'Resultado por ' + nombres[nivel];
             $id('tn-migas').innerHTML = migas.map(([t], i) => (i ? '<span class="text-slate-300">›</span>' : '') + (i < migas.length - 1 ? `<button type="button" data-miga="${i}" class="text-indigo-600 hover:underline">${esc(t)}</button>` : `<span class="text-slate-700">${esc(t)}</span>`)).join('');
             const cell = 'px-4 py-3.5 text-right whitespace-nowrap tabular-nums';
@@ -3037,8 +3013,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
         }
         document.addEventListener('click', (ev) => {
             const c = ev.target.closest('[data-col]'), m = ev.target.closest('[data-miga]');
-            if (c) { const k = c.dataset.col, n = c.dataset.nivel; if (n === 'nicho') segN = k; else if (n === 'grupo') segG = k; else if (n === 'categoria') segC = k; renderDashboard(); }
-            else if (m) { const i = +m.dataset.miga; if (i === 0) { segN = segG = segC = 'ALL'; } else if (i === 1) { segG = segC = 'ALL'; } else if (i === 2) { segC = 'ALL'; } renderDashboard(); }
+            if(c){if(Comercial.levels[segPath.length]===c.dataset.nivel){segPath.push(c.dataset.col);renderDashboard();}}else if(m){segPath=segPath.slice(0,+m.dataset.miga);renderDashboard();}
         });
 
         /* ── Gráficos: barras en píldora (estilo del resumen de Öken) ── */
@@ -3151,7 +3126,8 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                 const provId=$id('egre-proveedor').value,prov=provId?state.proveedores.find(p=>p.id===provId&&p.activo!==false):null;
                 if(provId&&!prov)return showToast('Selecciona un proveedor activo.','error');
                 vincularTipoProveedor(prov,cat);
-                const eg = { id: `EGR-${t}`, fecha, concepto: concepto || cat, monto, categoria_gasto: cat, proveedorId:prov?.id||null,proveedorNombre:prov?.nombre||'',  nicho: ($id('egre-nicho').value || ''), metodoPago: 'Efectivo' };
+                const gastoPath=Comercial.decode($id('egre-clasificacion').value);if($id('egre-clasificacion').value&&(!gastoPath.length||!Comercial.valid(state,gastoPath)))return showToast('Selecciona una clasificación comercial válida.','error');
+                const eg = { id: `EGR-${t}`, fecha, concepto: concepto || cat, monto, categoria_gasto: cat, proveedorId:prov?.id||null,proveedorNombre:prov?.nombre||'',  clasificacionComercial: Comercial.object(gastoPath), metodoPago: 'Efectivo' };
                 state.egresos.push(eg); persistir();
                 $id('egre-monto').value = ''; $id('egre-concepto').value = ''; $id('egre-proveedor').value=''; showToast(`Gasto registrado: ${rd(monto)}.`);
             }
@@ -3185,42 +3161,25 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
 
         /* ═══════════════════════════════════════════════════════════════
            MÓDULOS COMPLETOS: Catálogo · Inventario/Kardex · Terminal POS · Metas · CRM
-           Jerarquía de mercado: Nicho de mercado → Grupo → Categoría.
+           Jerarquía comercial: Macrocategoría → Categoría → Macronicho → Nicho → Subnicho.
            ═══════════════════════════════════════════════════════════════ */
         const fechaLocal = d => [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
         const hoyISO = () => fechaLocal(new Date());
         const prodPorId = (id) => state.catalogo.find(p => p.id === id);
         const stockDe = (id) => sumBy(state.compras.filter(l => l.productoId === id), l => l.cantidad_restante);
         const costoPromedio = (id) => { const ls = state.compras.filter(l => l.productoId === id && l.cantidad_restante > 0), q = sumBy(ls, l => l.cantidad_restante); return q ? sumBy(ls, l => l.cantidad_restante * l.costo) / q : (prodPorId(id)?.costo || 0); };
-        const ruta = (p) => [p.nicho, p.grupo, p.categoria].filter(Boolean).join(' › ') || 'Sin clasificar';
+        const ruta=p=>Comercial.label(Comercial.full(p));
         const BTN_DARK = 'bg-slate-900 text-white font-black text-sm px-5 py-3 rounded-xl hover:bg-slate-700 transition-colors';
         const CARD = 'bg-white/90 rounded-[2.5rem] shadow-sm border border-white';
 
-        /* ── Taxonomía: nicho > grupo > categoría (derivada del catálogo + lo creado a mano) ── */
-        function taxonomia() {
-            const t = state.taxonomia || (state.taxonomia = {});
-            state.catalogo.forEach(p => { if (!p.nicho) return; t[p.nicho] = t[p.nicho] || {}; if (p.grupo) { t[p.nicho][p.grupo] = t[p.nicho][p.grupo] || []; if (p.categoria && !t[p.nicho][p.grupo].includes(p.categoria)) t[p.nicho][p.grupo].push(p.categoria); } });
-            return t;
+        function renderCatalogoSelects(){
+            const box=$id('prod-clasificacion');if(!box)return;
+            const cur=leerClasificacion('prod');
+            if(!$id('prod-clas-0'))box.innerHTML=camposClasificacion('prod');
+            syncClasificacion('prod',0,cur);
         }
-        const optsSel = (vals, ph, sel) => `<option value="" disabled ${sel ? '' : 'selected'}>${ph}</option>` + vals.map(v => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(v)}</option>`).join('');
-        function renderCatalogoSelects() {
-            const n = $id('prod-nicho'); if (!n) return; const cur = n.value;
-            n.innerHTML = optsSel(Object.keys(taxonomia()).sort((a, b) => a.localeCompare(b, 'es')), 'Seleccione Nicho...', cur); syncGruposSelect(true);
-        }
-        function syncGruposSelect(keep) {
-            const nicho = $id('prod-nicho').value, g = $id('prod-grupo'), cur = keep ? g.value : '';
-            g.innerHTML = nicho ? optsSel(Object.keys(taxonomia()[nicho] || {}).sort((a, b) => a.localeCompare(b, 'es')), 'Seleccione Grupo...', cur) : '<option value="" disabled selected>-- Primero elija Nicho --</option>';
-            syncCategoriasSelect(keep);
-        }
-        function syncCategoriasSelect(keep) {
-            const nicho = $id('prod-nicho').value, grupo = $id('prod-grupo').value, c = $id('prod-categoria'), cur = keep ? c.value : '';
-            c.innerHTML = nicho && grupo ? optsSel([...(taxonomia()[nicho]?.[grupo] || [])].sort((a, b) => a.localeCompare(b, 'es')), 'Seleccione Categoría...', cur) : '<option value="" disabled selected>-- Primero elija Grupo --</option>';
-        }
-        function pedirNombre(txt) { return (prompt(txt) || '').trim(); }
-        function crearNicho() { const n = pedirNombre('Nombre del nuevo Nicho de Mercado:'); if (!n) return; const t = taxonomia(); if (t[n]) return showToast('Ese nicho ya existe.', 'info'); t[n] = {}; guardarLocal(); renderCatalogoSelects(); $id('prod-nicho').value = n; syncGruposSelect(); }
-        function crearGrupo() { const nicho = $id('prod-nicho').value; if (!nicho) return showToast('Primero elige un nicho.', 'error'); const g = pedirNombre(`Nuevo Grupo dentro de «${nicho}»:`); if (!g) return; const t = taxonomia(); if (t[nicho][g]) return showToast('Ese grupo ya existe.', 'info'); t[nicho][g] = []; guardarLocal(); syncGruposSelect(true); $id('prod-grupo').value = g; syncCategoriasSelect(); }
-        function crearCategoria() { const nicho = $id('prod-nicho').value, grupo = $id('prod-grupo').value; if (!nicho || !grupo) return showToast('Primero elige nicho y grupo.', 'error'); const c = pedirNombre(`Nueva Categoría dentro de «${grupo}»:`); if (!c) return; const t = taxonomia(); if (t[nicho][grupo].includes(c)) return showToast('Esa categoría ya existe.', 'info'); t[nicho][grupo].push(c); guardarLocal(); syncCategoriasSelect(true); $id('prod-categoria').value = c; }
 
+        const optsSel=(vals,ph,sel)=>`<option value="" disabled ${sel?'':'selected'}>${esc(ph)}</option>`+vals.map(v=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(v)}</option>`).join('');
         function addAtributo() { state.formAtributos.push({ clave: '', valor: '' }); renderAtributosForm(); }
         function setAtributo(i, k, v) { state.formAtributos[i][k] = v; }
         function quitarAtributo(i) { state.formAtributos.splice(i, 1); if (!state.formAtributos.length) state.formAtributos.push({ clave: '', valor: '' }); renderAtributosForm(); }
@@ -3231,14 +3190,14 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
         }
         function handleCrearProducto(e) {
             e.preventDefault();
-            const nombre = $id('prod-nombre').value.trim(), nicho = $id('prod-nicho').value, grupo = $id('prod-grupo').value, categoria = $id('prod-categoria').value;
+            const nombre=$id('prod-nombre').value.trim(),path=leerClasificacion('prod');
             const precio = parseFloat($id('prod-precio-base').value), costo = parseFloat($id('prod-costo-ref').value) || 0, desc = parseFloat($id('prod-descuento').value) || 0, cant = Number($id('prod-cant-inicial').value) || 0, vencimiento=$id('prod-venc-inicial').value, loteRef=$id('prod-lote-inicial').value.trim();
-            if (!nombre || !nicho || !grupo || !categoria) return showToast('Completa nombre, nicho, grupo y categoría.', 'error');
+            if(!nombre||!Comercial.valid(state,path,true)||path.includes(Comercial.pending))return showToast('Completa el nombre y los cinco niveles de clasificación comercial.','error');
             if (!(precio > 0)) return showToast('El precio de venta debe ser mayor que cero.', 'error');
             if (costo < 0 || desc < 0 || desc > 100 || cant < 0 || !Number.isInteger(cant) || (vencimiento && vencimiento<hoyISO())) return showToast('Revisa costo, descuento y stock inicial.', 'error');
             if (state.catalogo.some(p => p.nombre.toLowerCase() === nombre.toLowerCase())) return showToast('Ya existe un producto con ese nombre.', 'error');
             const id = uid('PRD-');
-            state.catalogo.push({ id, nombre, nicho, grupo, categoria, precio, costo, descuento: desc, atributos: state.formAtributos.filter(a => a.clave.trim() && a.valor.trim()) });
+            state.catalogo.push({ id, nombre, clasificacionComercial:Comercial.object(path), precio, costo, descuento: desc, atributos: state.formAtributos.filter(a => a.clave.trim() && a.valor.trim()) });
             if (cant > 0) { const lid=uid('CMP-I-'); state.compras.push({ id: lid, productoId:id, fecha:hoyISO(), creadoEn:new Date().toISOString(), cantidad:cant, cantidad_restante:cant, costo, lote:loteRef||lid, vencimiento:vencimiento||null, origen:'Alta inicial' }); }
             state.formAtributos = [{ clave: '', valor: '' }]; $id('form-producto').reset(); persistir(); renderAll(); renderCatalogoSelects(); renderAtributosForm();
             showToast(cant > 0 ? `Producto creado con ${cant} unidades en inventario.` : 'Producto creado.');
@@ -3246,7 +3205,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
         function renderCatalogo() {
             const body = $id('catalogo-body'); if (!body) return;
             const lista = [...state.catalogo].sort((a, b) => ruta(a).localeCompare(ruta(b), 'es') || a.nombre.localeCompare(b.nombre, 'es'));
-            body.innerHTML = lista.length ? lista.map(p => `<tr class="hover:bg-slate-50/60"><td class="px-6 py-4"><p class="font-black text-slate-800">${esc(p.nombre)}</p><p class="text-[11px] font-bold text-slate-400">${(p.atributos || []).map(a => esc(a.clave) + ': ' + esc(a.valor)).join(' · ') || p.id}</p></td><td class="px-4 py-4 text-sm font-bold text-slate-500">${esc(ruta(p))}</td><td class="px-4 py-4 text-right font-black text-slate-800 whitespace-nowrap">${rd(p.precio)}</td><td class="px-6 py-4 text-center"><button type="button" onclick="eliminarProducto('${esc(p.id)}')" aria-label="Eliminar ${esc(p.nombre)}" class="text-slate-300 hover:text-rose-500 text-xl leading-none">×</button></td></tr>`).join('') : '<tr><td colspan="4" class="px-6 py-10 text-center font-bold text-slate-400">Aún no hay productos.</td></tr>';
+            body.innerHTML = lista.length ? lista.map(p => `<tr class="hover:bg-slate-50/60"><td class="px-6 py-4"><p class="font-black text-slate-800">${esc(p.nombre)}</p><p class="text-[11px] font-bold text-slate-400">${(p.atributos || []).map(a => esc(a.clave) + ': ' + esc(a.valor)).join(' · ') || p.id}</p></td><td class="px-4 py-4 text-sm font-bold text-slate-500">${esc(ruta(p))}</td><td class="px-4 py-4 text-right font-black text-slate-800 whitespace-nowrap">${rd(p.precio)}</td><td class="px-6 py-4 text-center"><button type="button" data-id="${esc(p.id)}" onclick="editarClasificacionProducto(this.dataset.id)" class="secondary-action !text-xs">Clasificación</button> <button type="button" onclick="eliminarProducto('${esc(p.id)}')" aria-label="Eliminar ${esc(p.nombre)}" class="text-slate-300 hover:text-rose-500 text-xl leading-none">×</button></td></tr>`).join('') : '<tr><td colspan="4" class="px-6 py-10 text-center font-bold text-slate-400">Aún no hay productos.</td></tr>';
         }
         function eliminarProducto(id) {
             const p = prodPorId(id); if (!p) return;
@@ -3270,22 +3229,19 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarModal(); });
 
         /* ── Inventario + Kardex ── */
-        let invN = 'ALL', invG = 'ALL', invC = 'ALL';
-        const chip = (txt, activo, fn, arg) => `<button type="button" onclick="${fn}(this.dataset.v)" data-v="${esc(arg)}" aria-pressed="${activo}" class="px-4 py-2 rounded-xl text-xs font-black transition-colors ${activo ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">${esc(txt)}</button>`;
-        function setInvN(v) { invN = v; invG = 'ALL'; invC = 'ALL'; renderInventario(); }
-        function setInvG(v) { invG = v; invC = 'ALL'; renderInventario(); }
-        function setInvC(v) { invC = v; renderInventario(); }
-        function renderInventario() {
-            if (!$id('inventario-body')) return;
-            const nichos = uniq(state.catalogo.map(p => p.nicho)); if (invN !== 'ALL' && !nichos.includes(invN)) invN = invG = invC = 'ALL';
-            $id('inv-nicho-filters').innerHTML = chip('Todos', invN === 'ALL', 'setInvN', 'ALL') + nichos.map(n => chip(n, invN === n, 'setInvN', n)).join('');
-            const grupos = invN === 'ALL' ? [] : uniq(state.catalogo.filter(p => p.nicho === invN).map(p => p.grupo));
-            $id('inv-grupo-filters-container').classList.toggle('hidden', !grupos.length);
-            $id('inv-grupo-filters').innerHTML = chip('Todos', invG === 'ALL', 'setInvG', 'ALL') + grupos.map(g => chip(g, invG === g, 'setInvG', g)).join('');
-            const cats = invG === 'ALL' ? [] : uniq(state.catalogo.filter(p => p.nicho === invN && p.grupo === invG).map(p => p.categoria));
-            $id('inv-cat-filters-container').classList.toggle('hidden', !cats.length);
-            $id('inv-cat-filters').innerHTML = chip('Todas', invC === 'ALL', 'setInvC', 'ALL') + cats.map(c => chip(c, invC === c, 'setInvC', c)).join('');
-            const lista = state.catalogo.filter(p => (invN === 'ALL' || p.nicho === invN) && (invG === 'ALL' || p.grupo === invG) && (invC === 'ALL' || p.categoria === invC)).sort((a, b) => ruta(a).localeCompare(ruta(b), 'es') || a.nombre.localeCompare(b.nombre, 'es'));
+        let invPath=[];
+        const chip=(txt,activo,fn,arg)=>`<button type="button" onclick="${fn}(this.dataset.v)" data-v="${esc(arg)}" aria-pressed="${activo}" class="px-4 py-2 rounded-xl text-xs font-black transition-colors ${activo?'bg-slate-900 text-white':'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">${esc(txt)}</button>`;
+        function setInvPath(v){invPath=Comercial.decode(v);renderInventario();}
+        function renderInventario(){
+            if(!$id('inventario-body'))return;
+            const ids=['inv-macrocategoria-filters','inv-categoria-filters','inv-macronicho-filters','inv-nivel3-filters','inv-nivel4-filters'];
+            while(invPath.length&&!state.catalogo.some(p=>Comercial.prefix(Comercial.full(p),invPath)))invPath.pop();
+            ids.forEach((id,i)=>{const parent=invPath.slice(0,i),visible=i===0||invPath.length>=i;
+                const vals=visible?uniq(state.catalogo.filter(p=>Comercial.prefix(Comercial.full(p),parent)).map(p=>Comercial.full(p)[i])):[];
+                if(i)$id(id+'-container').classList.toggle('hidden',!visible||!vals.length);
+                $id(id).innerHTML=(i===0?'<span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Macrocategoría:</span>':'')+chip('Todos',invPath.length===i,'setInvPath',Comercial.encode(parent))+vals.map(v=>chip(v,invPath[i]===v,'setInvPath',Comercial.encode([...parent,v]))).join('');
+            });
+            const lista=state.catalogo.filter(p=>Comercial.prefix(Comercial.full(p),invPath)).sort((a,b)=>ruta(a).localeCompare(ruta(b),'es')||a.nombre.localeCompare(b.nombre,'es'));
             const unidades = sumBy(lista, p => stockDe(p.id)), inversion = sumBy(lista, p => stockDe(p.id) * costoPromedio(p.id)), potencial = sumBy(lista, p => stockDe(p.id) * p.precio);
             $id('inv-kpi-prods').innerText = unidades.toLocaleString('es-DO'); $id('inv-kpi-costo').innerText = rd(inversion); $id('inv-kpi-cpp').innerText = unidades ? rd(inversion / unidades) : 'RD$ 0.00'; $id('inv-kpi-potencial').innerText = rd(potencial);
             $id('inventario-body').innerHTML = lista.length ? lista.map(p => { const st = stockDe(p.id); return `<tr class="hover:bg-slate-50/60"><td class="px-6 py-4"><p class="font-black text-slate-800">${esc(p.nombre)}</p><p class="text-[11px] font-bold text-slate-400">${esc(p.id)}</p></td><td class="px-4 py-4 text-sm font-bold text-slate-500">${esc(ruta(p))}</td><td class="px-4 py-4 text-right whitespace-nowrap"><span class="font-black ${st <= 10 ? 'text-rose-600' : 'text-slate-800'}">${st}</span>${st <= 10 ? '<span class="block text-[10px] font-black text-rose-500 uppercase">Stock bajo</span>' : ''}${stockDisponible(p.id)!==st?'<span class="block text-[10px] font-bold text-amber-700">Disponible: '+stockDisponible(p.id)+'</span>':''}</td><td class="px-4 py-4 text-right font-bold text-slate-600 whitespace-nowrap">${rd(costoPromedio(p.id))}</td><td class="px-4 py-4 text-right font-black text-slate-800 whitespace-nowrap">${rd(p.precio)}</td><td class="px-6 py-4 text-center"><button type="button" onclick="abrirKardex('${esc(p.id)}')" class="text-xs font-black text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-2 rounded-lg">Kardex</button></td></tr>`; }).join('') : '<tr><td colspan="6" class="px-6 py-10 text-center font-bold text-slate-400">Sin productos en este filtro.</td></tr>';
@@ -3296,8 +3252,8 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             cli.innerHTML = '<option value="">Consumidor Final</option>' + state.clientes.map(c => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join(''); if (cur) cli.value = cur;
             if(!$id('vent-provincia')) {$id('vent-ter-fields').innerHTML=Territorio.fields('vent'); Territorio.posClient();}
             else if(cur && cli.value!==cur) Territorio.posClient();
-            const pr = $id('vent-producto'), curP = pr.value, nichos = uniq(state.catalogo.map(p => p.nicho));
-            pr.innerHTML = '<option value="" disabled selected>Selecciona un producto…</option>' + nichos.map(n => `<optgroup label="${esc(n)}">${state.catalogo.filter(p => p.nicho === n && stockDisponible(p.id, $id('vent-fecha').value || hoyISO()) > 0).map(p => `<option value="${esc(p.id)}">${esc(p.nombre)} · stock ${stockDisponible(p.id, $id('vent-fecha').value || hoyISO())}</option>`).join('')}</optgroup>`).join(''); if (curP && prodPorId(curP) && stockDisponible(curP,$id('vent-fecha').value||hoyISO())>0) pr.value=curP;
+            const pr=$id('vent-producto'),curP=pr.value,segments=uniq(state.catalogo.map(p=>Comercial.encode(Comercial.full(p))));
+            pr.innerHTML = '<option value="" disabled selected>Selecciona un producto…</option>' + segments.map(n => `<optgroup label="${esc(Comercial.label(Comercial.decode(n)))}">${state.catalogo.filter(p => Comercial.encode(Comercial.full(p))===n && stockDisponible(p.id, $id('vent-fecha').value || hoyISO()) > 0).map(p => `<option value="${esc(p.id)}">${esc(p.nombre)} · stock ${stockDisponible(p.id, $id('vent-fecha').value || hoyISO())}</option>`).join('')}</optgroup>`).join(''); if (curP && prodPorId(curP) && stockDisponible(curP,$id('vent-fecha').value||hoyISO())>0) pr.value=curP;
             if (!$id('vent-fecha').value) $id('vent-fecha').value = hoyISO();
             toggleEnvio(); renderCartPOS();
         }
@@ -3477,7 +3433,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                     const month=fechaLocal(new Date(y,m-1+i,1)).slice(0,7);if(month>corte.slice(0,7))break;
                     const fin=[finMesBalance(month),corte].sort()[0],prev=fechaLocal(new Date(Number(month.slice(0,4)),Number(month.slice(5,7))-1,0));
                     const dep=cents(depAcumulada(a,fin)-depAcumulada(a,prev));
-                    if(dep>0)out.push({id:'DEP-'+a.id+'-'+month,fecha:fin,concepto:'Depreciación · '+a.nombre,monto:dep,categoria_gasto:'Gastos operativos',tipoFinanciero:'depreciacion',nicho:''});
+                    if(dep>0)out.push({id:'DEP-'+a.id+'-'+month,fecha:fin,concepto:'Depreciación · '+a.nombre,monto:dep,categoria_gasto:'Gastos operativos',tipoFinanciero:'depreciacion',clasificacionComercial:Comercial.object([])});
                     if(depAcumulada(a,fin)>=Number(a.costo)&&Date.parse(fin+'T00:00:00Z')>=inicio)break;
                 }
             }
@@ -3806,9 +3762,9 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                 ['P11', 'Mochila urbana táctica', O, 'Mochilas', 'Mochilas diarias', 2100, 900], ['P12', 'Cantimplora acero 1L', O, 'Accesorios de campo', 'Hidratación', 780, 300],
                 ['P13', 'Linterna táctica LED', O, 'Accesorios de campo', 'Iluminación', 1450, 620], ['P14', 'Funda rugged iPhone', M, 'Fundas', 'Fundas rugged', 890, 330],
                 ['P15', 'Funda rugged Samsung', M, 'Fundas', 'Fundas rugged', 850, 310], ['P16', 'Cargador rápido 30W', M, 'Cargadores', 'Carga rápida', 1250, 610], ['P17', 'Cable USB-C reforzado', M, 'Cargadores', 'Carga rápida', 450, 150]
-            ].map(([id, nombre, nicho, grupo, categoria, precio, costo]) => ({ id, nombre, nicho, grupo, categoria, precio, costo, descuento: 10, atributos: [] }));
+            ].map(([id, nombre, nicho, grupo, categoria, precio, costo]) => ({ id, nombre, clasificacionComercial:Comercial.object([nicho,grupo,categoria,Comercial.pending,Comercial.pending]), precio, costo, descuento: 10, atributos: [] }));
             state.catalogo.find(p => p.id === 'P01').atributos = [{ clave: 'Color', valor: 'Verde oliva' }, { clave: 'Cierre', valor: 'Velcro' }];
-            state.proveedores = []; state.taxonomia = {}; state.formAtributos = [{ clave: '', valor: '' }]; state.formComprasItems = [];
+            state.proveedores = []; state.taxonomiaComercial=[]; state.formAtributos = [{ clave: '', valor: '' }]; state.formComprasItems = [];
             state.clientes = [
                 ['CLI-1', 'Armería Central', 'Rafael Peña', '809-555-0101', 'compras@armeriacentral.example', 150000], ['CLI-2', 'Club de Tiro Los Pinos', 'Marta Díaz', '809-555-0102', 'club@lospinos.example', 80000],
                 ['CLI-3', 'Seguridad Integral del Caribe', 'Luis Mejía', '809-555-0103', 'logistica@sic.example', 120000], ['CLI-4', 'Outdoor Caribe', 'Ana Ureña', '809-555-0104', 'ventas@outdoorcaribe.example', 60000],
@@ -3816,9 +3772,9 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             ].map(([id, nombre, contacto, telefono, email, limite]) => ({ id, nombre, contacto, telefono, email, limite }));
             // campañas y anuncios
             state.campanas = [
-                { id: 'MKT-1', nombre: 'Lanzamiento Gorras Operator', objetivo: 'Posicionar la línea de gorras tácticas', presupuesto: 0, estado: 'Activa', horas: 24, notas: 'Foco en Instagram y Facebook.', nicho: T },
-                { id: 'MKT-2', nombre: 'Temporada Outdoor', objetivo: 'Vender mochilas y accesorios de campo', presupuesto: 0, estado: 'Activa', horas: 18, notas: 'Piezas para senderismo y camping.', nicho: O },
-                { id: 'MKT-3', nombre: 'Fundas rugged', objetivo: 'Mover fundas y cargadores', presupuesto: 0, estado: 'Pausada', horas: 8, notas: 'En pausa hasta reponer stock.', nicho: M }];
+                { id: 'MKT-1', nombre: 'Lanzamiento Gorras Operator', objetivo: 'Posicionar la línea de gorras tácticas', presupuesto: 0, estado: 'Activa', horas: 24, notas: 'Foco en Instagram y Facebook.', clasificacionComercial:Comercial.object([T]) },
+                { id: 'MKT-2', nombre: 'Temporada Outdoor', objetivo: 'Vender mochilas y accesorios de campo', presupuesto: 0, estado: 'Activa', horas: 18, notas: 'Piezas para senderismo y camping.', clasificacionComercial:Comercial.object([O]) },
+                { id: 'MKT-3', nombre: 'Fundas rugged', objetivo: 'Mover fundas y cargadores', presupuesto: 0, estado: 'Pausada', horas: 8, notas: 'En pausa hasta reponer stock.', clasificacionComercial:Comercial.object([M]) }];
             state.anuncios = [
                 { id: 'AD-1', campanaId: 'MKT-1', nombre: 'Video Operator 15s', estado: 'Activa' }, { id: 'AD-2', campanaId: 'MKT-1', nombre: 'Carrusel ripstop', estado: 'Activa' },
                 { id: 'AD-3', campanaId: 'MKT-2', nombre: 'Reel mochila 35L', estado: 'Activa' }, { id: 'AD-4', campanaId: 'MKT-2', nombre: 'Historia cantimplora', estado: 'Pausada' },
@@ -3830,7 +3786,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                 const n = 12 + Math.floor(rnd() * 8);
                 for (let i = 0; i < n; i++) {
                     const f = dia(m, 1 + Math.floor(rnd() * 27)), det = [], l = 1 + Math.floor(rnd() * 3); let nicho0 = null;
-                    for (let k = 0; k < l; k++) { const p = pick(state.catalogo); nicho0 = nicho0 || p.nicho; const q = 1 + Math.floor(rnd() * (p.precio > 2000 ? 2 : 5)); det.push({ productoId: p.id, nombre: p.nombre, cantidad: q, precio: p.precio, costo_fifo: 0 }); }
+                    for (let k = 0; k < l; k++) { const p = pick(state.catalogo); nicho0 = nicho0 || Comercial.full(p)[0]; const q = 1 + Math.floor(rnd() * (p.precio > 2000 ? 2 : 5)); det.push({ productoId: p.id, nombre: p.nombre, cantidad: q, precio: p.precio, costo_fifo: 0 }); }
                     const cli = rnd() < 0.45 ? pick(state.clientes).nombre : 'Consumidor Final', v = { id: `VNT-${String(m)}${String(i).padStart(2, '0')}${Math.floor(rnd() * 90 + 10)}`, fecha: dias(f), cliente: cli, metodoPago: 'Efectivo', ncf: '', tipoEntrega: 'Local', lugarEnvio: '', costoEnvio: 0, detalle: det, campanaId: null, anuncioId: null, is_agendada: false, estado_entrega: 'Entregada' };
                     if (rnd() < 0.3) { const [camp, ads] = adDeNicho[nicho0]; v.campanaId = camp; v.anuncioId = pick(ads); }
                     state.ventas.push(v);
@@ -3861,8 +3817,8 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             const fijos = [['Nómina', 9000, ''], ['Operativo', 3500, T], ['Servicios Públicos', 1500, ''], ['Logística', 1400, O], ['Mantenimiento', 600, '']];
             for (let m = 6; m >= 0; m--) {
                 const f = new Date(hoy.getFullYear(), hoy.getMonth() - m, 5); if (f > hoy) continue;
-                fijos.forEach(([c, b, nicho], i) => state.egresos.push({ id: `EGR-D${m}${i}`, fecha: iso(f), concepto: `${c} del mes`, monto: Math.round(b * (0.85 + rnd() * 0.3)), categoria_gasto: c, nicho, metodoPago: 'Efectivo' }));
-                [['AD-1', 'MKT-1', T], ['AD-2', 'MKT-1', T], ['AD-3', 'MKT-2', O], ['AD-5', 'MKT-3', M]].forEach(([ad, camp, nicho], i) => { const usd = 30 + Math.floor(rnd() * 70); state.egresos.push({ id: `EGR-M${m}${i}`, fecha: iso(f), concepto: `Inversión Marketing: ${state.campanas.find(c => c.id === camp).nombre} -> ${state.anuncios.find(a => a.id === ad).nombre} (USD $${usd}.00 x 62.00)`, monto: usd * 62, categoria_gasto: 'Marketing', nicho, metodoPago: 'Efectivo', campanaId: camp, anuncioId: ad, monto_usd: usd, tasa_usd: 62 }); });
+                fijos.forEach(([c, b, nicho], i) => state.egresos.push({ id: `EGR-D${m}${i}`, fecha: iso(f), concepto: `${c} del mes`, monto: Math.round(b * (0.85 + rnd() * 0.3)), categoria_gasto: c, clasificacionComercial:Comercial.object(nicho?[nicho]:[]), metodoPago: 'Efectivo' }));
+                [['AD-1', 'MKT-1', T], ['AD-2', 'MKT-1', T], ['AD-3', 'MKT-2', O], ['AD-5', 'MKT-3', M]].forEach(([ad, camp, nicho], i) => { const usd = 30 + Math.floor(rnd() * 70); state.egresos.push({ id: `EGR-M${m}${i}`, fecha: iso(f), concepto: `Inversión Marketing: ${state.campanas.find(c => c.id === camp).nombre} -> ${state.anuncios.find(a => a.id === ad).nombre} (USD $${usd}.00 x 62.00)`, monto: usd * 62, categoria_gasto: 'Marketing', clasificacionComercial:Comercial.object(nicho?[nicho]:[]), metodoPago: 'Efectivo', campanaId: camp, anuncioId: ad, monto_usd: usd, tasa_usd: 62 }); });
             }
             const mes = fechaLocal(hoy).slice(0,7);
             state.metasGlobales = { [mes]: { global: 150, productos: { P01: 12, P03: 10, P09: 6, P14: 12, P16: 8, P05: 20 } } };
@@ -3878,6 +3834,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             return c.includes('market') ? CATS_GASTO[1] : /log[ií]stic|transporte|env[ií]o/.test(c) ? CATS_GASTO[2] : CATS_GASTO[0];
         }
         function migrarEstado() {
+            Comercial.migrate(state);
             state.balance ||= {}; if(!Array.isArray(state.balance.activos))state.balance.activos=[]; if(!Array.isArray(state.balance.pasivos))state.balance.pasivos=[]; if(!Array.isArray(state.balance.cuentas))state.balance.cuentas=[]; if(!Array.isArray(state.proveedores))state.proveedores=[]; state.metasDiarias ||= {}; state.ventasAnuladas ||= []; state.ajustesInventario ||= []; state.egresosAnulados ||= [];
             state.categoriasGastos = [...CATS_GASTO];
             state.ventas.forEach(v=>{ if (!v.clienteId) v.clienteId=state.clientes.find(c=>c.nombre===v.cliente)?.id||null; });
@@ -3926,7 +3883,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             abrirModal('Calendario de entregas',`<div class="flex justify-between items-center mb-4"><button class="secondary-action" onclick="abrirCalendario('${mover(-1)}')">←</button><h4 class="font-black text-lg">${mesLabel(calendarioMes)}</h4><button class="secondary-action" onclick="abrirCalendario('${mover(1)}')">→</button></div><div class="grid grid-cols-7 gap-1 sm:gap-2 text-center mb-2 text-[11px] font-bold text-slate-500">${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(x=>'<span>'+x+'</span>').join('')}</div><div class="grid grid-cols-7 gap-1 sm:gap-2">${celdas.join('')}</div>`,'max-w-4xl');
         }
         function irAgendaDia(f){cerrarModal();$id('agenda-date-filter').value=f;renderAgenda();}
-        // Metas: asignación única por producto; nichos y categorías consolidan sin duplicar.
+        // Metas: asignación única por producto; la jerarquía comercial consolida sin duplicar.
         let metaVista='mes';
         const renderMensual=renderMensualOriginal;
         const mesValidoMeta=m=>/^\d{4}-(0[1-9]|1[0-2])$/.test(m||'');
@@ -3973,7 +3930,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             const pct=(t,s)=>t?100*s/t:0, pctLabel=(t,s)=>t?Math.round(pct(t,s))+'%':'—', width=(t,s)=>Math.max(0,Math.min(100,pct(t,s)));
             const agrupado=new Map();
             state.catalogo.forEach(p=>{
-                const n=p.nicho||'Sin nicho', c=[p.grupo,p.categoria||'Sin categoría'].filter(Boolean).join(' › ');
+                const path=Comercial.full(p),n=path[0],c=Comercial.label(path.slice(1));
                 if(!agrupado.has(n))agrupado.set(n,{t:0,s:0,cats:new Map()});
                 const ni=agrupado.get(n);if(!ni.cats.has(c))ni.cats.set(c,{t:0,s:0,items:[]});
                 const ci=ni.cats.get(c),t=Number(m.productos?.[p.id]||0),s=vendidos.get(p.id)||0;
@@ -3992,19 +3949,19 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
         function abrirPlannerDiario(){
             const fecha=$id('meta-fecha').value||hoyISO(), plan=state.metasDiarias[fecha]||{global:0,productos:{}};
             const prods=[...state.catalogo].sort((a,b)=>ruta(a).localeCompare(ruta(b),'es')||a.nombre.localeCompare(b.nombre,'es'));
-            const nichos=uniq(prods.map(p=>p.nicho)), cats=uniq(prods.map(p=>p.categoria));
-            abrirModal('Meta diaria · '+fecha,`<form onsubmit="guardarMetaDiaria(event)" class="space-y-4"><label class="block text-sm font-black">Meta general (unidades)<input id="dia-global" type="number" min="0" step="1" required value="${plan.global}" class="input-premium !py-3" oninput="actualizarAsignacion()"></label><div class="bg-indigo-50 rounded-2xl p-3 text-sm font-bold text-indigo-900" id="dia-resumen"></div><div class="bg-slate-50 p-3 rounded-2xl grid sm:grid-cols-4 gap-2 items-end"><label class="text-xs font-bold">Distribuir por<select id="dia-nivel" class="input-premium !py-2 !text-sm" onchange="syncMetaSegmento()"><option value="nicho">Nicho</option><option value="categoria">Categoría</option></select></label><label class="text-xs font-bold">Segmento<select id="dia-segmento" class="input-premium !py-2 !text-sm"></select></label><label class="text-xs font-bold">Unidades<input type="number" min="0" step="1" id="dia-unidades" class="input-premium !py-2 !text-sm"></label><button type="button" onclick="distribuirSegmento()" class="secondary-action">Distribuir</button><p class="sm:col-span-4 text-xs text-slate-500">Reparte el objetivo del segmento entre sus productos; puedes modificar cada cantidad manualmente.</p></div><div class="max-h-[38vh] overflow-auto custom-scrollbar space-y-2">${prods.map((p,i)=>`<label class="flex items-center gap-3 bg-slate-50 rounded-xl px-4 py-2"><span class="flex-1 min-w-0"><span class="block text-sm font-black truncate">${esc(p.nombre)}</span><span class="block text-xs text-slate-500 truncate">${esc(ruta(p))}</span></span><input type="number" min="0" step="1" class="dia-prod input-premium !w-24 !py-2 !px-3 text-right" data-pid="${esc(p.id)}" value="${plan.productos?.[p.id]||0}" oninput="actualizarAsignacion()" aria-label="Meta de ${esc(p.nombre)}"></label>`).join('')}</div><button type="submit" class="${BTN_DARK} w-full !py-3">Guardar meta y distribución</button></form>`,'max-w-4xl');
+            
+            abrirModal('Meta diaria · '+fecha,`<form onsubmit="guardarMetaDiaria(event)" class="space-y-4"><label class="block text-sm font-black">Meta general (unidades)<input id="dia-global" type="number" min="0" step="1" required value="${plan.global}" class="input-premium !py-3" oninput="actualizarAsignacion()"></label><div class="bg-indigo-50 rounded-2xl p-3 text-sm font-bold text-indigo-900" id="dia-resumen"></div><div class="bg-slate-50 p-3 rounded-2xl grid sm:grid-cols-4 gap-2 items-end"><label class="text-xs font-bold">Distribuir por<select id="dia-nivel" class="input-premium !py-2 !text-sm" onchange="syncMetaSegmento()">${Comercial.labels.map((name,i)=>'<option value="'+(i+1)+'">'+name+'</option>').join('')}</select></label><label class="text-xs font-bold">Segmento<select id="dia-segmento" class="input-premium !py-2 !text-sm"></select></label><label class="text-xs font-bold">Unidades<input type="number" min="0" step="1" id="dia-unidades" class="input-premium !py-2 !text-sm"></label><button type="button" onclick="distribuirSegmento()" class="secondary-action">Distribuir</button><p class="sm:col-span-4 text-xs text-slate-500">Reparte el objetivo del segmento entre sus productos; puedes modificar cada cantidad manualmente.</p></div><div class="max-h-[38vh] overflow-auto custom-scrollbar space-y-2">${prods.map((p,i)=>`<label class="flex items-center gap-3 bg-slate-50 rounded-xl px-4 py-2"><span class="flex-1 min-w-0"><span class="block text-sm font-black truncate">${esc(p.nombre)}</span><span class="block text-xs text-slate-500 truncate">${esc(ruta(p))}</span></span><input type="number" min="0" step="1" class="dia-prod input-premium !w-24 !py-2 !px-3 text-right" data-pid="${esc(p.id)}" value="${plan.productos?.[p.id]||0}" oninput="actualizarAsignacion()" aria-label="Meta de ${esc(p.nombre)}"></label>`).join('')}</div><button type="submit" class="${BTN_DARK} w-full !py-3">Guardar meta y distribución</button></form>`,'max-w-4xl');
             syncMetaSegmento();actualizarAsignacion();
         }
-        function syncMetaSegmento(){const nivel=$id('dia-nivel').value;$id('dia-segmento').innerHTML=uniq(state.catalogo.map(p=>nivel==='categoria'?ruta(p):p.nicho)).map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');}
-        function distribuirSegmento(){const nivel=$id('dia-nivel').value,segmento=$id('dia-segmento').value,t=Number($id('dia-unidades').value);if(!segmento||!Number.isInteger(t)||t<0||$id('dia-unidades').value==='')return showToast('Indica unidades enteras y un segmento.', 'error');const inputs=[...document.querySelectorAll('.dia-prod')].filter(el=>(nivel==='categoria'?ruta(prodPorId(el.dataset.pid)||{}):prodPorId(el.dataset.pid)?.nicho)===segmento);if(!inputs.length)return;inputs.forEach((el,i)=>el.value=Math.floor(t/inputs.length)+(i<t%inputs.length?1:0));actualizarAsignacion();}
+        function syncMetaSegmento(){const depth=Number($id('dia-nivel').value),segments=uniq(state.catalogo.map(p=>Comercial.encode(Comercial.full(p).slice(0,depth))));$id('dia-segmento').innerHTML=segments.map(k=>`<option value="${esc(k)}">${esc(Comercial.label(Comercial.decode(k)))}</option>`).join('');}
+        function distribuirSegmento(){const path=Comercial.decode($id('dia-segmento').value),t=Number($id('dia-unidades').value);if(!path.length||!Number.isInteger(t)||t<0||$id('dia-unidades').value==='')return showToast('Indica unidades enteras y un segmento.','error');const inputs=[...document.querySelectorAll('.dia-prod')].filter(el=>Comercial.prefix(Comercial.full(prodPorId(el.dataset.pid)||{}),path));if(!inputs.length)return;inputs.forEach((el,i)=>el.value=Math.floor(t/inputs.length)+(i<t%inputs.length?1:0));actualizarAsignacion();}
         function actualizarAsignacion(){const meta=Number($id('dia-global').value)||0,total=sumBy([...document.querySelectorAll('.dia-prod')],i=>Number(i.value));$id('dia-resumen').innerText='Asignado: '+total+' de '+meta+' · '+(total>meta?'Excede por '+(total-meta):'Sin asignar: '+(meta-total));$id('dia-resumen').classList.toggle('text-rose-700',total>meta);}
         function guardarMetaDiaria(e){e.preventDefault();const fecha=$id('meta-fecha').value||hoyISO(),global=Number($id('dia-global').value),productos={};let inválido=!Number.isInteger(global)||global<0;document.querySelectorAll('.dia-prod').forEach(el=>{const n=Number(el.value);if(!Number.isInteger(n)||n<0)inválido=true;if(n>0)productos[el.dataset.pid]=n;});if(inválido||sumBy(Object.values(productos))>global)return showToast('La distribución debe ser entera y no superar la meta general.','error');state.metasDiarias[fecha]={global,productos};persistir();cerrarModal();metaVista='dia';renderMetas();showToast('Meta diaria guardada.');}
         // Clientes: la identidad estable mantiene las ventas aun si cambia su nombre.
         function ventasCliente(c){return state.ventas.filter(v=>v.clienteId===c.id||(!v.clienteId&&v.cliente===c.nombre));}
         function historialCliente(id){const c=state.clientes.find(c=>c.id===id);if(!c)return;const vs=ventasCliente(c).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));abrirModal('Compras · '+c.nombre,`<div class="bg-slate-50 p-4 rounded-2xl mb-4"><p class="text-sm text-slate-500">Total histórico comprado · ${vs.length} facturas</p><p class="text-2xl font-black">${rd(sumBy(vs,v=>v.total))}</p></div><div class="overflow-auto max-h-[57vh] custom-scrollbar"><table class="w-full refine-table text-left"><thead><tr><th>Fecha / Ticket</th><th>Productos</th><th class="text-right">Importe</th></tr></thead><tbody>${vs.map(v=>`<tr><td>${esc(v.fecha)}<p class="text-xs text-slate-400">${esc(v.id)}</p></td><td>${(v.detalle||[]).map(d=>esc(d.nombre)+' × '+d.cantidad).join(', ')}</td><td class="money">${rd(v.total)}</td></tr>`).join('')||'<tr><td colspan="3" class="text-center">Sin compras registradas.</td></tr>'}</tbody></table></div>`,'max-w-4xl');}
         // Distribución contable: preservar clasificación de origen; compras de stock no son gasto del resultado.
-        function renderSelectCategoriasGastos(){const s=$id('egre-categoria');if(!s)return;const actual=s.value;s.innerHTML=CATS_GASTO.map(c=>`<option>${c}</option>`).join('');if(CATS_GASTO.includes(actual))s.value=actual;const n=$id('egre-nicho'),nc=n.value;n.innerHTML='<option value="">General (compartido)</option>'+uniq(state.catalogo.map(p=>p.nicho)).map(x=>`<option>${esc(x)}</option>`).join('');n.value=nc;}
+        function renderSelectCategoriasGastos(){const s=$id('egre-categoria');if(!s)return;const actual=s.value;s.innerHTML=CATS_GASTO.map(c=>`<option>${c}</option>`).join('');if(CATS_GASTO.includes(actual))s.value=actual;const n=$id('egre-clasificacion'),nc=Comercial.decode(n.value);n.innerHTML=opcionesComerciales(nc);}
         const TIPOS_EGRESOS_VISUALES=[
             {key:'STOCK',label:'Gastos de inventario',color:'#4f46e5',matches:esStock},
             {key:CATS_GASTO[1],label:'Gastos de marketing',color:'#0d9488',matches:e=>!esStock(e)&&categoriaEjecutiva(e)===CATS_GASTO[1]},
@@ -4091,7 +4048,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             if(!c||!sel||(anuncioId&&!a)||!fecha||fecha>hoyISO()||!concepto||!Number.isFinite(monto)||monto<=0||!Number.isFinite(tasa)||tasa<=0)return showToast('Completa campaña, concepto, fecha, monto y tasa válidos.','error');
             const proveedorId=$id('iny-proveedor').value,proveedor=proveedorId?state.proveedores.find(p=>p.id===proveedorId&&p.activo!==false):null;if(proveedorId&&!proveedor)return showToast('Selecciona un proveedor activo.','error');
             const dop=Math.round(monto*tasa*100)/100;if(dop<=0)return showToast('El gasto convertido debe ser mayor que cero.','error');
-            vincularTipoProveedor(proveedor,'Gastos de marketing');state.egresos.push({id:uid('EGR-'),fecha,concepto,monto:dop,categoria_gasto:'Marketing',proveedorId:proveedor?.id||null,proveedorNombre:proveedor?.nombre||'',nicho:c.nicho||'',campanaId,anuncioId,metodoPago:'Efectivo',moneda,monto_original:monto,monto_usd:moneda==='USD'?monto:undefined,tasa_usd:moneda==='USD'?tasa:undefined});
+            vincularTipoProveedor(proveedor,'Gastos de marketing');state.egresos.push({id:uid('EGR-'),fecha,concepto,monto:dop,categoria_gasto:'Marketing',proveedorId:proveedor?.id||null,proveedorNombre:proveedor?.nombre||'',clasificacionComercial:Comercial.object(Comercial.pathOf(c)),campanaId,anuncioId,metodoPago:'Efectivo',moneda,monto_original:monto,monto_usd:moneda==='USD'?monto:undefined,tasa_usd:moneda==='USD'?tasa:undefined});
             persistir();$id('iny-usd').value='';$id('iny-concepto').value='';updateMonthFilterOptions();renderAll();renderAnunciosCampana(campanaId);showToast('Gasto registrado: '+rd(dop));
         }
         // Wrapper de la versión original del gestor (se conserva su tabla y acciones).
@@ -4354,7 +4311,7 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
         const panel=$id('metas-diarias'), chartPanel=panel.querySelector('.desk-goal-chart'), hero=panel.firstElementChild;
         if(chartPanel&&hero&&hero!==chartPanel){hero.remove();
           const extra=chartPanel.nextElementSibling;
-          if(extra){const detail=document.createElement('details');detail.className='desk-panel desk-meta-distribution';const summary=document.createElement('summary');summary.textContent='Distribución por nicho, categoría y producto · '+$id('meta-fecha').value;detail.appendChild(summary);const content=document.createElement('div');detail.appendChild(content);extra.before(detail);const nodes=[];for(let el=extra;el;el=el.nextElementSibling)nodes.push(el);nodes.forEach(el=>content.appendChild(el));extra.querySelector('button')?.remove();}
+          if(extra){const detail=document.createElement('details');detail.className='desk-panel desk-meta-distribution';const summary=document.createElement('summary');summary.textContent='Distribución por jerarquía comercial y producto · '+$id('meta-fecha').value;detail.appendChild(summary);const content=document.createElement('div');detail.appendChild(content);extra.before(detail);const nodes=[];for(let el=extra;el;el=el.nextElementSibling)nodes.push(el);nodes.forEach(el=>content.appendChild(el));extra.querySelector('button')?.remove();}
         }
       }
       dibujar();
@@ -4567,7 +4524,7 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
   /* ── Cabecera única: título y subtítulo por módulo, con el mismo nombre que el menú ── */
   const HEAD = {
     territorio: ['Inteligencia territorial','Distribución provincial de clientes, ventas y envíos'],
-    dashboard: ['Inteligencia Financiera', 'Resultado del negocio por nicho, posición patrimonial y evolución anual'], metas: ['Metas', 'Objetivos de venta, avance y ritmo diario'],
+    dashboard: ['Inteligencia Financiera', 'Resultado del negocio por clasificación comercial, posición patrimonial y evolución anual'], metas: ['Metas', 'Objetivos de venta, avance y ritmo diario'],
     inventario: ['Inventario', 'Existencias, costos y movimientos por lote'], catalogo: ['Productos', 'Alta y consulta del catálogo · parte de Inventario'], activos: ['Activos', 'Lo que posees: efectivo, inventario, bienes, equipos e inversiones'],
     ventas: ['Terminal POS', 'Venta rápida, entregas y origen publicitario'], agenda: ['Agenda y logística', 'Entregas y seguimiento operativo'], crm: ['Clientes', 'Historial de compras e importe total por cliente'],
     proveedores: ['Proveedores', 'Cuánto gastas en cada proveedor'], campanas: ['Marketing y ROI', 'Campañas, subcampañas, inversión y retorno'], gastos: ['Distribución de Egresos', 'Egresos por categoría, concepto y mes'], finanzas: ['Egresos', 'Compras de inventario y gastos operativos'], pasivos: ['Pasivos', 'Lo que debes: préstamos, tarjetas, financiamientos y obligaciones']
@@ -4688,7 +4645,8 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
 
 </script>
     <script src="territorio-mapa.js"></script>
-    <script src="territorio.js?v=20261219-5"></script>
+    <script src="territorio.js?v=20261219-6"></script>
     <script src="revision.js?v=1"></script>
+    <script src="comercial.js?v=1"></script>
 </body>
 </html>
