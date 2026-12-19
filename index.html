@@ -7,14 +7,14 @@
     <meta name="color-scheme" content="light dark">
     <script>try{var t=localStorage.getItem("elbien_theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <title>KAXA - ERP Suite</title>
+    <title>kaxa - ERP Suite</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
     <style id="design-system">
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
 /* ══════════════════════════════════════════════════════════════════════════
-   KAXA · DESIGN SYSTEM
+   kaxa · DESIGN SYSTEM
    Una sola fuente de verdad visual. Los tokens (:root) gobiernan color, tipografía, espacio,
    radios, elevación, movimiento y capas; el modo oscuro solo redefine tokens.
    Breakpoints: 480 · 640 · 768 · 1024 · 1280 · 1536 · 1920 (mobile-first en componentes).
@@ -536,7 +536,7 @@ html[data-theme=dark] .bg-indigo-50\/70{background-color:rgba(99,102,241,0.13)!i
 html[data-theme=dark] .bg-slate-50\/60{background-color:rgba(18,24,41,0.6)!important}
 html[data-theme=dark] .text-indigo-900{color:#c7d2fe!important}
 body{height:100vh;height:100dvh;width:100%}
-/* KAXA · Espacio de trabajo de escritorio. El diseño móvil no se modifica. */
+/* kaxa · Espacio de trabajo de escritorio. El diseño móvil no se modifica. */
 @media (min-width:1024px) {
   :root { --desk-gap:12px; --desk-pad:14px; --desk-nav-item:clamp(30px,calc((100dvh - 158px)/13),44px); }
   body.nav-collapsed { --nav-w:76px; }
@@ -1024,14 +1024,14 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
         <div class="bg-white p-10 rounded-[2.5rem] flex flex-col items-center max-w-sm w-[90%] shadow-[0_40px_100px_-20px_rgba(0,0,0,0.15)] border border-slate-100">
             <div class="w-16 h-16 rounded-full border-4 border-indigo-100 border-t-indigo-600 animate-spin mb-6"></div>
             <h2 class="text-2xl font-black tracking-tight">Sincronizando...</h2>
-            <p class="text-slate-500 font-bold mt-2 text-center uppercase tracking-widest text-[10px]">KAXA</p>
+            <p class="text-slate-500 font-bold mt-2 text-center tracking-widest text-[10px]">kaxa</p>
         </div>
     </div>
 
     <div id="toast-container" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 sm:translate-x-0 sm:left-auto sm:right-8 z-[110] flex flex-col gap-3 w-[90%] sm:w-auto pointer-events-none"></div>
     <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[40] hidden lg:hidden transition-opacity opacity-0"></div>
 
-    <!-- SIDEBAR KAXA -->
+    <!-- SIDEBAR kaxa -->
     <aside id="sidebar" class="fixed lg:left-6 lg:top-6 lg:bottom-6 lg:w-[320px] w-[280px] h-full lg:h-auto bg-white/90 backdrop-blur-3xl border border-white shadow-[0_20px_50px_-12px_rgba(0,0,0,0.05)] lg:rounded-[2.5rem] z-[50] flex flex-col overflow-hidden transition-all duration-500 ease-in-out transform -translate-x-full lg:translate-x-0 inset-y-0 left-0">
         <div class="px-7 py-6 flex items-center gap-4 border-b border-slate-100 relative">
             <button onclick="toggleSidebar()" class="lg:hidden absolute top-6 right-6 p-2 bg-slate-100 rounded-xl text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -1039,7 +1039,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                 <i data-lucide="sparkles" class="w-6 h-6"></i>
             </div>
             <div>
-                <span class="font-black text-2xl text-slate-800 tracking-tight block leading-none">KAXA</span>
+                <span class="font-black text-2xl text-slate-800 tracking-tight block leading-none">kaxa</span>
                 
             </div>
         </div>
@@ -4535,7 +4535,7 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
     ventas: ['Terminal POS', 'Venta rápida, entregas y origen publicitario'], agenda: ['Agenda y logística', 'Entregas y seguimiento operativo'], crm: ['Clientes', 'Historial de compras e importe total por cliente'],
     proveedores: ['Proveedores', 'Cuánto gastas en cada proveedor'], campanas: ['Marketing y ROI', 'Campañas, subcampañas, inversión y retorno'], gastos: ['Distribución de Ingresos', 'Egresos por categoría, concepto y mes'], finanzas: ['Egresos', 'Compras de inventario y gastos operativos'], pasivos: ['Pasivos', 'Lo que debes: préstamos, tarjetas, financiamientos y obligaciones']
   };
-  function setHeader(v) { const h = HEAD[v]; if (!h) return; const t = $q('#page-title'), s = $q('#page-sub'); if (t) t.textContent = h[0]; document.title = h[0] + ' · KAXA'; }
+  function setHeader(v) { const h = HEAD[v]; if (!h) return; const t = $q('#page-title'), s = $q('#page-sub'); if (t) t.textContent = h[0]; document.title = h[0] + ' · kaxa'; }
   if (typeof window.navigate === 'function') { const _n = window.navigate; window.navigate = function (v) { const act = $q('.view-section.active'); if (!matchMedia('(min-width:1024px)').matches && (!act || act.id !== 'view-' + v)) { const d = new Date(), mes = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), sel = $q('#month-filter'); if (typeof periodo !== 'undefined' && periodo !== mes) { periodo = mes; if (sel) sel.value = mes; } } const r = _n.apply(this, arguments); setHeader(v); return r; }; }
 
 
