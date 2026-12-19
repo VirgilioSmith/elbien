@@ -1022,15 +1022,15 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
 /* Inicio: cuadrícula ejecutiva. Solo afecta los seis KPI del dashboard. */
 #view-dashboard>div>#dash-kpis,.home-pat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch;min-width:0}
 #view-dashboard #dash-kpis .home-kpi-scope{grid-column:1/-1;margin:0;color:var(--mute);font-size:var(--fs-sm);font-weight:700;line-height:1.35}
-#view-dashboard .home-kpi{container-type:inline-size;min-width:0;margin:0;display:flex;flex-direction:column;gap:7px;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);color:var(--ink);box-shadow:var(--sh-1);font:inherit}
+#view-dashboard .home-kpi{container-type:inline-size;min-width:0;margin:0;display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px 16px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);color:var(--ink);box-shadow:var(--sh-1);font:inherit}
 #view-dashboard .home-kpi-label{display:flex;align-items:center;gap:7px;font-size:var(--fs-xs);letter-spacing:.055em;text-transform:uppercase;font-weight:800;line-height:1.3;color:var(--mute);margin:0}
 #view-dashboard .home-kpi-label svg{width:17px;height:17px;flex-shrink:0;color:var(--brand)}
 #view-dashboard .home-income .home-kpi-label svg,#view-dashboard .home-assets .home-kpi-label svg{color:var(--pos)}
 #view-dashboard .home-expense .home-kpi-label svg{color:var(--neg)}
 #view-dashboard .home-liabilities .home-kpi-label svg{color:var(--warn)}
-#view-dashboard #dash-kpis .home-kpi-value,#view-dashboard .home-kpi-value{font-size:clamp(1.25rem,8.2cqi,2rem)!important;font-variant-numeric:tabular-nums;letter-spacing:-.035em;font-weight:800;line-height:1.15;margin:2px 0 3px;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;color:inherit}
+#view-dashboard #dash-kpis .home-kpi-value,#view-dashboard .home-kpi-value{font-size:clamp(1.25rem,8.2cqi,2rem)!important;font-variant-numeric:tabular-nums;letter-spacing:-.035em;font-weight:800;line-height:1.15;margin:0;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;color:inherit}
 #view-dashboard .home-pat .home-kpi-value{font-size:clamp(1.15rem,7.3cqi,1.78rem)!important}
-#view-dashboard .home-kpi-details{margin:0;margin-top:auto;padding-top:9px;border-top:1px solid var(--line);display:grid;gap:10px;min-width:0;align-items:start}
+#view-dashboard .home-kpi-details{margin:0;margin-top:auto;padding-top:6px;border-top:1px solid var(--line);display:grid;gap:10px;min-width:0;align-items:start}
 #view-dashboard .home-details-three{grid-template-columns:repeat(3,minmax(0,1fr))}
 #view-dashboard .home-details-two{grid-template-columns:repeat(2,minmax(0,1fr))}
 #view-dashboard .home-kpi-details>div{min-width:0}
@@ -1060,9 +1060,9 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
 #view-dashboard .home-equity .home-kpi-value{color:var(--ink)}
 #view-dashboard .home-equity-negative .home-kpi-value{color:var(--neg)}
 #view-dashboard .home-pat-alert{display:flex;gap:10px;align-items:center;justify-content:space-between;width:100%;margin:7px 0 0;padding:7px 11px;background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 22%,transparent);border-radius:var(--r-sm);font-size:var(--fs-xs);color:var(--warn);font-weight:700;text-align:left;min-height:30px}
-#view-dashboard .home-pat-alert span:first-child{display:flex;align-items:center;gap:6px;min-width:0}
+#view-dashboard .home-pat-alert>span:first-child{display:flex;align-items:center;gap:6px;min-width:0}
 #view-dashboard .home-pat-alert svg{width:14px;height:14px;flex-shrink:0}
-#view-dashboard .home-pat-alert strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+#view-dashboard .home-pat-alert strong{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #view-dashboard .home-pat-footnote{color:var(--warn);font-size:var(--fs-xs);font-weight:600;margin:6px 2px}
 @container (max-width:270px){
   #view-dashboard .home-details-three{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -3608,7 +3608,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             const liabilities=`<dl class="home-kpi-details home-details-three">${sub('Corto plazo',rd(T.corto))}${sub('Largo plazo',rd(T.largo))}${sub('Sin fecha',rd(T.sinVencimiento))}</dl>`;
             const patrimony=`<dl class="home-kpi-details home-details-two">${sub('Endeudamiento',fmt(T.endeudamiento),'Pasivos ÷ activos')}${sub('Liquidez',Number.isFinite(T.liquidez)?T.liquidez.toFixed(2)+'×':'—','(Efectivo y cuentas + inventario) ÷ pasivos de corto plazo')}</dl>`;
             const date=String(T.corte||'').split('-').reverse().join('/');
-            return `<section aria-label="Posición patrimonial" class="home-pat-section"><div class="home-pat-heading"><h3>Posición patrimonial</h3><span>Negocio completo · al ${esc(date)}</span></div><div class="home-kpi-grid home-pat-grid">${card('Activos',value(T.activos),assets,'building-2','home-assets','activos')}${card('Pasivos',rd(T.pasivos),liabilities,'credit-card','home-liabilities','pasivos')}${card('Patrimonio neto',value(T.patrimonio),patrimony,'landmark',T.patrimonio<0?'home-equity home-equity-negative':'home-equity','')}</div>${notes}${T.nVencidas||T.nVencer?`<button type="button" class="home-pat-alert" onclick="navigate('pasivos')"><span><i data-lucide="alert-circle" aria-hidden="true"></i>${T.nVencidas?T.nVencidas+' vencida(s) · ':''}${T.nVencer} obligaciones vencidas o por vencer en 30 días</span><strong>${rd(T.porVencer)} <span aria-hidden="true">→</span></strong></button>`:''}</section>`;
+            return `<section aria-label="Posición patrimonial" class="home-pat-section"><div class="home-pat-heading"><h3>Posición patrimonial</h3><span>Negocio completo · al ${esc(date)}</span></div><div class="home-kpi-grid home-pat-grid">${card('Activos',value(T.activos),assets,'building-2','home-assets','activos')}${card('Pasivos',rd(T.pasivos),liabilities,'credit-card','home-liabilities','pasivos')}${card('Patrimonio neto',value(T.patrimonio),patrimony,'landmark',T.patrimonio<0?'home-equity home-equity-negative':'home-equity','')}</div>${notes}${T.nVencidas||T.nVencer?`<button type="button" class="home-pat-alert" onclick="navigate('pasivos')"><span><i data-lucide="alert-circle" aria-hidden="true"></i>${T.nVencidas?T.nVencidas+(T.nVencidas===1?' vencida · ':' vencidas · '):''}${T.nVencer} obligaciones vencidas o por vencer en 30 días</span><strong>${rd(T.porVencer)} <span aria-hidden="true">→</span></strong></button>`:''}</section>`;
         }
         function irPasivo(id) { AP.foco = id; AP.gPas = 'TODOS'; ['pas-busqueda','pas-estado','pas-plazo'].forEach(k=>{if($id(k))$id(k).value='';}); navigate('pasivos'); }
         function irActivo(id) { AP.foco = id; AP.gAct = 'TODOS'; navigate('activos'); }
