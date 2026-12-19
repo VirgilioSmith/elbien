@@ -4254,7 +4254,7 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
     if(desktop){
       return `<section class="${CARD} desk-goal-chart" aria-label="Evolución porcentual del cumplimiento diario"><div class="goal-heading"><div><h3>Cumplimiento diario</h3><p>${esc(mesLabel(mes))}</p></div><div id="goal-day-info" class="goal-inspect" aria-live="polite"></div></div>
         <dl class="mk-kpis goal-summary">${chip('Cumplimiento acumulado',pct==null?'—':pct+'%',pct==null?'':(pct>=100?'pos':'warn'))}${chip('Brecha acumulada',teo?(brecha>0?'-'+brecha:'+'+(-brecha))+' uds.':'—',brecha>0?'neg':(teo?'pos':''))}${chip('Días cumplidos',cum,'pos')}${chip('Días sin cumplir',inc,inc?'neg':'')}${chip('Días futuros',fut)}</dl>
-        <div id="metas-svg-host" class="desk-chart-svg"></div><div class="goal-legend"><span><i class="goal-legend-line"></i>Evolución</span><span><i class="goal-legend-dot good"></i>Meta alcanzada</span><span><i class="goal-legend-dot low"></i>Bajo la meta</span><span><i class="goal-legend-ref"></i>Referencia 100%</span><span><i class="goal-legend-future"></i>Días futuros</span></div>
+        <div id="metas-svg-host" class="desk-chart-svg"></div>
         <details><summary class="cursor-pointer text-sm font-black">Detalle por día</summary><div class="mt-2">${tablaBase('dia',mes).replace(/^<div class="[^"]*overflow-hidden">/,'<div>')}</div></details></section>`;
     }
     return `<section class="${CARD} p-5 space-y-4" aria-label="Evolución del cumplimiento diario"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-black text-slate-800">Cumplimiento diario · ${esc(mesLabel(mes))}</h3><p class="text-xs font-bold text-slate-500">Toca un día para ver su detalle</p></div>
