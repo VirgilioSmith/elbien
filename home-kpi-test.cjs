@@ -10,7 +10,7 @@ const P={bad:false,efectivo:1000,inv:500,bienes:300,equipos:100,inversiones:50,a
 const ctx={state,P,console,Intl,Date,sumBy,esc:x=>String(x??''),rd:n=>'RD$ '+Number(n).toFixed(2),formatMoney:n=>Number(n).toFixed(2),pctTxt:n=>Number(n).toFixed(1)+'%',cents:n=>Math.round(n*100)/100,hoyISO:()=> '2026-12-19',periodo:'2026-12',MESES:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],mesLabel:x=>x,getFilteredData:x=>x.filter(v=>v.fecha.startsWith('2026-12')),esEgresoResultado:()=>true,depreciacionesResultado:()=>[],renderAnnual(){},balanceTotales:()=>({...P,activos:1500,pasivos:500,patrimonio:1000,corte:'2026-11-30'}),$id:id=>els[id]??={style:{},dataset:{},hidden:false}};
 vm.createContext(ctx);vm.runInContext(source,ctx);
 const extract=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
-vm.runInContext(extract('let segPath=[]','/* Matriz anual:')+extract('function renderTablaNiveles','document.addEventListener(\'click\', (ev) => {')+extract('function patrimonioDesktop(T){','function irPasivo(id)')+extract('function resumenBalanceCompacto','function presentarActivosDirectorio'),ctx);
+vm.runInContext(extract('let segPath=[]','/* Matriz anual:')+extract('function renderTablaNiveles','document.addEventListener(\'click\', (ev) => {')+extract('function patrimonioDesktop(T){','function irPasivo(id)')+extract('function resumenBalanceCompacto','function abrirActivo()'),ctx);
 const run=s=>vm.runInContext(s,ctx);
 const cmp=run("dashboardComparison('2026-12','2026-12-19')");
 assert.equal(cmp.start,'2026-12-01');assert.equal(cmp.currentEnd,'2026-12-19');assert.equal(cmp.priorStart,'2026-11-03');assert.equal(cmp.priorEnd,'2026-11-21');assert.equal(cmp.stockDate,'2026-11-21');
@@ -32,6 +32,7 @@ for (let y=2024;y<=2027;y++)for(let m=1;m<=12;m++){
  }
 }
 run('renderDashboard()');
+assert.equal(els['dash-kpi-scope'].textContent,'');assert.equal(els['dash-kpi-scope'].hidden,true);
 assert.equal(els['kpi-ingresos'].innerText,'RD$ 310.00');assert.equal(els['kpi-egresos'].innerText,'RD$ 190.00');assert.equal(els['kpi-neto'].innerText,'RD$ 120.00');
 assert(els['kpi-ingresos-sub'].innerHTML.includes('%210.00'));assert(els['kpi-egresos-sub'].innerHTML.includes('%280.00'));assert(els['kpi-neto-sub'].innerHTML.includes('%140.00'));assert(els['kpi-ingresos-sub'].innerHTML.includes('1–19 dic. 26 vs 3–21 nov. 26'));assert(els['kpi-ingresos-sub'].innerHTML.includes('>vs mes anterior</span>'));assert(run("dashboardVariation(10,undefined,undefined)").includes('>Sin comparación mensual</span>'));
 state.ventas.push({id:'4',fecha:'2026-11-01',total:70,costo_fifo:20,detalle:[{productoId:'A',cantidad:1,precio:70,costo_fifo:20}]},{id:'5',fecha:'2026-11-20',total:20,costo_fifo:5,detalle:[{productoId:'A',cantidad:1,precio:20,costo_fifo:5}]});
@@ -44,13 +45,29 @@ const originalDep=ctx.depreciacionesResultado;ctx.depreciacionesResultado=(end)=
 assert.equal(run("dashboardIntervalResult('2026-11-03','2026-11-21').egr"),30+20+190);
 ctx.depreciacionesResultado=originalDep;
 const m=els['tn-wrap'].innerHTML;assert(m.includes('>Unidades</th>'));assert(m.includes('>Ventas</th>'));assert(!m.includes('de las unidades'));const sales=m.match(/<tr><th[^>]+>Ventas<\/th>(.*?)<\/tr>/)[1];assert.equal((sales.match(/>1<\/td>/g)||[]).length,3);assert.equal((sales.match(/>0<\/td>/g)||[]).length,1);
-run("segPath=['A'];renderDashboard()");
+run("segPath=['A'];renderDashboard()");assert.equal(els['dash-kpi-scope'].textContent,'A');assert.equal(els['dash-kpi-scope'].hidden,false);
 assert.equal(els['kpi-ingresos'].innerText,'RD$ 200.00');assert.equal(els['kpi-egresos'].innerText,'RD$ 130.00');assert.equal(els['kpi-neto'].innerText,'RD$ 70.00');assert(els['kpi-ingresos-sub'].innerHTML.includes('%100.00'));
 state.egresos[0].monto=400;run('renderDashboard()');assert.equal(els['kpi-neto-card'].dataset.resultado,'negativo');
 assert(run("dashboardVariation(30,0,'vs noviembre')").includes('<span>—</span>'));assert(run("dashboardVariation(30,0,'vs noviembre')").includes('<span>30</span>'));assert(run("dashboardVariation(2400,2000,'vs noviembre')").includes('<span>%20.00</span><span class="home-var-divider" aria-hidden="true">|</span><span>400</span>'));assert(run("dashboardVariation(1600,2000,'vs noviembre')").includes('<span>%−20.00</span><span class="home-var-divider" aria-hidden="true">|</span><span>−400</span>'));assert(run("dashboardVariation(2401,2000,'vs noviembre')").includes('%20.05'));assert(run("dashboardVariation(30,undefined,'vs noviembre')").includes('<span>—</span>'));assert(run("dashboardVariation(10,-10,'vs noviembre')").includes('%200.00'));
-const p=run('patrimonioDesktop(P)');assert(p.includes('RD$ 1950.00'));assert(p.includes('RD$ 400.00'));assert(p.includes('RD$ 1550.00'));assert(p.includes('%30.00'));assert(p.includes('%−20.00'));assert(p.includes('19 dic. 26 vs 21 nov. 26'));assert(p.includes('al 19/12/2026 · vs 21/11/2026'));assert(p.includes('Ver activos'));assert(p.includes('Ver pasivos'));assert(!p.includes('Endeudamiento'));assert(!p.includes('Corto plazo'));
+const p=run('patrimonioDesktop(P)');assert(p.includes('RD$ 1950.00'));assert(p.includes('RD$ 400.00'));assert(p.includes('RD$ 1550.00'));assert(p.includes('%30.00'));assert(p.includes('%−20.00'));assert(p.includes('19 dic. 26 vs 21 nov. 26'));assert(!p.includes('Negocio completo'));assert(!p.includes('Posición patrimonial'));assert(p.includes('Ver activos'));assert(p.includes('Ver pasivos'));assert(!p.includes('Endeudamiento'));assert(!p.includes('Corto plazo'));
 const bal=run("resumenBalanceCompacto(P,'pasivos',10,true)");assert(bal.includes('Saldo pendiente total'));assert(bal.includes('Sin vencimiento'));assert(bal.includes('Capital pagado'));assert(bal.includes('<details class="balance-simple-details" open>'));
-const asset=run("resumenBalanceCompacto(P,'activos')");assert(asset.includes('Activos totales'));assert(asset.includes('Depreciación acumulada'));
+// The five groups reconcile with the existing balance totals. Drilldowns expose individual rows and existing actions.
+state.balance={activos:[],pasivos:[{id:'D1',nombre:'Deuda prueba'}]};
+ctx.grupoActivo=t=>t==='Equipo'?'Equipos tecnológicos':t==='Inversión'?'Inversiones':'Bienes y propiedades';
+ctx.depAcumulada=a=>a.dep||0;ctx.valorActivo=a=>a.valor;ctx.saldoCuenta=c=>c.saldo;ctx.focoFila=()=>'';ctx.nombreCuenta=()=> 'Cuenta prueba';ctx.ACTIVO_REVALUABLES=['Inversión'];
+ctx.assets=[{id:'A1',nombre:'Mesa',tipo:'Mobiliario',fecha:'2026-01-01',costo:350,dep:50,valor:300,origen:'existente'},{id:'A2',nombre:'Laptop',tipo:'Equipo',fecha:'2026-01-01',costo:100,dep:0,valor:100,deudaId:'D1',tasa:20},{id:'A3',nombre:'Inversión',tipo:'Inversión',fecha:'2026-01-01',costo:50,dep:0,valor:50,valoraciones:[]}];
+ctx.accounts=[{id:'C1',nombre:'Caja',tipo:'Caja',fecha:'2026-01-01',saldoInicial:100, saldo:1000,movimientos:[]}];
+ctx.products=[{keys:['Macro','Cat','MacroNicho','Nicho','Sub','Producto A'],q:5,a:500,bad:false}];
+ctx.groups=run('datosDirectorioActivos(P,assets,accounts,products)');
+assert.equal(ctx.groups.length,5);assert.equal(ctx.groups.reduce((n,g)=>n+g.valor,0),P.activos);
+const overview=run('tablaGruposActivos(P,groups)');assert.equal((overview.body.match(/<tr>/g)||[]).length,5);assert(overview.foot.includes('RD$ 1950.00'));assert(overview.head.includes('Valor actual'));assert(!overview.body.includes('Ver detalle financiero'));
+const cash=run('tablaDetalleActivo(groups[0],P)');assert(cash.body.includes('Caja'));assert(cash.body.includes('historialCuenta'));assert(cash.body.includes('abrirTransferencia'));
+const inv=run('tablaDetalleActivo(groups[1],P)');assert(inv.body.includes('Producto A'));assert(inv.body.includes('RD$ 500.00'));assert(inv.head.includes('Unidades'));
+assert(run('tablaDetalleActivo(groups[3],P)').body.includes('irPasivo'));
+assert(run('tablaDetalleActivo(groups[4],P)').body.includes('abrirValoracion'));
+const unknown=run('tablaGruposActivos({...P,bad:true},datosDirectorioActivos({...P,bad:true},assets,accounts,products))');assert(!unknown.foot.includes('RD$ 1950.00'));assert(unknown.foot.includes('—'));
+const empty=run('tablaDetalleActivo({...groups[2],items:[],valor:0},P)');assert(empty.body.includes('No hay registros'));
+const actHtml=html.slice(html.indexOf('id="view-activos"'),html.indexOf('id="view-proveedores"'));assert(!actHtml.includes('activos-posicion'));assert(!actHtml.includes('activos-kpis'));assert(actHtml.includes('activos-volver'));
 assert(html.indexOf('id="nav-pasivos"')<html.indexOf('id="nav-activos"'));assert(html.indexOf('id="nav-activos"')<html.indexOf('id="nav-inventario"'));assert(html.indexOf('id="nav-inventario"')<html.indexOf('id="nav-ventas"'));
 assert(!html.includes('--nav-w:184px'));assert(html.includes('body.nav-collapsed { --nav-w:76px; }'));assert(html.includes('id="inv-search"'));assert(html.includes('id="inv-stock-status"'));assert(html.includes('#pos-procesar:disabled'));
 console.log('PASS: variaciones de flujo y saldo, mes parcial comparable, año y febrero, base cero, segmentación, ventas sin duplicar, resúmenes plegables y orden del menú.');
