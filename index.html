@@ -4301,7 +4301,7 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
 <script>/* Marketing: panel de KPIs, filtro, orden y tarjetas. Usa calcularMetricasCampana tal cual. */
 (function(){
   const $=id=>document.getElementById(id);
-  let filtro='Todas',orden='reciente';
+  let filtro='Todas',orden='inv';
   const pct=n=>(Number.isFinite(n)?n:0).toFixed(1)+'%';
   function veredicto(m){
     if(!m.inversion&&!m.ingresos)return{t:'Sin actividad aún',c:''};
@@ -4341,7 +4341,7 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
 `;
     const estados=['Todas',...['Activa','Pausada','Desactivada','Archivada'].filter(e=>rows.some(r=>r.c.estado===e))];
     if(!estados.includes(filtro))filtro='Todas';
-    if(desktop&&orden==='roas')orden='reciente';
+    if(desktop&&orden==='roas')orden='inv';
     $('mkt-tools').innerHTML=all.length?`<div class="mk-chips" role="group" aria-label="Filtrar campañas por estado">${estados.map(e=>`<button type="button" class="mk-chip" aria-pressed="${e===filtro}" onclick="setMktFiltro('${e}')">${e}${e==='Todas'?' ('+rows.length+')':' ('+rows.filter(r=>r.c.estado===e).length+')'}</button>`).join('')}</div>
       <label class="mk-sort">Ordenar por<select id="mkt-orden" onchange="setMktOrden(this.value)">${[['reciente','Más recientes'],['roi','Mejor ROI'],['roas','Mejor ROAS'],['inv','Mayor inversión'],['ing','Mayores ingresos'],['nombre','Nombre (A–Z)']].filter(([v])=>!desktop||v!=='roas').map(([v,l])=>`<option value="${v}"${v===orden?' selected':''}>${l}</option>`).join('')}</select></label>`:'';
     let list=rows.filter(r=>filtro==='Todas'||r.c.estado===filtro);
@@ -4356,7 +4356,7 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
       grid.innerHTML=`<table class="desk-crm-table refine-table text-left" aria-label="Listado de campañas"><thead><tr><th>Campaña</th><th>Estado</th><th class="money">Invertido</th><th class="money">Ingresos</th><th class="money">Ganancia neta</th><th class="money">ROI</th><th class="money">Costo/pedido</th><th>Acciones</th></tr></thead><tbody>${list.map(({c,m})=>{
         const nSub=(state.anuncios||[]).filter(a=>a.campanaId===c.id).length;
         const share=(m.inversion/maxInv*100).toFixed(0);
-        return `<tr><td><div class="flex items-center gap-3"><span class="w-9 h-9 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center font-black shrink-0"><i data-lucide="megaphone" class="w-4 h-4"></i></span><div><span class="font-black text-slate-800">${esc(c.nombre)}</span><p class="mk-meta">${nSub} subcampañas · ${m.pedidos} pedidos</p></div></div></td><td><span class="mk-estado ${esc(c.estado)}">${esc(c.estado)}</span></td><td class="money">${rd(m.inversion)}<div class="mk-share" title="Peso frente a la mayor inversión">${share}%<div class="mk-share-track"><i style="width:${share}%"></i></div></div></td><td class="money">${rd(m.ingresos)}</td><td class="money font-black ${cls(m.gananciaNeta)}">${rd(m.gananciaNeta)}</td><td class="money ${cls(m.roi)}">${m.inversion?pct(m.roi):'—'}</td><td class="money">${m.pedidos?rd(m.inversion/m.pedidos):'—'}</td><td><div class="flex gap-1 flex-wrap"><button type="button" class="secondary-action" onclick="abrirModalReporteCampana(this.dataset.id)" data-id="${esc(c.id)}">Reporte macro</button><button type="button" class="secondary-action" onclick="abrirModalFormCampana(this.dataset.id)" data-id="${esc(c.id)}">Editar</button><button type="button" class="secondary-action" onclick="abrirModalAnuncios(this.dataset.id)" data-id="${esc(c.id)}">Subcampañas y gastos</button><button type="button" class="secondary-action text-rose-600" onclick="eliminarRegistro('CAMPANA',this.dataset.id,'Campanas')" data-id="${esc(c.id)}">Eliminar</button></div></td></tr>`;
+        return `<tr><td><div class="flex items-center gap-3"><span class="w-9 h-9 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center font-black shrink-0"><i data-lucide="megaphone" class="w-4 h-4"></i></span><div><span class="font-black text-slate-800">${esc(c.nombre)}</span><p class="mk-meta">${nSub} subcampañas · ${m.pedidos} pedidos</p></div></div></td><td><span class="mk-estado ${esc(c.estado)}">${esc(c.estado)}</span></td><td class="money">${rd(m.inversion)}</td><td class="money">${rd(m.ingresos)}</td><td class="money font-black ${cls(m.gananciaNeta)}">${rd(m.gananciaNeta)}</td><td class="money ${cls(m.roi)}">${m.inversion?pct(m.roi):'—'}</td><td class="money">${m.pedidos?rd(m.inversion/m.pedidos):'—'}</td><td><div class="flex gap-1 flex-wrap"><button type="button" class="secondary-action" onclick="abrirModalReporteCampana(this.dataset.id)" data-id="${esc(c.id)}">Reporte macro</button><button type="button" class="secondary-action" onclick="abrirModalAnuncios(this.dataset.id)" data-id="${esc(c.id)}">Subcampañas y gastos</button><button type="button" class="secondary-action" onclick="abrirModalFormCampana(this.dataset.id)" data-id="${esc(c.id)}">Editar</button><button type="button" class="secondary-action text-rose-600" onclick="eliminarRegistro('CAMPANA',this.dataset.id,'Campanas')" data-id="${esc(c.id)}">Eliminar</button></div></td></tr>`;
       }).join('')}</tbody></table>`;
       if(window.lucide)lucide.createIcons();return;
     }
@@ -4374,12 +4374,11 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
           <div><dt>Ganancia neta</dt><dd class="${cls(m.gananciaNeta)}">${rd(m.gananciaNeta)}</dd></div>
           <div><dt>Costo/pedido</dt><dd>${m.pedidos?rd(m.inversion/m.pedidos):'—'}</dd></div>
         </dl>`}
-        <div class="mk-share">${desktop?'Peso frente a la mayor inversión: ':'Pesa '}${(m.inversion/maxInv*100).toFixed(0)}%${desktop?'':' de la mayor inversión'}<div class="mk-share-track"><i style="width:${(m.inversion/maxInv*100).toFixed(1)}%"></i></div></div>
         <div class="mk-actions">
           <button type="button" class="pri" onclick="abrirModalReporteCampana('${c.id}')"><i data-lucide="bar-chart" class="w-4 h-4" aria-hidden="true"></i>Reporte macro</button>
-          <button type="button" aria-label="Editar campaña ${esc(c.nombre)}" onclick="abrirModalFormCampana('${c.id}')"><i data-lucide="edit-3" class="w-4 h-4" aria-hidden="true"></i></button>
+          <button type="button" class="dark" style="flex:1" onclick="abrirModalAnuncios('${c.id}')"><i data-lucide="layout" class="w-4 h-4" aria-hidden="true"></i>Subcampañas y gastos</button><button type="button" aria-label="Editar campaña ${esc(c.nombre)}" onclick="abrirModalFormCampana('${c.id}')"><i data-lucide="edit-3" class="w-4 h-4" aria-hidden="true"></i></button>
         </div>
-        <div class="mk-actions"><button type="button" class="dark" style="flex:1" onclick="abrirModalAnuncios('${c.id}')"><i data-lucide="layout" class="w-4 h-4" aria-hidden="true"></i>Subcampañas y gastos</button></div>
+        
       </article>`;}).join('');
     if(window.lucide)lucide.createIcons();
   };
