@@ -23,3 +23,31 @@ const r=T.aggregate(ctx.state.ventas);assert.equal(r.ingresos,160);assert.equal(
 el['territorio-content']={innerHTML:'',querySelectorAll:()=>[]};el['ter-delivery']={};el['ter-clear']={};el['ter-fix']={};
 T.render();assert.equal((el['territorio-content'].innerHTML.match(/class="ter-province /g)||[]).length,32);assert(el['territorio-content'].innerHTML.includes('Sin ubicación · 1 ventas'));assert(el['territorio-content'].innerHTML.includes('Santo Domingo'));assert(el['territorio-content'].innerHTML.includes('Líder nacional:'));assert(el['territorio-content'].innerHTML.includes('Corregir ubicación (1)'));
 console.log('PASS: 32 provincias, normalización DN, Punta Cana, historial sin inferencia, validación, autocompletado, envío, agregación, renderizado HTML de mapa y ranking.');
+// Concentration: five positive bands, losses independent, zero distinct from no records.
+const sc=T.concentration([{r:{ventas:1,ganancia:100}},{r:{ventas:2,ganancia:-40}},{r:{ventas:0,ganancia:999}}],'ganancia');
+assert.equal(sc.max,100);assert.equal(sc.lossMax,40);
+assert.equal(new Set([10,30,50,70,90].map(v=>T.paint(v,1,sc))).size,5);
+assert.equal(T.intensity(100,sc),100);assert.equal(T.intensity(-40,sc),100);
+assert.notEqual(T.paint(0,1,sc),T.paint(0,0,sc));assert.notEqual(T.paint(-40,1,sc),T.paint(100,1,sc));
+const fixtures=[
+ {provincia:'Santo Domingo',ciudad:'Santo Domingo Este',sector:'San Isidro',total:100,costo_fifo:40,fecha:'2026-12-19',envio:true,clienteId:'C1',detalle:[{cantidad:2}]},
+ {provincia:'Santo Domingo',ciudad:'Santo Domingo Este',sector:'san isídro',total:200,costo_fifo:80,fecha:'2026-12-19',envio:false,clienteId:'C1',detalle:[{cantidad:3}]},
+ {provincia:'Santo Domingo',ciudad:'Santo Domingo Norte',sector:'Villa Mella',total:70,costo_fifo:90,fecha:'2026-12-19',envio:true,clienteId:'C2',detalle:[{cantidad:1}]},
+ {provincia:'Santo Domingo',ciudad:'Santo Domingo Este',sector:'',total:20,costo_fifo:10,fecha:'2026-12-19',detalle:[{cantidad:1}]},
+ {provincia:'Santo Domingo',ciudad:'',sector:'',total:10,costo_fifo:5,fecha:'2026-12-19',detalle:[{cantidad:1}]}
+];
+const groups=T.localBreakdown(fixtures,'Santo Domingo');
+assert.equal(groups.length,8);const east=groups.find(c=>c.n==='Santo Domingo Este');assert.equal(east.r.ingresos,320);assert.equal(east.r.clientes,1);assert.equal(east.sectors.length,2);assert.equal(east.sectors.find(x=>x.key==='san isidro').r.ingresos,300);
+assert.equal(groups.reduce((x,c)=>x+c.r.ingresos,0),400);assert.equal(groups.find(c=>c.key==='__unknown_city').r.ingresos,10);
+const dn=T.localBreakdown([{...fixtures[0],provincia:'Distrito Nacional',ciudad:'Distrito Nacional',sector:'Kennedy'}],'Distrito Nacional');
+assert.equal(dn.length,1);assert.equal(dn[0].sectors[0].n,'Kennedy');
+ctx.state.ventas=fixtures;T.render();
+const host=el['territorio-content'];assert.equal((host.innerHTML.match(/data-zone="rank"/g)||[]).length,32);assert.equal((host.innerHTML.match(/data-zone="table"/g)||[]).length,32);assert.equal((host.innerHTML.match(/data-zone="map"/g)||[]).length,32);
+const node={dataset:{prov:'Santo Domingo',zone:'table'},tagName:'BUTTON'};
+const cityNode={dataset:{city:'santo domingo este'},tagName:'BUTTON'};
+host.querySelectorAll=q=>q==='[data-prov]'?[node]:q==='[data-city]'?[cityNode]:[];
+host.querySelector=()=>null;T.render();node.onclick();
+assert(host.innerHTML.includes('Santo Domingo · Ciudad y sector'));assert(host.innerHTML.includes('Sector sin informar'));assert(host.innerHTML.includes('Ciudad sin informar'));assert.equal((host.innerHTML.match(/data-zone="table"/g)||[]).length,32);
+cityNode.onclick();assert(host.innerHTML.includes('Sectores · Santo Domingo Este'));assert(!host.innerHTML.includes('<strong>Villa Mella</strong>'));
+ctx.state.ventas=[{...fixtures[0],provincia:'Distrito Nacional',ciudad:'Distrito Nacional',sector:'Kennedy'}];node.dataset.prov='Distrito Nacional';node.onclick();assert(host.innerHTML.includes('Distrito Nacional · Ciudad y sector'));assert(host.innerHTML.includes('<strong>Kennedy</strong>'));
+console.log('PASS: escala de cinco bandas, pérdidas, cero y sin ventas, 32 demarcaciones en mapa/ranking/tabla, desglose por municipio y sector, consolidación ortográfica de sectores, filtros del detalle y Distrito Nacional.');

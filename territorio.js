@@ -99,10 +99,54 @@ const Territorio = (() => {
     }
     r.clientes=r.clientesSet.size;return r;
   }
-  let metric='ingresos', selected='', delivery='ALL';
+  let metric='ingresos', selected='', delivery='ALL', localCity='';
   const format=(m,n)=>['ingresos','ganancia','costo'].includes(m)?rd(n):new Intl.NumberFormat('es-DO',{maximumFractionDigits:0}).format(n);
   const pct=(a,b)=>b?new Intl.NumberFormat('es-DO',{style:'percent',maximumFractionDigits:1}).format(a/b):'—';
-  const choose=p=>{selected=selected===p?'':p;render();};
+  const choose=p=>{if(selected!==p)localCity='';selected=p;render();};
+  // A linear intensity scale computed only from observations in the active filter.
+  const shades=['#e0e7ff','#a5b4fc','#818cf8','#4f46e5','#312e81'];
+  const losses=['#ffe4e6','#fda4af','#fb7185','#e11d48','#9f1239'];
+  const band=(v,max)=>Math.max(0,Math.min(4,Math.ceil(5*Math.abs(v)/max)-1));
+  function concentration(records,m){
+    return {max:Math.max(0,...records.filter(x=>x.r.ventas).map(x=>x.r[m])),lossMax:Math.max(0,...records.filter(x=>x.r.ventas).map(x=>-x.r[m]))};
+  }
+  function paint(v,count,scale){
+    if(!count)return 'var(--ter-no-sales)';
+    if(v===0)return 'var(--ter-zero)';
+    return v<0?losses[band(v,scale.lossMax||Math.abs(v))]:shades[band(v,scale.max||v)];
+  }
+  function intensity(v,scale){const max=v<0?scale.lossMax:scale.max;return max?Math.min(100,100*Math.abs(v)/max):0;}
+  function localBreakdown(records,p){
+    const cs=new Map();
+    const addCity=(key,name)=>{if(!cs.has(key))cs.set(key,{key,n:name,records:[],groups:new Map()});return cs.get(key);};
+    (p==='Distrito Nacional'?['Distrito Nacional']:cities).forEach(n=>addCity(norm(n),n));
+    for(const v of records){
+      const l=saleLocation(v), c=addCity(l.ciudad?norm(l.ciudad):'__unknown_city',l.ciudad||'Ciudad sin informar');
+      c.records.push(v);const key=l.sector?norm(l.sector):'__unknown_sector';
+      if(!c.groups.has(key))c.groups.set(key,{key,n:l.sector||'Sector sin informar',records:[]});
+      c.groups.get(key).records.push(v);
+    }
+    return [...cs.values()].map(c=>({...c,r:aggregate(c.records),sectors:[...c.groups.values()].map(v=>({...v,r:aggregate(v.records)}))}));
+  }
+  function legend(scale,m){
+    const ranges=['≤20%','≤40%','≤60%','≤80%','≤100%'];
+    const swatches=(palette,max,negative=false)=>'<div class="ter-scale-group"><div class="ter-scale-label"><span>'+(negative?'Pérdida · mayor magnitud':'Intensidad · mayor concentración')+'</span><b>'+(negative?'−':'')+format(m,max)+'</b></div><div class="ter-scale-bands">'+palette.map((c,i)=>'<div title="'+(i*20)+'–'+((i+1)*20)+'% '+(negative?'de la mayor pérdida':'del máximo positivo')+'"><i style="background:'+c+'"></i><span>'+ranges[i]+'</span></div>').join('')+'</div></div>';
+    return '<div class="ter-legend" aria-label="Escala de intensidad">'+(scale.max>0?swatches(shades,scale.max):'<span class="ter-muted">Sin valores positivos en este filtro</span>')+(scale.lossMax>0?swatches(losses,scale.lossMax,true):'')+'<div class="ter-legend-status"><span><i class="ter-no-sales"></i>Sin ventas</span><span><i class="ter-zero"></i>Valor 0 con ventas</span></div></div>';
+  }
+  function localPanel(records,p){
+    const groups=localBreakdown(records,p), all=aggregate(records);
+    const ordered=groups.slice().sort((a,b)=>Number(b.r.ventas>0)-Number(a.r.ventas>0)||b.r[metric]-a.r[metric]||a.n.localeCompare(b.n,'es'));
+    const active=groups.find(g=>g.key===localCity);
+    const sectorRows=(active?[active]:ordered).flatMap(c=>c.sectors.map(x=>({...x,city:c.n}))).sort((a,b)=>b.r[metric]-a.r[metric]||a.city.localeCompare(b.city,'es')||a.n.localeCompare(b.n,'es'));
+    const cityScale=concentration(groups,metric), secScale=concentration(sectorRows,metric);
+    const tracked=records.filter(v=>{const l=saleLocation(v);return l.ciudad&&l.sector;}).length;
+    const bar=(r,sc)=>'<div class="ter-local-intensity"><span><i style="width:'+intensity(r[metric],sc)+'%;background:'+paint(r[metric],r.ventas,sc)+'"></i></span><b>'+format(metric,r[metric])+'</b></div>';
+    const metricsCells=r=>'<td>'+format('ingresos',r.ingresos)+'</td><td>'+format('ganancia',r.ganancia)+'</td><td>'+format('cantidad',r.cantidad)+'</td><td>'+format('clientes',r.clientes)+'</td><td>'+pct(r.ingresos,all.ingresos)+'</td><td>'+r.envios+' / '+r.ventas+'</td>';
+    return `<section id="ter-local-detail" class="ter-table-panel ter-local-panel" tabindex="-1" aria-label="Detalle por ciudad y sector"><div class="ter-panel-head ter-local-head"><div><h3>${esc(p)} · Ciudad y sector</h3><p class="ter-muted">${all.ventas} ventas · ${tracked} con ciudad y sector informados · ${pct(tracked,all.ventas)} de cobertura local</p></div><div class="ter-local-controls"><label>Métrica <select id="ter-local-metric" class="input-premium">${Object.entries(metrics).map(([k,l])=>'<option value="'+k+'" '+(metric===k?'selected':'')+'>'+l+'</option>').join('')}</select></label><button type="button" id="ter-local-back" class="secondary-action">Volver al mapa</button></div></div>
+      <div class="ter-local-grid"><section class="ter-city-panel"><div class="ter-local-subhead"><h4>Distribución por ciudad</h4><button type="button" data-city="" class="ter-local-all" aria-pressed="${!active}">Todas</button></div><p class="ter-muted">${metrics[metric]} · intensidad relativa a la ciudad líder</p><div class="ter-city-list">${ordered.map(c=>`<button type="button" data-city="${esc(c.key)}" aria-pressed="${active?.key===c.key}" class="ter-city-row"><span><strong>${esc(c.n)}</strong><small>${c.r.ventas?c.r.ventas+' ventas · '+c.sectors.filter(x=>x.key!=='__unknown_sector').length+' sectores':'Sin ventas'}</small></span>${bar(c.r,cityScale)}</button>`).join('')}</div></section>
+      <section class="ter-sector-panel"><div class="ter-local-subhead"><h4>${active?'Sectores · '+esc(active.n):'Sectores de todas las ciudades'}</h4><span>${sectorRows.length} grupos</span></div><p class="ter-muted">Ordenado por ${metrics[metric].toLowerCase()} · participación sobre ingresos de ${esc(p)}</p><div class="ter-table-scroll ter-sector-scroll" tabindex="0" aria-label="Detalle de sectores"><table><thead><tr><th>Sector / barrio</th><th>Ciudad</th><th>Ingresos</th><th>Ganancia</th><th>Cantidad</th><th>Clientes</th><th>Part. ingresos</th><th>Envíos / ventas</th></tr></thead><tbody>${sectorRows.length?sectorRows.map(x=>`<tr><td><div class="ter-sector-name"><strong>${esc(x.n)}</strong><div class="ter-sector-track" title="${esc(metrics[metric])}: ${esc(format(metric,x.r[metric]))}"><i style="width:${intensity(x.r[metric],secScale)}%;background:${paint(x.r[metric],x.r.ventas,secScale)}"></i></div></div></td><td>${esc(x.city)}</td>${metricsCells(x.r)}</tr>`).join(''):'<tr><td colspan="8" class="ter-empty-cell">No hay ventas en esta selección.</td></tr>'}</tbody></table></div></section></div>
+      <p class="ter-muted">Los sectores se agrupan por ciudad y nombre registrado (sin distinguir mayúsculas o acentos). Los datos sin detalle se muestran por separado; no se asignan ubicaciones por inferencia. Clientes únicos pueden repetirse entre zonas.</p></section>`;
+  }
   // Solo nuevas demostraciones: ubicaciones sintéticas reproducibles, sin tocar datos personales ni demos guardadas.
   function seedDemo(){
     const demoLocs=[
@@ -122,46 +166,49 @@ const Territorio = (() => {
       Object.assign(v,l,{envio:shipment(v),lugarEnvio:l.provincia?label(l):''});
     });
   }
-  const color=(v,count,max)=>!count?'var(--surface-3)':v<0?'#d36a72':v===0?'#b5bbc7':`hsl(235 65% ${86-48*Math.min(1,v/max)}%)`;
   function render(){
     const host=$id('territorio-content');if(!host)return;
     const rows=getFilteredData(state.ventas,'fecha').filter(v=>!v.anulada&&String(v.fecha).slice(0,10)<=hoyISO()&&(delivery==='ALL'||shipment(v)===(delivery==='Si'?true:delivery==='No'?false:null)));
     const buckets=new Map(names.map(n=>[n,[]]));const unknown=[];
     rows.forEach(v=>{const p=saleLocation(v).provincia;(buckets.get(p)||unknown).push(v);});
     const all=aggregate(rows), by=names.map(n=>({n,r:aggregate(buckets.get(n))})), missing=aggregate(unknown);
-    const mapped=by.reduce((a,b)=>a+b.r.ventas,0), max=Math.max(1,...by.map(b=>b.r[metric]));
-    const ranking=by.filter(b=>b.r.ventas).sort((a,b)=>b.r[metric]-a.r[metric]||a.n.localeCompare(b.n,'es'));
+    const mapped=by.reduce((a,b)=>a+b.r.ventas,0), scale=concentration(by,metric);
+    const ranking=by.slice().sort((a,b)=>Number(b.r.ventas>0)-Number(a.r.ventas>0)||b.r[metric]-a.r[metric]||a.n.localeCompare(b.n,'es'));
+    const located=ranking.filter(b=>b.r.ventas);
     const scoped=selected?(selected==='__unknown'?unknown:buckets.get(selected)||[]):rows, focus=aggregate(scoped);
     const leaders=Object.keys(metrics).map(m=>{
       const candidate=by.filter(b=>b.r.ventas&&(m!=='clientes'||b.r.clientes>0)).sort((a,b)=>b.r[m]-a.r[m]||a.n.localeCompare(b.n,'es'))[0];
       const tied=candidate&&by.filter(b=>b.r.ventas&&(m!=='clientes'||b.r.clientes>0)&&b.r[m]===candidate.r[m]).length;
       return '<div class="ter-kpi"><span>'+metrics[m]+'</span><strong>'+format(m,focus[m])+'</strong><small>'+(!candidate?'Sin líder provincial':'Líder nacional: '+esc(candidate.n)+(tied>1?' · '+tied+' empatadas':'')+' · '+format(m,candidate.r[m]))+'</small></div>';
     }).join('');
-    const map=territoryShapes.map(f=>{const b=by.find(x=>x.n===f.name), r=b.r, text=f.name+' · '+metrics[metric]+': '+format(metric,r[metric]);return '<path d="'+f.path+'" fill="'+color(r[metric],r.ventas,max)+'" fill-rule="evenodd" data-prov="'+esc(f.name)+'" role="button" tabindex="0" aria-label="'+esc(text)+'" aria-pressed="'+(selected===f.name)+'" class="ter-province '+(selected===f.name?'is-selected':'')+'"><title>'+esc(text)+'</title></path>';}).join('');
-    const itemRow=(n,r)=>'<tr><td><button type="button" class="ter-link" data-prov="'+esc(n)+'">'+esc(n==='__unknown'?'Sin ubicación':n)+'</button></td><td>'+format('ingresos',r.ingresos)+'</td><td>'+format('costo',r.costo)+'</td><td>'+format('ganancia',r.ganancia)+'</td><td>'+format('cantidad',r.cantidad)+'</td><td>'+format('clientes',r.clientes)+'</td><td>'+pct(r.ganancia,r.producto)+'</td><td>'+pct(r.ingresos,all.ingresos)+'</td><td>'+r.envios+' / '+r.ventas+'</td></tr>';
+    const map=territoryShapes.map(f=>{const b=by.find(x=>x.n===f.name), r=b.r, text=f.name+' · '+metrics[metric]+': '+format(metric,r[metric])+(r.ventas?' · '+r.ventas+' ventas':' · Sin ventas');return '<path d="'+f.path+'" fill="'+paint(r[metric],r.ventas,scale)+'" fill-rule="evenodd" data-prov="'+esc(f.name)+'" data-zone="map" role="button" tabindex="0" aria-label="'+esc(text)+'" aria-pressed="'+(selected===f.name)+'" class="ter-province '+(selected===f.name?'is-selected':'')+'"><title>'+esc(text)+'</title></path>';}).join('');
+    const itemRow=(n,r)=>'<tr class="'+(n===selected?'ter-selected-row':'')+'"><td><button type="button" class="ter-link" data-zone="table" data-prov="'+esc(n)+'" aria-pressed="'+(n===selected)+'"><i class="ter-table-dot" style="background:'+(n==='__unknown'?'var(--ter-no-sales)':paint(r[metric],r.ventas,scale))+'"></i>'+esc(n==='__unknown'?'Sin ubicación':n)+'</button>'+(!r.ventas?'<small class="ter-row-status">Sin ventas</small>':'')+'</td><td>'+format('ingresos',r.ingresos)+'</td><td>'+format('costo',r.costo)+'</td><td>'+format('ganancia',r.ganancia)+'</td><td>'+format('cantidad',r.cantidad)+'</td><td>'+format('clientes',r.clientes)+'</td><td>'+pct(r.ganancia,r.producto)+'</td><td>'+pct(r.ingresos,all.ingresos)+'</td><td>'+r.envios+' / '+r.ventas+'</td></tr>';
     const detailGroups=new Map();
-    if(selected&&detailed(selected))scoped.forEach(v=>{const l=saleLocation(v), c=l.ciudad||'Ciudad sin informar',s=l.sector||'Sector sin informar',key=c+' · '+s;if(!detailGroups.has(key))detailGroups.set(key,[]);detailGroups.get(key).push(v);});
     if(selected==='La Altagracia')scoped.forEach(v=>{const l=saleLocation(v), key=l.ciudad||'Destino sin informar';if(!detailGroups.has(key))detailGroups.set(key,[]);detailGroups.get(key).push(v);});
     host.innerHTML=`<div class="ter-top"><div><h2>${selected?esc(selected==='__unknown'?'Sin ubicación':selected):'República Dominicana'}</h2><p>${esc(periodo==='ALL'?'Histórico global':mesLabel(periodo))} · ${selected?'Selección provincial':'Alcance nacional'} · ${rows.length} ventas del filtro</p></div><div class="ter-controls"><label>Envío <select id="ter-delivery" class="input-premium"><option value="ALL">Todos</option><option value="Si">Sí</option><option value="No">No</option><option value="unknown">Sin informar</option></select></label><button type="button" class="secondary-action" id="ter-clear" ${selected?'':'disabled'}>Vista nacional</button></div></div>
-      <div class="ter-coverage" aria-label="Cobertura territorial"><div><small>Ventas con provincia · ${mapped} de ${rows.length}</small><strong>${pct(mapped,rows.length)} asignadas</strong><div class="ter-coverage-track"><i style="width:${rows.length?100*mapped/rows.length:0}%"></i></div></div><div><small>Ingresos con provincia · ${format('ingresos',all.ingresos-missing.ingresos)}</small><strong>${pct(all.ingresos-missing.ingresos,all.ingresos)} de ingresos</strong><div class="ter-coverage-track"><i style="width:${all.ingresos?Math.max(0,Math.min(100,100*(all.ingresos-missing.ingresos)/all.ingresos)):0}%"></i></div></div><button type="button" id="ter-fix" class="secondary-action" ${missing.ventas?'':'disabled'}>Corregir ubicación (${missing.ventas})</button><p class="ter-muted">${missing.ventas} ventas sin provincia · ${format('ingresos',missing.ingresos)} sin asignar. El ranking y los líderes nacionales comparan únicamente las ventas ubicadas, dentro del período y filtro de envío.</p></div>
+      <div class="ter-coverage" aria-label="Cobertura territorial"><div><small>Ventas con provincia · ${mapped} de ${rows.length}</small><strong>${pct(mapped,rows.length)} asignadas</strong><div class="ter-coverage-track"><i style="width:${rows.length?100*mapped/rows.length:0}%"></i></div></div><div><small>Ingresos con provincia · ${format('ingresos',all.ingresos-missing.ingresos)}</small><strong>${pct(all.ingresos-missing.ingresos,all.ingresos)} de ingresos</strong><div class="ter-coverage-track"><i style="width:${all.ingresos?Math.max(0,Math.min(100,100*(all.ingresos-missing.ingresos)/all.ingresos)):0}%"></i></div></div><button type="button" id="ter-fix" class="secondary-action" ${missing.ventas?'':'disabled'}>Corregir ubicación (${missing.ventas})</button><p class="ter-muted">${missing.ventas} ventas sin provincia · ${format('ingresos',missing.ingresos)} sin asignar. La intensidad y los líderes se calculan solo con ventas ubicadas, dentro del período y filtro de envío.</p></div>
       <div class="ter-kpis">${leaders}</div>
       <section class="ter-main"><div class="ter-map-panel"><div class="ter-panel-head"><h3>Distribución provincial</h3><div class="ter-metrics" aria-label="Métrica del mapa">${Object.entries(metrics).map(([k,l])=>'<button type="button" data-metric="'+k+'" aria-pressed="'+(metric===k)+'">'+l+'</button>').join('')}</div></div>
-      <div class="ter-map" aria-label="Mapa interactivo de las 31 provincias y el Distrito Nacional"><svg viewBox="0 0 924 ${territoryMapHeight}" role="group" aria-label="Selecciona una provincia para ver sus resultados">${map}</svg></div>
-      <div class="ter-map-foot"><span id="ter-map-hint" aria-live="polite">${selected&&selected!=='__unknown'?esc(selected)+' · '+format(metric,focus[metric]):'Selecciona una provincia'}</span><span class="ter-scale"><i></i> Menor a mayor · <b>Sin ventas</b></span></div><a class="ter-credit" href="https://www.amcharts.com/svg-maps/dominican-republic/" target="_blank" rel="noopener noreferrer">Cartografía: amCharts</a></div>
-      <aside class="ter-rank"><div class="ter-panel-head"><h3>Ranking de ventas ubicadas · ${metrics[metric]}</h3></div><div class="ter-rank-list">${ranking.length?ranking.map((b,i)=>'<button type="button" data-prov="'+esc(b.n)+'" class="ter-rank-row '+(b.n===selected?'active':'')+'"><span class="ter-rank-no">'+(i+1)+'</span><span><strong>'+esc(b.n)+'</strong><i style="width:'+Math.min(100,Math.max(0,100*b.r[metric]/max))+'%"></i></span><b>'+format(metric,b.r[metric])+'</b></button>').join(''):'<p class="ter-muted">No hay ventas con provincia en este período.</p>'}</div><button type="button" class="ter-unassigned" data-prov="__unknown"><span>Sin ubicación · ${missing.ventas} ventas</span><b>${format(metric,missing[metric])}</b></button></aside></section>
+      <div id="ter-map-anchor" class="ter-map" aria-label="Mapa interactivo de las 31 provincias y el Distrito Nacional"><svg viewBox="0 0 924 ${territoryMapHeight}" role="group" aria-label="Selecciona una provincia para ver sus resultados">${map}</svg></div>
+      <div class="ter-map-foot"><span id="ter-map-hint" aria-live="polite">${selected&&selected!=='__unknown'?esc(selected)+' · '+format(metric,focus[metric]):'Selecciona una provincia'}</span><span>31 provincias + Distrito Nacional</span></div>${legend(scale,metric)}<a class="ter-credit" href="https://www.amcharts.com/svg-maps/dominican-republic/" target="_blank" rel="noopener noreferrer">Cartografía: amCharts</a></div>
+      <aside class="ter-rank"><div class="ter-panel-head"><h3>Ranking provincial · ${metrics[metric]}</h3><span class="ter-muted">${located.length} de 32 con ventas</span></div><div class="ter-rank-list" aria-label="Las 32 demarcaciones" tabindex="0">${ranking.map((b,i)=>'<button type="button" data-zone="rank" data-prov="'+esc(b.n)+'" aria-pressed="'+(b.n===selected)+'" class="ter-rank-row '+(b.n===selected?'active':'')+(!b.r.ventas?' ter-rank-empty':'')+'"><span class="ter-rank-no">'+(b.r.ventas?i+1:'—')+'</span><span><strong>'+esc(b.n)+'</strong><span class="ter-rank-track"><i style="width:'+intensity(b.r[metric],scale)+'%;background:'+paint(b.r[metric],b.r.ventas,scale)+'"></i></span></span><b>'+(b.r.ventas?format(metric,b.r[metric]):'Sin ventas')+'</b></button>').join('')}</div><button type="button" class="ter-unassigned" data-prov="__unknown"><span>Sin ubicación · ${missing.ventas} ventas</span><b>${format(metric,missing[metric])}</b></button></aside></section>
+      ${selected&&detailed(selected)?localPanel(scoped,selected):''}
       <div class="ter-logistics"><div><span>Pedidos</span><strong>${focus.ventas}</strong></div><div><span>Envíos</span><strong>${focus.envios}</strong></div><div><span>Sin envío</span><strong>${focus.noEnvio}</strong></div><div><span>Porcentaje de envío</span><strong>${pct(focus.envios,focus.envios+focus.noEnvio)}</strong></div><div><span>Sin estado de envío</span><strong>${focus.sinEnvio}</strong></div><div><span>Ventas anónimas</span><strong>${focus.anonimas}</strong></div></div>
       ${detailGroups.size?'<section class="ter-table-panel"><h3>'+ (selected==='La Altagracia'?'Destino comercial':'Ciudad y sector')+'</h3><div class="ter-table-scroll"><table><thead><tr><th>Ubicación</th><th>Ingresos</th><th>Ganancia</th><th>Cantidad</th><th>Clientes</th><th>Envíos</th></tr></thead><tbody>'+[...detailGroups].sort((a,b)=>aggregate(b[1]).ingresos-aggregate(a[1]).ingresos).map(([k,arr])=>{const r=aggregate(arr);return '<tr><td>'+esc(k)+'</td><td>'+format('ingresos',r.ingresos)+'</td><td>'+format('ganancia',r.ganancia)+'</td><td>'+r.cantidad+'</td><td>'+r.clientes+'</td><td>'+r.envios+'</td></tr>'}).join('')+'</tbody></table></div></section>':''}
-      <section class="ter-table-panel"><h3>Detalle provincial</h3><div class="ter-table-scroll"><table><thead><tr><th>Provincia</th><th>Ingresos</th><th>Costo FIFO</th><th>Ganancia</th><th>Cantidad</th><th>Clientes</th><th>Margen</th><th>Participación</th><th>Envíos / pedidos</th></tr></thead><tbody>${(selected?by.filter(b=>b.n===selected):ranking).map(b=>itemRow(b.n,b.r)).join('')}${missing.ventas&&(!selected||selected==='__unknown')?itemRow('__unknown',missing):''}${!ranking.length&&!missing.ventas?'<tr><td colspan="9">Sin ventas para los filtros seleccionados.</td></tr>':''}</tbody></table></div><p class="ter-muted">Ingresos incluyen el envío cobrado. Ganancia comercial = venta de productos − costo FIFO; no descuenta gastos operativos ni logística no atribuida. Margen sobre venta de productos. Participación sobre ingresos totales del filtro. Clientes únicos identificados; pueden comprar en varias provincias.</p></section>`;
+      <section class="ter-table-panel"><div class="ter-panel-head"><h3>Detalle provincial</h3><span class="ter-muted">32 demarcaciones · selecciona para explorar</span></div><div class="ter-table-scroll"><table><thead><tr><th>Provincia</th><th>Ingresos</th><th>Costo FIFO</th><th>Ganancia</th><th>Cantidad</th><th>Clientes</th><th>Margen</th><th>Participación</th><th>Envíos / pedidos</th></tr></thead><tbody>${ranking.map(b=>itemRow(b.n,b.r)).join('')}${missing.ventas?itemRow('__unknown',missing):''}</tbody></table></div><p class="ter-muted">Ingresos incluyen el envío cobrado. Ganancia comercial = venta de productos − costo FIFO; no descuenta gastos operativos ni logística no atribuida. Margen sobre venta de productos. Participación sobre ingresos totales del filtro. Clientes únicos identificados; pueden comprar en varias provincias.</p></section>`;
     $id('ter-fix').onclick=()=>listMissing(unknown);
     $id('ter-delivery').value=delivery;
     $id('ter-delivery').onchange=e=>{delivery=e.target.value;render();};
-    $id('ter-clear').onclick=()=>{selected='';render();};
+    $id('ter-clear').onclick=()=>{selected='';localCity='';render();};
+    if($id('ter-local-metric'))$id('ter-local-metric').onchange=e=>{metric=e.target.value;render();$id('ter-local-metric')?.focus({preventScroll:true});};
+    if($id('ter-local-back'))$id('ter-local-back').onclick=()=>{$id('ter-map-anchor')?.scrollIntoView({block:'center'});host.querySelector('path[data-prov="'+CSS.escape(selected)+'"]')?.focus({preventScroll:true});};
+    host.querySelectorAll('[data-city]').forEach(e=>e.onclick=()=>{localCity=e.dataset.city;render();host.querySelector('[data-city="'+CSS.escape(localCity)+'"]')?.focus({preventScroll:true});});
     host.querySelectorAll('[data-metric]').forEach(e=>e.onclick=()=>{metric=e.dataset.metric;render();});
     host.querySelectorAll('[data-prov]').forEach(e=>{
-      e.onclick=()=>choose(e.dataset.prov);
+      e.onclick=()=>{const p=e.dataset.prov, zone=e.dataset.zone;choose(p);if(detailed(p)){$id('ter-local-detail')?.scrollIntoView({block:'start'});$id('ter-local-detail')?.focus({preventScroll:true});}else if(zone==='table'){host.querySelector('[data-zone="table"][data-prov="'+CSS.escape(p)+'"]')?.focus({preventScroll:true});}else{host.querySelector('[data-zone="'+zone+'"][data-prov="'+CSS.escape(p)+'"]')?.focus({preventScroll:true});}};
       if(e.tagName.toLowerCase()==='path'){
         const hint=()=>{const b=by.find(x=>x.n===e.dataset.prov);$id('ter-map-hint').textContent=b.n+' · '+metrics[metric]+': '+format(metric,b.r[metric]);};
-        e.onpointerenter=hint;e.onfocus=hint;e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();const p=e.dataset.prov;choose(p);host.querySelector('path[data-prov="'+CSS.escape(p)+'"]')?.focus();}};
+        e.onpointerenter=hint;e.onfocus=hint;e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();const p=e.dataset.prov;choose(p);if(detailed(p)){$id('ter-local-detail')?.scrollIntoView({block:'start'});$id('ter-local-detail')?.focus({preventScroll:true});}else host.querySelector('path[data-prov="'+CSS.escape(p)+'"]')?.focus();}};
       }
     });
   }
@@ -179,6 +226,6 @@ const Territorio = (() => {
     const l=read('ter-sale'), error=validate(l,false);if(error)return showToast(error,'error');
     Object.assign(v,l);persistir();cerrarModal();renderAll();showToast('Ubicación de orden actualizada.');
   }
-  return {names,seedDemo,location,saleLocation,label,complete,shipment,fields,configure,read,change,edited,selectedClient,posClient,fromEnvio,fromModalidad,resetPos,validate,render,aggregate,editSale,saveSale};
+  return {names,concentration,paint,intensity,localBreakdown,seedDemo,location,saleLocation,label,complete,shipment,fields,configure,read,change,edited,selectedClient,posClient,fromEnvio,fromModalidad,resetPos,validate,render,aggregate,editSale,saveSale};
 })();
 function renderTerritorio(){Territorio.render();}
