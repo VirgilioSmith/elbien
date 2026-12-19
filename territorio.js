@@ -1,0 +1,178 @@
+/* empeiría — ubicación comercial y analítica territorial. No modifica los registros históricos. */
+const Territorio = (() => {
+  const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLocaleLowerCase('es');
+  const names = territoryShapes.map(f=>f.name).sort((a,b)=>a.localeCompare(b,'es'));
+  const province = s => names.find(n=>norm(n)===norm(s)) || (norm(s)==='baoruco'?'Bahoruco':'');
+  const cities = ['Santo Domingo Este','Santo Domingo Norte','Santo Domingo Oeste','Boca Chica','Los Alcarrizos','Pedro Brand','San Antonio de Guerra'];
+  const detailed = p => ['Santo Domingo','Distrito Nacional'].includes(p);
+  const clean = s => String(s ?? '').trim().replace(/\s+/g,' ').slice(0,100);
+  function location(o={}){
+    let p=province(o.provincia), c=clean(o.ciudad), s=clean(o.sector);
+    if(p==='Santo Domingo' && norm(c)==='distrito nacional')p='Distrito Nacional';
+    if(p==='Distrito Nacional')c='Distrito Nacional';
+    if(p==='Santo Domingo') c=cities.find(x=>norm(x)===norm(c))||'';
+    if(!detailed(p)){s='';c=p==='La Altagracia'?clean(c):'';}
+    return {provincia:p,ciudad:c,sector:s};
+  }
+  function saleLocation(v){
+    if(Object.prototype.hasOwnProperty.call(v,'provincia'))return location(v);
+    // Solo coincidencias exactas con antiguos destinos; no propagar el perfil actual hacia el pasado.
+    const old=norm(v.lugarEnvio), p=province(old), c=cities.find(x=>norm(x)===old);
+    if(p)return location({provincia:p});
+    if(c)return location({provincia:'Santo Domingo',ciudad:c});
+    if(old==='punta cana')return location({provincia:'La Altagracia',ciudad:'Punta Cana'});
+    return location();
+  }
+  const label = loc => [loc.provincia,loc.ciudad!==loc.provincia?loc.ciudad:'',loc.sector].filter(Boolean).join(' · ')||'Sin ubicación';
+  const complete = l => !!l.provincia && (!detailed(l.provincia)||!!(l.ciudad&&l.sector));
+  function shipment(v){
+    if(v.envio===true||v.envio==='Si'||v.envio==='Sí')return true;
+    if(v.envio===false||v.envio==='No')return false;
+    if(['Envio','Contraentrega'].includes(v.tipoEntrega))return true;
+    if(['Pickup','Local'].includes(v.tipoEntrega))return false;
+    return null;
+  }
+  function fields(prefix, data={}){
+    const l=location(data), opts=names.map(n=>'<option '+(n===l.provincia?'selected ':'')+'value="'+esc(n)+'">'+esc(n)+'</option>').join('');
+    return '<div class="ter-fields" data-ter-fields="'+prefix+'"><label>Provincia<select id="'+prefix+'-provincia" class="input-premium" onchange="Territorio.change(\''+prefix+'\')"><option value="">Sin informar</option>'+opts+'</select></label><label id="'+prefix+'-city-wrap">Ciudad<select id="'+prefix+'-ciudad-select" class="input-premium" onchange="Territorio.edited(\''+prefix+'\')"></select><input id="'+prefix+'-ciudad" maxlength="100" class="input-premium" placeholder="Ej. Punta Cana" oninput="Territorio.edited(\''+prefix+'\')"></label><label id="'+prefix+'-sector-wrap">Sector<input id="'+prefix+'-sector" maxlength="100" class="input-premium" placeholder="Ej. San Isidro" value="'+esc(l.sector)+'" oninput="Territorio.edited(\''+prefix+'\')"></label></div>';
+  }
+  function read(prefix){
+    const p=$id(prefix+'-provincia')?.value||'';
+    return location({provincia:p,ciudad:detailed(p)?$id(prefix+'-ciudad-select')?.value:$id(prefix+'-ciudad')?.value,sector:$id(prefix+'-sector')?.value});
+  }
+  function configure(prefix, l={}){
+    const p=$id(prefix+'-provincia');if(!p)return;
+    const v=location(l), sel=$id(prefix+'-ciudad-select'), inp=$id(prefix+'-ciudad'), sector=$id(prefix+'-sector');
+    p.value=v.provincia;
+    $id(prefix+'-city-wrap').hidden=!(detailed(v.provincia)||v.provincia==='La Altagracia');
+    $id(prefix+'-sector-wrap').hidden=!detailed(v.provincia);
+    sel.hidden=!detailed(v.provincia);inp.hidden=v.provincia!=='La Altagracia';
+    const options=v.provincia==='Distrito Nacional'?['Distrito Nacional']:cities;
+    sel.innerHTML='<option value="">Selecciona ciudad</option>'+options.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
+    sel.value=v.ciudad; inp.value=v.provincia==='La Altagracia'?v.ciudad:'';sector.value=v.sector;
+    sel.disabled=v.provincia==='Distrito Nacional';
+  }
+  function change(prefix){configure(prefix,{provincia:$id(prefix+'-provincia').value});edited(prefix);}
+  function edited(prefix){if(prefix==='vent')updatePosStatus();}
+  function selectedClient(){const id=$id('vent-cliente')?.value;return state.clientes.find(c=>c.id===id);}
+  function updatePosStatus(){
+    const c=selectedClient(), l=read('vent'), profile=location(c||{}), saved=complete(profile), same=JSON.stringify(l)===JSON.stringify(profile);
+    const note=$id('vent-ter-note'), wrap=$id('vent-save-location-wrap');
+    if(note)note.textContent=c?(saved&&same?'Ubicación del cliente registrada.':saved?'Ubicación de esta orden; el perfil no cambia.':'Completa la ubicación que falta en el perfil.'):'Ubicación de esta orden.';
+    if(wrap){wrap.hidden=!c||same; if(!wrap.hidden&&saved)$id('vent-save-location').checked=false;}
+  }
+  function posClient(){
+    const c=selectedClient();configure('vent',c||{});
+    const chk=$id('vent-save-location');if(chk)chk.checked=!!c&&!complete(location(c));
+    updatePosStatus();
+  }
+  function fromEnvio(){
+    const yes=$id('vent-envio').value==='Si', t=$id('vent-tipo-entrega');
+    if(t){if(!yes)t.value='Pickup';else if(t.value==='Pickup')t.value='Envio';}
+    toggleEnvio();
+  }
+  function fromModalidad(){
+    $id('vent-envio').value=$id('vent-tipo-entrega').value==='Pickup'?'No':'Si';
+    toggleEnvio();
+  }
+  function resetPos(){if($id('vent-envio'))$id('vent-envio').value='No';fromEnvio();posClient();}
+  function validate(l, required){
+    if(required&&!l.provincia)return 'Selecciona la provincia.';
+    if(l.provincia==='Santo Domingo'&&!l.ciudad)return 'Selecciona la ciudad de Santo Domingo.';
+    if(required&&detailed(l.provincia)&&!l.sector)return 'Indica el sector.';
+    return '';
+  }
+  const num=n=>Number.isFinite(Number(n))?Number(n):0;
+  const metrics={ingresos:'Ingresos',ganancia:'Ganancia comercial',cantidad:'Cantidad',clientes:'Clientes únicos'};
+  function aggregate(records){
+    const r={ingresos:0,ganancia:0,cantidad:0,clientes:0,costo:0,producto:0,envios:0,noEnvio:0,sinEnvio:0,ventas:0,anonimas:0,clientesSet:new Set()};
+    for(const v of records){
+      const total=num(v.total), costo=num(v.costo_fifo), producto=total-num(v.costoEnvio);
+      r.ingresos+=total;r.costo+=costo;r.producto+=producto;r.ganancia+=v.ganancia!=null?num(v.ganancia):producto-costo;
+      r.cantidad+=(v.detalle||[]).reduce((a,d)=>a+num(d.cantidad),0);r.ventas++;
+      const e=shipment(v);if(e===true)r.envios++;else if(e===false)r.noEnvio++;else r.sinEnvio++;
+      if(v.clienteId)r.clientesSet.add(v.clienteId);
+      else if(v.cliente&&norm(v.cliente)!=='consumidor final'){
+        const match=state.clientes.find(c=>norm(c.nombre)===norm(v.cliente));
+        r.clientesSet.add(match?.id||'legacy:'+norm(v.cliente));
+      }else r.anonimas++;
+    }
+    r.clientes=r.clientesSet.size;return r;
+  }
+  let metric='ingresos', selected='', delivery='ALL';
+  const format=(m,n)=>['ingresos','ganancia','costo'].includes(m)?rd(n):new Intl.NumberFormat('es-DO',{maximumFractionDigits:0}).format(n);
+  const pct=(a,b)=>b?new Intl.NumberFormat('es-DO',{style:'percent',maximumFractionDigits:1}).format(a/b):'—';
+  const choose=p=>{selected=selected===p?'':p;render();};
+  // Solo nuevas demostraciones: ubicaciones sintéticas reproducibles, sin tocar datos personales ni demos guardadas.
+  function seedDemo(){
+    const demoLocs=[
+      {provincia:'Santo Domingo',ciudad:'Santo Domingo Este',sector:'San Isidro'},
+      {provincia:'Santo Domingo',ciudad:'Santo Domingo Este',sector:'Ciudad Juan Bosch'},
+      {provincia:'Santo Domingo',ciudad:'Santo Domingo Norte',sector:'Villa Mella'},
+      {provincia:'Distrito Nacional',sector:'Kennedy'},
+      {provincia:'Distrito Nacional',sector:'Luperón'},
+      {provincia:'Puerto Plata'}, {provincia:'Pedernales'}, {provincia:'Santiago'},
+      {provincia:'La Altagracia',ciudad:'Punta Cana'}, {provincia:'San Pedro de Macorís'},
+      ...names.filter(n=>!detailed(n)).map(provincia=>({provincia}))
+    ];
+    state.clientes.forEach((c,i)=>Object.assign(c,location(demoLocs[i%demoLocs.length])));
+    state.ventas.forEach((v,i)=>{
+      const client=state.clientes.find(c=>c.id===v.clienteId);
+      const l=client?location(client):i%13===0?location():location(demoLocs[(i*7+3)%demoLocs.length]);
+      Object.assign(v,l,{envio:shipment(v),lugarEnvio:l.provincia?label(l):''});
+    });
+  }
+  const color=(v,count,max)=>!count?'var(--surface-3)':v<0?'#d36a72':v===0?'#b5bbc7':`hsl(235 65% ${86-48*Math.min(1,v/max)}%)`;
+  function render(){
+    const host=$id('territorio-content');if(!host)return;
+    const rows=getFilteredData(state.ventas,'fecha').filter(v=>!v.anulada&&String(v.fecha).slice(0,10)<=hoyISO()&&(delivery==='ALL'||shipment(v)===(delivery==='Si'?true:delivery==='No'?false:null)));
+    const buckets=new Map(names.map(n=>[n,[]]));const unknown=[];
+    rows.forEach(v=>{const p=saleLocation(v).provincia;(buckets.get(p)||unknown).push(v);});
+    const all=aggregate(rows), by=names.map(n=>({n,r:aggregate(buckets.get(n))})), missing=aggregate(unknown);
+    const mapped=by.reduce((a,b)=>a+b.r.ventas,0), max=Math.max(1,...by.map(b=>b.r[metric]));
+    const ranking=by.filter(b=>b.r.ventas).sort((a,b)=>b.r[metric]-a.r[metric]||a.n.localeCompare(b.n,'es'));
+    const scoped=selected?(selected==='__unknown'?unknown:buckets.get(selected)||[]):rows, focus=aggregate(scoped);
+    const leaders=Object.keys(metrics).map(m=>{
+      const candidate=by.filter(b=>b.r.ventas&&(m!=='clientes'||b.r.clientes>0)).sort((a,b)=>b.r[m]-a.r[m]||a.n.localeCompare(b.n,'es'))[0];
+      const tied=candidate&&by.filter(b=>b.r.ventas&&(m!=='clientes'||b.r.clientes>0)&&b.r[m]===candidate.r[m]).length;
+      return '<div class="ter-kpi"><span>'+metrics[m]+'</span><strong>'+format(m,focus[m])+'</strong><small>'+(!candidate?'Sin líder provincial':esc(candidate.n)+(tied>1?' · '+tied+' empatadas':'')+' · '+format(m,candidate.r[m]))+'</small></div>';
+    }).join('');
+    const map=territoryShapes.map(f=>{const b=by.find(x=>x.n===f.name), r=b.r, text=f.name+' · '+metrics[metric]+': '+format(metric,r[metric]);return '<path d="'+f.path+'" fill="'+color(r[metric],r.ventas,max)+'" fill-rule="evenodd" data-prov="'+esc(f.name)+'" role="button" tabindex="0" aria-label="'+esc(text)+'" aria-pressed="'+(selected===f.name)+'" class="ter-province '+(selected===f.name?'is-selected':'')+'"><title>'+esc(text)+'</title></path>';}).join('');
+    const itemRow=(n,r)=>'<tr><td><button type="button" class="ter-link" data-prov="'+esc(n)+'">'+esc(n==='__unknown'?'Sin ubicación':n)+'</button></td><td>'+format('ingresos',r.ingresos)+'</td><td>'+format('costo',r.costo)+'</td><td>'+format('ganancia',r.ganancia)+'</td><td>'+format('cantidad',r.cantidad)+'</td><td>'+format('clientes',r.clientes)+'</td><td>'+pct(r.ganancia,r.producto)+'</td><td>'+pct(r.ingresos,all.ingresos)+'</td><td>'+r.envios+' / '+r.ventas+'</td></tr>';
+    const detailGroups=new Map();
+    if(selected&&detailed(selected))scoped.forEach(v=>{const l=saleLocation(v), c=l.ciudad||'Ciudad sin informar',s=l.sector||'Sector sin informar',key=c+' · '+s;if(!detailGroups.has(key))detailGroups.set(key,[]);detailGroups.get(key).push(v);});
+    if(selected==='La Altagracia')scoped.forEach(v=>{const l=saleLocation(v), key=l.ciudad||'Destino sin informar';if(!detailGroups.has(key))detailGroups.set(key,[]);detailGroups.get(key).push(v);});
+    host.innerHTML=`<div class="ter-top"><div><h2>${selected?esc(selected==='__unknown'?'Sin ubicación':selected):'República Dominicana'}</h2><p>${esc(periodo==='ALL'?'Histórico global':mesLabel(periodo))} · ${mapped} de ${rows.length} ventas con provincia</p></div><div class="ter-controls"><label>Envío <select id="ter-delivery" class="input-premium"><option value="ALL">Todos</option><option value="Si">Sí</option><option value="No">No</option><option value="unknown">Sin informar</option></select></label><button type="button" class="secondary-action" id="ter-clear" ${selected?'':'disabled'}>Vista nacional</button></div></div>
+      <div class="ter-kpis">${leaders}</div>
+      <section class="ter-main"><div class="ter-map-panel"><div class="ter-panel-head"><h3>Distribución provincial</h3><div class="ter-metrics" aria-label="Métrica del mapa">${Object.entries(metrics).map(([k,l])=>'<button type="button" data-metric="'+k+'" aria-pressed="'+(metric===k)+'">'+l+'</button>').join('')}</div></div>
+      <div class="ter-map" aria-label="Mapa interactivo de las 31 provincias y el Distrito Nacional"><svg viewBox="0 0 924 ${territoryMapHeight}" role="group" aria-label="Selecciona una provincia para ver sus resultados">${map}</svg></div>
+      <div class="ter-map-foot"><span id="ter-map-hint" aria-live="polite">${selected&&selected!=='__unknown'?esc(selected)+' · '+format(metric,focus[metric]):'Selecciona una provincia'}</span><span class="ter-scale"><i></i> Menor a mayor · <b>Sin ventas</b></span></div><a class="ter-credit" href="https://www.amcharts.com/svg-maps/dominican-republic/" target="_blank" rel="noopener noreferrer">Cartografía: amCharts</a></div>
+      <aside class="ter-rank"><div class="ter-panel-head"><h3>Ranking · ${metrics[metric]}</h3></div><div class="ter-rank-list">${ranking.length?ranking.map((b,i)=>'<button type="button" data-prov="'+esc(b.n)+'" class="ter-rank-row '+(b.n===selected?'active':'')+'"><span class="ter-rank-no">'+(i+1)+'</span><span><strong>'+esc(b.n)+'</strong><i style="width:'+Math.min(100,Math.max(0,100*b.r[metric]/max))+'%"></i></span><b>'+format(metric,b.r[metric])+'</b></button>').join(''):'<p class="ter-muted">No hay ventas con provincia en este período.</p>'}</div><button type="button" class="ter-unassigned" data-prov="__unknown"><span>Sin ubicación · ${missing.ventas} ventas</span><b>${format(metric,missing[metric])}</b></button></aside></section>
+      <div class="ter-logistics"><div><span>Pedidos</span><strong>${focus.ventas}</strong></div><div><span>Envíos</span><strong>${focus.envios}</strong></div><div><span>Sin envío</span><strong>${focus.noEnvio}</strong></div><div><span>Porcentaje de envío</span><strong>${pct(focus.envios,focus.envios+focus.noEnvio)}</strong></div><div><span>Sin estado de envío</span><strong>${focus.sinEnvio}</strong></div><div><span>Ventas anónimas</span><strong>${focus.anonimas}</strong></div></div>
+      ${detailGroups.size?'<section class="ter-table-panel"><h3>'+ (selected==='La Altagracia'?'Destino comercial':'Ciudad y sector')+'</h3><div class="ter-table-scroll"><table><thead><tr><th>Ubicación</th><th>Ingresos</th><th>Ganancia</th><th>Cantidad</th><th>Clientes</th><th>Envíos</th></tr></thead><tbody>'+[...detailGroups].sort((a,b)=>aggregate(b[1]).ingresos-aggregate(a[1]).ingresos).map(([k,arr])=>{const r=aggregate(arr);return '<tr><td>'+esc(k)+'</td><td>'+format('ingresos',r.ingresos)+'</td><td>'+format('ganancia',r.ganancia)+'</td><td>'+r.cantidad+'</td><td>'+r.clientes+'</td><td>'+r.envios+'</td></tr>'}).join('')+'</tbody></table></div></section>':''}
+      <section class="ter-table-panel"><h3>Detalle provincial</h3><div class="ter-table-scroll"><table><thead><tr><th>Provincia</th><th>Ingresos</th><th>Costo FIFO</th><th>Ganancia</th><th>Cantidad</th><th>Clientes</th><th>Margen</th><th>Participación</th><th>Envíos / pedidos</th></tr></thead><tbody>${(selected?by.filter(b=>b.n===selected):ranking).map(b=>itemRow(b.n,b.r)).join('')}${missing.ventas&&(!selected||selected==='__unknown')?itemRow('__unknown',missing):''}${!ranking.length&&!missing.ventas?'<tr><td colspan="9">Sin ventas para los filtros seleccionados.</td></tr>':''}</tbody></table></div><p class="ter-muted">Ingresos incluyen el envío cobrado. Ganancia comercial = venta de productos − costo FIFO; no descuenta gastos operativos ni logística no atribuida. Margen sobre venta de productos. Participación sobre ingresos totales del filtro. Clientes únicos identificados; pueden comprar en varias provincias.</p></section>`;
+    $id('ter-delivery').value=delivery;
+    $id('ter-delivery').onchange=e=>{delivery=e.target.value;render();};
+    $id('ter-clear').onclick=()=>{selected='';render();};
+    host.querySelectorAll('[data-metric]').forEach(e=>e.onclick=()=>{metric=e.dataset.metric;render();});
+    host.querySelectorAll('[data-prov]').forEach(e=>{
+      e.onclick=()=>choose(e.dataset.prov);
+      if(e.tagName.toLowerCase()==='path'){
+        const hint=()=>{const b=by.find(x=>x.n===e.dataset.prov);$id('ter-map-hint').textContent=b.n+' · '+metrics[metric]+': '+format(metric,b.r[metric]);};
+        e.onpointerenter=hint;e.onfocus=hint;e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();const p=e.dataset.prov;choose(p);host.querySelector('path[data-prov="'+CSS.escape(p)+'"]')?.focus();}};
+      }
+    });
+  }
+  function editSale(id){
+    const v=state.ventas.find(x=>x.id===id);if(!v)return;
+    abrirModal('Ubicación de la orden', '<form class="space-y-4" onsubmit="Territorio.saveSale(event)"><input id="ter-sale-id" type="hidden" value="'+esc(id)+'">'+fields('ter-sale',saleLocation(v))+'<p class="ter-muted">Solo actualiza la ubicación de esta orden. No modifica el cliente, el inventario ni los importes.</p><button class="'+BTN_DARK+' w-full" type="submit">Guardar ubicación</button></form>','max-w-xl');
+    configure('ter-sale',saleLocation(v));
+  }
+  function saveSale(e){
+    e.preventDefault();const v=state.ventas.find(x=>x.id===$id('ter-sale-id').value);if(!v)return;
+    const l=read('ter-sale'), error=validate(l,false);if(error)return showToast(error,'error');
+    Object.assign(v,l);persistir();cerrarModal();renderAll();showToast('Ubicación de orden actualizada.');
+  }
+  return {names,seedDemo,location,saleLocation,label,complete,shipment,fields,configure,read,change,edited,selectedClient,posClient,fromEnvio,fromModalidad,resetPos,validate,render,aggregate,editSale,saveSale};
+})();
+function renderTerritorio(){Territorio.render();}

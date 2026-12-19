@@ -1,0 +1,64 @@
+/* Territorio — componentes compactos, compatibles con los temas del ERP. */
+.ter-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ter-fields label,.ter-controls label,.ter-pos label.ter-shipping{font-size:11px;font-weight:750;color:var(--mute);display:block}
+.ter-fields .input-premium,.ter-pos .input-premium,.ter-controls .input-premium{margin-top:5px;min-height:36px;padding:7px 10px!important;font-size:13px!important;width:100%}
+.ter-fields [hidden],.ter-pos [hidden]{display:none!important}
+.ter-pos{border:1px solid var(--line);border-radius:14px;background:var(--surface-2);padding:12px;display:grid;gap:9px}
+.ter-pos-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ter-pos-title strong{font-size:13px}
+.ter-pos-title .ter-shipping{display:flex!important;align-items:center;gap:8px}
+.ter-pos-title select{width:auto!important;margin:0!important}
+.ter-muted{font-size:12px;color:var(--mute);line-height:1.5}
+.ter-save{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mute)}
+#territorio-content{display:flex;flex-direction:column;gap:14px;max-width:1500px;margin:auto}
+.ter-top,.ter-panel-head,.ter-map-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ter-top h2{font-size:23px;font-weight:800;line-height:1.2;letter-spacing:-.025em;color:var(--ink)}
+.ter-top p{font-size:12px;color:var(--mute);margin-top:4px}
+.ter-controls{display:flex;align-items:center;gap:8px}
+.ter-controls label{display:flex;gap:8px;align-items:center}
+.ter-controls select{min-width:110px;margin:0!important}
+.ter-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ter-kpi,.ter-map-panel,.ter-rank,.ter-logistics,.ter-table-panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.ter-kpi{display:flex;flex-direction:column;gap:4px}
+.ter-kpi>span,.ter-logistics span{font-size:12px;font-weight:700;color:var(--mute)}
+.ter-kpi strong{font-size:clamp(17px,2vw,26px);font-weight:800;letter-spacing:-.04em;color:var(--ink);overflow-wrap:anywhere}
+.ter-kpi small{font-size:11px;color:var(--mute);line-height:1.3}
+.ter-main{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:12px}
+.ter-panel-head h3,.ter-table-panel h3{font-size:15px;font-weight:800;color:var(--ink)}
+.ter-metrics{display:flex;flex-wrap:wrap;gap:4px}
+.ter-metrics button{padding:5px 8px;border:1px solid var(--line);border-radius:8px;font-size:11px;font-weight:700;color:var(--mute)}
+.ter-metrics button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:white}
+.ter-map{display:flex;align-items:center;justify-content:center;min-height:190px;background:var(--surface-2);border-radius:12px;margin-top:10px;padding:10px}
+.ter-map svg{width:100%;max-height:360px}
+.ter-province{stroke:var(--surface);stroke-width:1.3;cursor:pointer;vector-effect:non-scaling-stroke;transition:filter .12s}
+.ter-province:hover,.ter-province:focus,.ter-province.is-selected{stroke:var(--ink);stroke-width:2.2;filter:brightness(1.13);outline:none}
+.ter-map-foot{font-size:11px;color:var(--mute);margin-top:9px}
+.ter-scale{display:flex;align-items:center;gap:5px}
+.ter-scale i{width:42px;height:7px;background:linear-gradient(90deg,#dce0fa,#3739aa);border-radius:5px}
+.ter-scale b{font-weight:600;padding-left:4px;border-left:5px solid var(--surface-3)}
+.ter-credit{font-size:10px;color:var(--mute);text-decoration:underline}
+.ter-rank{display:flex;flex-direction:column;min-height:0}
+.ter-rank-list{overflow:auto;max-height:340px;min-height:90px;margin-top:8px;padding-right:3px;flex:1}
+.ter-rank-row{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:6px;align-items:center;width:100%;padding:9px 5px;border-bottom:1px solid var(--line);text-align:left;font-size:11px;color:var(--ink)}
+.ter-rank-row:hover,.ter-rank-row.active{background:var(--surface-2)}
+.ter-rank-row strong{font-size:12px;font-weight:750}
+.ter-rank-row b{font-size:12px;font-weight:800;white-space:nowrap}
+.ter-rank-row i{display:block;height:4px;background:var(--brand);border-radius:4px;margin-top:4px}
+.ter-rank-no{color:var(--mute)}
+.ter-unassigned{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:10px;padding:9px 7px;text-align:left;border:1px solid var(--line);font-size:11px;border-radius:9px;color:var(--mute)}
+.ter-logistics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.ter-logistics div{display:grid;gap:3px;padding-inline:8px;border-right:1px solid var(--line)}
+.ter-logistics div:last-child{border:0}
+.ter-logistics strong{font-size:20px;font-weight:800;color:var(--ink)}
+.ter-table-panel h3{margin-bottom:10px}
+.ter-table-scroll{overflow:auto;max-height:290px}
+.ter-table-panel table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap;color:var(--ink)}
+.ter-table-panel th,.ter-table-panel td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line)}
+.ter-table-panel th{position:sticky;top:0;background:var(--surface-2);font-weight:800;color:var(--mute)}
+.ter-table-panel th:first-child,.ter-table-panel td:first-child{text-align:left}
+.ter-table-panel .ter-muted{margin-top:9px;font-size:11px}
+.ter-link{font-weight:800;color:var(--brand);text-align:left}
+.ter-link:hover{text-decoration:underline}
+@media(min-width:1024px){#stage:has(#view-territorio.active){overflow-y:auto!important}#stage #view-territorio.active{height:auto;min-height:100%}#stage #view-territorio.active>#territorio-content{height:auto;overflow:visible;padding-bottom:18px}}
+@media(max-width:1000px){.ter-main{grid-template-columns:1fr}.ter-rank-list{max-height:220px}.ter-logistics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.ter-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ter-fields{grid-template-columns:1fr}.ter-logistics{grid-template-columns:repeat(2,minmax(0,1fr))}.ter-map-panel,.ter-rank,.ter-table-panel{padding:10px}.ter-kpi{padding:10px}.ter-map{min-height:145px;padding:4px}.ter-map svg{max-height:260px}}
