@@ -2380,14 +2380,14 @@ body{height:100vh;height:100dvh;width:100%}
         }
         function renderTablaNiveles(vRaw, opexAll) {
             const nivel = nivelActual(), nombres = { nicho: 'Nicho', grupo: 'Grupo', categoria: 'Categoría', producto: 'Producto' };
-            const cols = new Map(); // clave -> {ing,cost,opex,real}
-            const col = (k, real = true) => { if (!cols.has(k)) cols.set(k, { ing: 0, cost: 0, opex: 0, real }); return cols.get(k); };
+            const cols = new Map(); // clave -> {ing,cost,opex,qty,real}
+            const col = (k, real = true) => { if (!cols.has(k)) cols.set(k, { ing: 0, cost: 0, opex: 0, qty: 0, real }); return cols.get(k); };
             // columnas posibles según el catálogo (aunque no tengan ventas)
             state.catalogo.filter(enNodo).forEach(p => col((nivel === 'producto' ? p.nombre : p[nivel]) || 'Sin clasificar'));
             vRaw.forEach(v => (v.detalle || []).forEach(d => {
                 const p = prodDe(d.productoId); if (!enNodo(p)) return;
                 const c = col((nivel === 'producto' ? (p.nombre || d.nombre) : p[nivel]) || 'Sin clasificar');
-                c.ing += (d.cantidad || 0) * (d.precio || 0); c.cost += d.costo_fifo || 0;
+                c.ing += (d.cantidad || 0) * (d.precio || 0); c.cost += d.costo_fifo || 0; c.qty += d.cantidad || 0;
             }));
             // gastos operativos asignados
             if (nivel === 'nicho') {
@@ -2398,7 +2398,7 @@ body{height:100vh;height:100dvh;width:100%}
             }
             const rows = [...cols].map(([k, c]) => ({ k, ...c, egr: c.cost + c.opex, neto: c.ing - c.cost - c.opex }));
             rows.sort((a, b) => (a.real === b.real ? b.ing - a.ing || String(a.k).localeCompare(String(b.k), 'es') : (a.real ? -1 : 1)));
-            const T = { ing: sumBy(rows, r => r.ing), egr: sumBy(rows, r => r.egr) }; T.neto = T.ing - T.egr;
+            const T = { ing: sumBy(rows, r => r.ing), egr: sumBy(rows, r => r.egr), qty: sumBy(rows, r => r.qty) }; T.neto = T.ing - T.egr;
             const migas = [['Todo el negocio']]; if (segN !== 'ALL') migas.push([segN]); if (segG !== 'ALL') migas.push([segG]); if (segC !== 'ALL') migas.push([segC]);
             $id('tn-titulo').innerText = 'Resultado por ' + nombres[nivel];
             $id('tn-migas').innerHTML = migas.map(([t], i) => (i ? '<span class="text-slate-300">›</span>' : '') + (i < migas.length - 1 ? `<button type="button" data-miga="${i}" class="text-indigo-600 hover:underline">${esc(t)}</button>` : `<span class="text-slate-700">${esc(t)}</span>`)).join('');
@@ -2414,6 +2414,7 @@ body{height:100vh;height:100dvh;width:100%}
                 <tr><th scope="row" class="sticky left-0 z-10 bg-white px-4 py-3.5 text-left font-black text-slate-900">Neto</th>${rows.map(r => `<td class="${cell} font-black ${r.neto < 0 ? 'text-rose-600' : 'text-slate-900'}">${formatMoney(r.neto)}</td>`).join('')}<td class="${cell} font-black bg-slate-50 ${T.neto < 0 ? 'text-rose-600' : ''}">${formatMoney(T.neto)}</td></tr>
                 <tr><th scope="row" class="sticky left-0 z-10 bg-white px-4 py-3.5 text-left font-black text-slate-700">Margen</th>${rows.map(r => `<td class="${cell} text-slate-500">${r.ing > 0 ? pctTxt(100 * r.neto / r.ing) : '—'}</td>`).join('')}<td class="${cell} bg-slate-50 text-slate-600 font-bold">${T.ing > 0 ? pctTxt(100 * T.neto / T.ing) : '—'}</td></tr>
                 <tr><th scope="row" class="sticky left-0 z-10 bg-white px-4 py-3.5 text-left font-black text-slate-700">Participación</th>${rows.map(r => { const p = T.ing > 0 ? 100 * r.ing / T.ing : 0; return `<td class="px-4 py-3.5"><div class="flex items-center justify-end gap-2"><div class="w-14 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-600 rounded-full" style="width:${Math.min(100, p)}%"></div></div><span class="text-slate-500 tabular-nums w-12 text-right">${pctTxt(p)}</span></div></td>`; }).join('')}<td class="${cell} bg-slate-50 rounded-b-xl font-black">${T.ing > 0 ? '100%' : '—'}</td></tr>
+                <tr><th scope="row" class="sticky left-0 z-10 bg-white px-4 py-3.5 text-left font-black text-slate-700">Cantidad vendida</th>${rows.map(r => `<td class="${cell}">${r.qty.toLocaleString('es-DO')}${T.qty > 0 && r.qty > 0 ? `<span class="block text-[11px] font-semibold text-slate-400">${pctTxt(100 * r.qty / T.qty)} de las unidades</span>` : ''}</td>`).join('')}<td class="${cell} font-black bg-slate-50">${T.qty.toLocaleString('es-DO')}</td></tr>
               </tbody></table>`;
         }
         document.addEventListener('click', (ev) => {
