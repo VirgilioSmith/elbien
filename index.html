@@ -2523,7 +2523,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             e.preventDefault();
             const id = $id('campana-id').value || uid('MKT-');
             const obj = { ...state.campanas.find(c=>c.id===id), id, nombre: document.getElementById('campana-nombre').value.trim(), objetivo: document.getElementById('campana-objetivo').value.trim(), presupuesto: state.campanas.find(c=>c.id===id)?.presupuesto || 0, estado: document.getElementById('campana-estado').value, horas: parseInt(document.getElementById('campana-horas').value) || 0, notas: document.getElementById('campana-notas').value.trim() };
-            const campaignPath=Comercial.decode($id('campana-clasificacion').value);if($id('campana-clasificacion').value&&(!campaignPath.length||!Comercial.valid(state,campaignPath)))return showToast('Selecciona una clasificación comercial válida.','error');obj.clasificacionComercial=Comercial.object(campaignPath);
+            const campaignPath=Comercial.decode($id('campana-clasificacion').value);if($id('campana-clasificacion').value&&(!campaignPath.length||(!Comercial.assignable(state,campaignPath)&&Comercial.encode(campaignPath)!==Comercial.encode(Comercial.pathOf(state.campanas.find(c=>c.id===id))))))return showToast('Selecciona una clasificación comercial válida.','error');obj.clasificacionComercial=Comercial.object(campaignPath);
             const provId=$id('campana-proveedor').value, prov=provId?state.proveedores.find(p=>p.id===provId&&p.activo!==false):null;
             if(provId&&!prov)return showToast('Selecciona un proveedor activo.','error');
             obj.proveedorId=prov?.id||null;obj.proveedorNombre=prov?.nombre||'';
@@ -2858,6 +2858,8 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
         function renderDashboard() {
             if (!$id('kpi-ingresos')) return;
             const vRaw = getFilteredData(state.ventas, 'fecha');
+            // Reclassification can remove a branch. Keep the deepest still-used ancestor.
+            if(segPath.length)segPath=Comercial.nearestPath(segPath,[...state.catalogo.map(Comercial.full),...state.ventas.flatMap(v=>(v.detalle||[]).map(d=>Comercial.full(prodDe(d.productoId)))),...state.egresos.filter(esEgresoResultado).map(Comercial.pathOf)]);
             $id('dash-kpi-scope').textContent=(periodo==='ALL'?'Histórico global':mesLabel(periodo))+' · '+(!segPath.length?'Todo el negocio':segPath.join(' › ')+' · solo importes atribuibles')+' · posición patrimonial: negocio completo al corte.';
 
             const vnt = filterVentasByHierarchy(vRaw);
@@ -2886,12 +2888,13 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             return Array.from({length:last},(_,n)=>year+'-'+String(n+1).padStart(2,'0')).filter(m=>m<=today.slice(0,7));
         }
         function annualEntries(today){
+            const productNames=Comercial.productLabels(state.catalogo);
             const out=[], add=(date,keys,expenseKeys,i,e)=>{if(date&&date<=today)out.push({date,keys,expenseKeys,i,e});};
             const dates=(x,fn)=>{const f=String(x.fecha||'').slice(0,10);if(f)fn(f,1);
                 const cancel=x.fecha_anulacion||(x.anuladoEn?fechaLocal(new Date(x.anuladoEn)):null);if(cancel)fn(String(cancel).slice(0,10),-1);};
             [...state.ventas,...(state.ventasAnuladas||[])].forEach(v=>dates(v,(date,sign)=>{
                 let si=0,se=0;
-                (v.detalle||[]).forEach(d=>{const p=prodDe(d.productoId),name=p.nombre||d.nombre||d.productoId||'Sin producto',i=annualNum(d.cantidad)*annualNum(d.precio),e=annualNum(d.costo_fifo);si+=i;se+=e;
+                (v.detalle||[]).forEach(d=>{const p=prodDe(d.productoId),name=productNames.get(d.productoId)||p.nombre||d.nombre||d.productoId||'Sin producto',i=annualNum(d.cantidad)*annualNum(d.precio),e=annualNum(d.costo_fifo);si+=i;se+=e;
                     add(date,[...Comercial.full(p),name,v.id],['Costo de mercancía',name,v.id],sign*i,sign*e);
                 });
                 // El total del ticket puede incluir envío u otros importes no asignados al producto.
@@ -2905,11 +2908,12 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             return out;
         }
         function annualInventory(months,today){
+            const productNames=Comercial.productLabels(state.catalogo);
             const moves=movimientos(null).filter(x=>x.fecha&&String(x.fecha).slice(0,10)<=today), entries=[];
             for(const month of months){
                 const grouped=new Map();
                 for(const x of moves.filter(m=>String(m.fecha).slice(0,7)<=month)){
-                    const id=x.prod,p=prodDe(id),keys=[...Comercial.full(p),p.nombre||id];
+                    const id=x.prod,p=prodDe(id),keys=[...Comercial.full(p),productNames.get(id)||p.nombre||id];
                     const a=grouped.get(id)||{keys,q:0,a:0,bad:false};
                     a.q+=annualNum(x.qty);a.a+=annualNum(x.valor);a.bad||=!!x.sinLote;grouped.set(id,a);
                 }
@@ -2939,6 +2943,10 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             const {k,path,focus}=annualNav;
             const events=annualEntries(today).filter(x=>months.includes(x.date.slice(0,7))), inv=annualActivos(months,today),pas=annualPasivos(months,today);
             const all=annualAcc(events,months), allInv=annualAcc(inv,months),allPas=annualAcc(pas,months), detail=k!==null;
+            const source=k===3?inv:k===4?pas:events.filter(x=>k===0?x.i!==0:k===1?x.e!==0:x.i!==0||x.e!==0);
+            const keyOf=x=>k===1?x.expenseKeys:x.keys;
+            // The current branch may have been moved during product reclassification.
+            while(path.length&&!source.some(x=>path.every((v,j)=>v===keyOf(x)[j])))path.pop();
             $id('annual-title').textContent=detail?'Resultado financiero anual · '+annualLabels[k]:'Resultado financiero anual';
             $id('annual-year').textContent=year+' · '+(detail?(focus?'Mes seleccionado: '+MESES[Number(focus.slice(5,7))-1]:'Acumulado al cierre'):'Acumulado al cierre');
             $id('annual-nav').innerHTML=detail?'<button type="button" class="annual-back" onclick="annualBack(-1)">← Resumen anual</button><span class="text-slate-300">›</span>'+[annualLabels[k],...path].map((label,j)=>j===path.length?'<span class="font-black text-slate-800">'+esc(label)+'</span>':'<button type="button" class="annual-link" onclick="annualBack('+j+')">'+esc(label)+'</button><span class="text-slate-300">›</span>').join(''):'';
@@ -2952,8 +2960,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                 $id('annual-body').innerHTML=[0,1,2,3,4].map(metric=>'<tr class="'+(metric===2?'annual-total':'')+'"><th scope="row" class="annual-sticky"><button type="button" class="annual-link" onclick="annualEnter('+metric+')">'+annualLabels[metric]+' <span aria-hidden="true">›</span></button></th>'+cells(metric,metric===3?allInv:metric===4?allPas:all,(id,m)=>'annualEnter('+id+','+String.fromCharCode(39)+m+String.fromCharCode(39)+')')+'</tr>').join('');
                 return;
             }
-            const source=k===3?inv:k===4?pas:events.filter(x=>k===0?x.i!==0:k===1?x.e!==0:x.i!==0||x.e!==0);
-            const keyOf=x=>k===1?x.expenseKeys:x.keys, groups=new Map();
+            const groups=new Map();
             const selected=source.filter(x=>path.every((v,j)=>v===keyOf(x)[j]));
             selected.forEach(x=>{const key=keyOf(x)[path.length]||'Sin clasificar';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x);});
             const rows=[...groups].map(([key,arr])=>({key,values:annualAcc(arr,months)})).sort((a,b)=>a.key.localeCompare(b.key,'es'));
@@ -2968,13 +2975,13 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
         }
         function renderTablaNiveles(vRaw, opexAll) {
             const nivel=nivelActual(), nombres={...Object.fromEntries(Comercial.levels.map((k,i)=>[k,Comercial.labels[i]])),producto:'Producto'};
-            const cols = new Map(); // clave -> {ing,cost,opex,qty,real}
-            const col = (k, real = true) => { if (!cols.has(k)) cols.set(k, { ing: 0, cost: 0, opex: 0, qty: 0, real }); return cols.get(k); };
-            // columnas posibles según el catálogo (aunque no tengan ventas)
-            state.catalogo.filter(enNodo).forEach(p => col((nivel==='producto'?p.nombre:Comercial.full(p)[segPath.length]) || 'Sin clasificar'));
+            const cols = new Map(), productNames=Comercial.productLabels(state.catalogo);
+            const col = (k, real = true, label = k) => { const key=Comercial.encode([real,k]);if(!cols.has(key))cols.set(key,{k,label,ing:0,cost:0,opex:0,qty:0,real});return cols.get(key); };
+            // Producto se identifica por ID; los gastos compartidos nunca se mezclan con etiquetas reales.
+            state.catalogo.filter(enNodo).forEach(p => nivel==='producto'?col(p.id,true,productNames.get(p.id)||p.nombre):col(Comercial.full(p)[segPath.length]||'Sin clasificar'));
             vRaw.forEach(v => (v.detalle || []).forEach(d => {
                 const p = prodDe(d.productoId); if (!enNodo(p)) return;
-                const c = col((nivel==='producto'?(p.nombre||d.nombre):Comercial.full(p)[segPath.length]) || 'Sin clasificar');
+                const c = nivel==='producto'?col(d.productoId||d.nombre,true,productNames.get(d.productoId)||p.nombre||d.nombre||'Sin producto'):col(Comercial.full(p)[segPath.length]||'Sin clasificar');
                 c.ing += (d.cantidad || 0) * (d.precio || 0); c.cost += d.costo_fifo || 0; c.qty += d.cantidad || 0;
             }));
             // Atribuir cada gasto una sola vez al nivel comercial donde fue registrado.
@@ -2987,8 +2994,8 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                 const key=next||(!segPath.length?'General (compartido)':'Gastos del nivel');
                 col(key,!!next).opex+=Number(e.monto)||0;
             });
-            const rows = [...cols].map(([k, c]) => ({ k, ...c, egr: c.cost + c.opex, neto: c.ing - c.cost - c.opex }));
-            rows.sort((a, b) => (a.real === b.real ? b.ing - a.ing || String(a.k).localeCompare(String(b.k), 'es') : (a.real ? -1 : 1)));
+            const rows = [...cols.values()].map(c=>({...c,egr:c.cost+c.opex,neto:c.ing-c.cost-c.opex}));
+            rows.sort((a, b) => (a.real === b.real ? b.ing - a.ing || String(a.label).localeCompare(String(b.label), 'es') : (a.real ? -1 : 1)));
             const T = { ing: sumBy(rows, r => r.ing), egr: sumBy(rows, r => r.egr), qty: sumBy(rows, r => r.qty) }; T.neto = T.ing - T.egr;
             const migas=[['Todo el negocio'],...segPath.map(v=>[v])];
             $id('tn-titulo').innerText = 'Resultado por ' + nombres[nivel];
@@ -2996,7 +3003,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             const cell = 'px-4 py-3.5 text-right whitespace-nowrap tabular-nums';
             const money = (v, neg) => `<td class="${cell} ${neg && v < 0 ? 'text-rose-600' : ''}">${formatMoney(v)}</td>`;
             if (!rows.length) { $id('tn-wrap').innerHTML = '<p class="text-sm font-bold text-slate-400 py-8 text-center">Sin datos en este período y nivel.</p>'; return; }
-            const head = rows.map(r => `<th class="px-4 py-3 text-right whitespace-nowrap font-black text-slate-800">${nivel !== 'producto' && r.real ? `<button type="button" data-col="${esc(r.k)}" data-nivel="${nivel}" class="hover:text-indigo-600 hover:underline">${esc(r.k)}</button>` : esc(r.k)}</th>`).join('');
+            const head = rows.map(r => `<th class="px-4 py-3 text-right whitespace-nowrap font-black text-slate-800">${nivel !== 'producto' && r.real ? `<button type="button" data-col="${esc(r.k)}" data-nivel="${nivel}" class="hover:text-indigo-600 hover:underline">${esc(r.label)}</button>` : esc(r.label)}</th>`).join('');
             $id('tn-wrap').innerHTML = `<table class="w-full text-sm min-w-max"><caption class="sr-only">Ingresos, egresos y neto por ${nombres[nivel]} (RD$)</caption>
               <thead><tr class="text-sm"><th class="sticky left-0 z-10 bg-white px-4 py-3 text-left text-[11px] font-bold text-slate-400">Cifras en RD$</th>${head}<th class="px-4 py-3 text-right font-bold text-slate-400 bg-slate-50 rounded-t-xl whitespace-nowrap">Total</th></tr></thead>
               <tbody class="divide-y divide-slate-100">
@@ -3125,8 +3132,8 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                 if (!CATS_GASTO.includes(cat) || !concepto) return showToast('Elige una categoría e indica el concepto.', 'error');
                 const provId=$id('egre-proveedor').value,prov=provId?state.proveedores.find(p=>p.id===provId&&p.activo!==false):null;
                 if(provId&&!prov)return showToast('Selecciona un proveedor activo.','error');
+                const gastoPath=Comercial.decode($id('egre-clasificacion').value);if($id('egre-clasificacion').value&&(!gastoPath.length||!Comercial.assignable(state,gastoPath)))return showToast('Selecciona una clasificación comercial válida.','error');
                 vincularTipoProveedor(prov,cat);
-                const gastoPath=Comercial.decode($id('egre-clasificacion').value);if($id('egre-clasificacion').value&&(!gastoPath.length||!Comercial.valid(state,gastoPath)))return showToast('Selecciona una clasificación comercial válida.','error');
                 const eg = { id: `EGR-${t}`, fecha, concepto: concepto || cat, monto, categoria_gasto: cat, proveedorId:prov?.id||null,proveedorNombre:prov?.nombre||'',  clasificacionComercial: Comercial.object(gastoPath), metodoPago: 'Efectivo' };
                 state.egresos.push(eg); persistir();
                 $id('egre-monto').value = ''; $id('egre-concepto').value = ''; $id('egre-proveedor').value=''; showToast(`Gasto registrado: ${rd(monto)}.`);
@@ -3192,14 +3199,14 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             e.preventDefault();
             const nombre=$id('prod-nombre').value.trim(),path=leerClasificacion('prod');
             const precio = parseFloat($id('prod-precio-base').value), costo = parseFloat($id('prod-costo-ref').value) || 0, desc = parseFloat($id('prod-descuento').value) || 0, cant = Number($id('prod-cant-inicial').value) || 0, vencimiento=$id('prod-venc-inicial').value, loteRef=$id('prod-lote-inicial').value.trim();
-            if(!nombre||!Comercial.valid(state,path,true)||path.includes(Comercial.pending))return showToast('Completa el nombre y los cinco niveles de clasificación comercial.','error');
+            if(!nombre||!Comercial.assignable(state,path,true))return showToast('Completa el nombre y los cinco niveles de clasificación comercial.','error');
             if (!(precio > 0)) return showToast('El precio de venta debe ser mayor que cero.', 'error');
             if (costo < 0 || desc < 0 || desc > 100 || cant < 0 || !Number.isInteger(cant) || (vencimiento && vencimiento<hoyISO())) return showToast('Revisa costo, descuento y stock inicial.', 'error');
             if (state.catalogo.some(p => p.nombre.toLowerCase() === nombre.toLowerCase())) return showToast('Ya existe un producto con ese nombre.', 'error');
             const id = uid('PRD-');
             state.catalogo.push({ id, nombre, clasificacionComercial:Comercial.object(path), precio, costo, descuento: desc, atributos: state.formAtributos.filter(a => a.clave.trim() && a.valor.trim()) });
             if (cant > 0) { const lid=uid('CMP-I-'); state.compras.push({ id: lid, productoId:id, fecha:hoyISO(), creadoEn:new Date().toISOString(), cantidad:cant, cantidad_restante:cant, costo, lote:loteRef||lid, vencimiento:vencimiento||null, origen:'Alta inicial' }); }
-            state.formAtributos = [{ clave: '', valor: '' }]; $id('form-producto').reset(); persistir(); renderAll(); renderCatalogoSelects(); renderAtributosForm();
+            state.formAtributos = [{ clave: '', valor: '' }]; $id('form-producto').reset(); syncClasificacion('prod',0,[]); persistir(); renderAll(); renderCatalogoSelects(); renderAtributosForm();
             showToast(cant > 0 ? `Producto creado con ${cant} unidades en inventario.` : 'Producto creado.');
         }
         function renderCatalogo() {
@@ -3930,14 +3937,14 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             const pct=(t,s)=>t?100*s/t:0, pctLabel=(t,s)=>t?Math.round(pct(t,s))+'%':'—', width=(t,s)=>Math.max(0,Math.min(100,pct(t,s)));
             const agrupado=new Map();
             state.catalogo.forEach(p=>{
-                const path=Comercial.full(p),n=path[0],c=Comercial.label(path.slice(1));
+                const path=Comercial.full(p),n=path[0],c=Comercial.encode(path.slice(1));
                 if(!agrupado.has(n))agrupado.set(n,{t:0,s:0,cats:new Map()});
                 const ni=agrupado.get(n);if(!ni.cats.has(c))ni.cats.set(c,{t:0,s:0,items:[]});
                 const ci=ni.cats.get(c),t=Number(m.productos?.[p.id]||0),s=vendidos.get(p.id)||0;
                 ni.t+=t;ni.s+=s;ci.t+=t;ci.s+=s;ci.items.push([p,t,s]);
             });
             const summary=(t,s)=>`<span class="font-black text-slate-700">${s} / ${t} uds.</span><span class="font-black ${t&&s>=t?'text-emerald-600':'text-slate-500'}">${pctLabel(t,s)}</span><span class="text-slate-500">Pendientes: ${Math.max(0,t-s)}</span>`;
-            const cards=[...agrupado].sort((a,b)=>a[0].localeCompare(b[0],'es')).map(([n,o])=>`<section class="space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-black text-slate-800 text-lg">${esc(n)}</h3><div class="flex flex-wrap gap-x-4 gap-y-1 text-xs">${summary(o.t,o.s)}</div></div>${[...o.cats].sort((a,b)=>a[0].localeCompare(b[0],'es')).map(([c,x])=>`<div class="space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><p class="text-xs font-bold text-slate-500">${esc(c)}</p><div class="flex flex-wrap gap-x-4 gap-y-1 text-[11px]">${summary(x.t,x.s)}</div></div><div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">${x.items.sort((a,b)=>a[0].nombre.localeCompare(b[0].nombre,'es')).map(([p,t,s])=>`<div class="${CARD} p-6"><p class="font-black text-slate-800 truncate">${esc(p.nombre)}</p><p class="text-[11px] font-bold text-slate-400 mb-3">${esc(ruta(p))}</p><div class="flex items-baseline justify-between"><span class="text-2xl font-black text-slate-800">${s}<span class="text-sm text-slate-400"> / ${t}</span></span><span class="text-sm font-black ${t&&s>=t?'text-emerald-600':'text-slate-500'}">${pctLabel(t,s)}</span></div><div class="h-2 bg-slate-100 rounded-full mt-2 overflow-hidden"><div class="h-full rounded-full ${t&&s>=t?'bg-emerald-500':'bg-indigo-500'}" style="width:${width(t,s)}%"></div></div><p class="text-[11px] font-bold text-slate-500 mt-3">Pendientes: ${Math.max(0,t-s)} uds.</p></div>`).join('')}</div></div>`).join('')}</section>`).join('');
+            const cards=[...agrupado].sort((a,b)=>a[0].localeCompare(b[0],'es')).map(([n,o])=>`<section class="space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-black text-slate-800 text-lg">${esc(n)}</h3><div class="flex flex-wrap gap-x-4 gap-y-1 text-xs">${summary(o.t,o.s)}</div></div>${[...o.cats].sort((a,b)=>a[0].localeCompare(b[0],'es')).map(([c,x])=>`<div class="space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><p class="text-xs font-bold text-slate-500">${esc(Comercial.label(Comercial.decode(c)))}</p><div class="flex flex-wrap gap-x-4 gap-y-1 text-[11px]">${summary(x.t,x.s)}</div></div><div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">${x.items.sort((a,b)=>a[0].nombre.localeCompare(b[0].nombre,'es')).map(([p,t,s])=>`<div class="${CARD} p-6"><p class="font-black text-slate-800 truncate">${esc(p.nombre)}</p><p class="text-[11px] font-bold text-slate-400 mb-3">${esc(ruta(p))}</p><div class="flex items-baseline justify-between"><span class="text-2xl font-black text-slate-800">${s}<span class="text-sm text-slate-400"> / ${t}</span></span><span class="text-sm font-black ${t&&s>=t?'text-emerald-600':'text-slate-500'}">${pctLabel(t,s)}</span></div><div class="h-2 bg-slate-100 rounded-full mt-2 overflow-hidden"><div class="h-full rounded-full ${t&&s>=t?'bg-emerald-500':'bg-indigo-500'}" style="width:${width(t,s)}%"></div></div><p class="text-[11px] font-bold text-slate-500 mt-3">Pendientes: ${Math.max(0,t-s)} uds.</p></div>`).join('')}</div></div>`).join('')}</section>`).join('');
             $id('metas-diarias').innerHTML=`<div class="bg-[#0f172a] p-8 md:p-12 rounded-[3rem] shadow-xl border border-slate-800 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-10">
                 <div class="flex-1 w-full relative z-10"><p class="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-4">Progreso acumulado del día</p>
                     <div class="flex flex-wrap items-end gap-6 mb-8"><p class="text-6xl md:text-8xl font-black text-white tracking-tighter drop-shadow-lg">${meta?Math.round(pc)+'<span class="text-2xl">%</span>':'—'}</p><div class="pb-3"><p class="font-bold text-2xl text-slate-300">${total} <span class="text-sm text-slate-500">vendidas</span></p><p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mt-1">Meta del día: ${meta} uds.</p></div></div>
@@ -4647,6 +4654,6 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
     <script src="territorio-mapa.js"></script>
     <script src="territorio.js?v=20261219-6"></script>
     <script src="revision.js?v=1"></script>
-    <script src="comercial.js?v=1"></script>
+    <script src="comercial.js?v=2"></script>
 </body>
 </html>

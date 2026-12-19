@@ -40,3 +40,53 @@ const annual=run("annualEntries('2026-12-19')");
 assert.equal(annual.reduce((n,x)=>n+x.i,0),270);assert.equal(annual.reduce((n,x)=>n+x.e,0),101);assert(annual.every(x=>x.keys.length===7));
 assert(annual.some(x=>x.keys[0]==='Macro A'&&x.keys[1]==='Igual'));assert(annual.some(x=>x.keys[0]==='Macro A'&&x.keys[1]==='Sin asignación comercial'));
 console.log('PASS: migración idempotente, taxonomías sin productos, registro histórico intacto, cinco niveles con dependencia, montos y relaciones conservados, filtros y matriz anual conciliados.');
+
+// Existing but incomplete indexes, duplicate prefixes and missing hierarchy metadata.
+const damaged={taxonomiaComercial:[['A','B','C'],['A','B','C'],[' A ','B'],null],catalogo:[{id:'X',nombre:'X',clasificacionComercial:{macrocategoria:' A ',macronicho:'C'}}],egresos:[],campanas:[]};
+C.migrate(damaged);
+assert(C.valid(damaged,['A','B','C']));
+assert(C.valid(damaged,['A','B']));
+assert(damaged.taxonomiaComercialRecuperacion);
+assert(damaged.catalogo[0].clasificacionComercialRecuperacion);
+assert.equal(damaged.catalogo[0].clasificacionComercial.categoria,C.pending);
+assert.equal(damaged.catalogo[0].id,'X');
+assert.equal(damaged.taxonomiaComercial.filter(p=>C.encode(p)===C.encode(['A','B','C'])).length,1);
+const recovered=JSON.stringify(damaged);C.migrate(damaged);assert.equal(JSON.stringify(damaged),recovered);
+assert(!C.assignable(start,C.full(start.catalogo[0]),true));
+assert(C.assignable(start,['Macro A','Igual','Último','Nicho nuevo','Subnicho nuevo'],true));
+assert(C.isPending('pendiente DE clasificar'));
+assert(!run("opcionesComerciales([])").includes(C.pending));
+assert(run("opcionesComerciales(Comercial.full(state.catalogo[0]))").includes(C.pending));
+assert.deepEqual(clone(C.nearestPath(['Macro A','Igual','Último'],[['Macro A','Otra','Último']])),['Macro A']);
+
+// Two historical products may have the same name. The report must not merge their IDs.
+const twin={...clone(start.catalogo[0]),id:'P4'};
+start.catalogo.push(twin);
+const names=C.productLabels(start.catalogo);
+assert.equal(names.get('P1'),'Producto A · P1');assert.equal(names.get('P4'),'Producto A · P4');
+const twinSale={id:'V2',fecha:'2026-12-19',total:30,costo_fifo:4,detalle:[{productoId:'P4',nombre:'Producto A',cantidad:1,precio:30,costo_fifo:4}]};
+start.ventas.push(twinSale);
+run("segPath=['Macro A','Igual','Último',Comercial.pending,Comercial.pending];renderTablaNiveles(state.ventas,state.egresos)");
+assert(els['tn-wrap'].innerHTML.includes('Producto A · P1'));
+assert(els['tn-wrap'].innerHTML.includes('Producto A · P4'));
+assert.equal(run("annualEntries('2026-12-19')").reduce((n,x)=>n+x.i,0),300);
+assert(run("annualEntries('2026-12-19')").some(x=>x.keys[5]==='Producto A · P4'));
+// Moving a classification is not a financial write and does not change goals or lot/transaction IDs.
+const beforeMove=JSON.stringify([start.ventas,start.compras,start.metasDiarias,start.metasGlobales]);
+start.catalogo[0].clasificacionComercial=C.object(['Macro A','Igual','Último','Nicho nuevo','Subnicho nuevo']);
+assert.equal(JSON.stringify([start.ventas,start.compras,start.metasDiarias,start.metasGlobales]),beforeMove);
+run("segPath=['Macro A','Igual','Último','Nicho nuevo','Subnicho nuevo']");
+assert.equal(run("filterVentasByHierarchy(state.ventas)[0].total"),200);
+run("segPath=[]");
+assert.equal(run("annualEntries('2026-12-19')").reduce((n,x)=>n+x.i,0),300);
+console.log('PASS: reparación idempotente del índice, niveles pendientes protegidos, navegación hacia ancestros válidos, productos homónimos separados y reclasificación sin alterar transacciones/metas.');
+const oldSpaces={taxonomia:{' A ':{' B ':[' C ']}},catalogo:[]};
+C.migrate(oldSpaces);assert(C.valid(oldSpaces,['A','B','C']));const oldSpacesOnce=JSON.stringify(oldSpaces);C.migrate(oldSpaces);assert.equal(JSON.stringify(oldSpaces),oldSpacesOnce);
+run("syncClasificacion('qa',0,[])");
+assert.equal(els['qa-crear-0'].disabled,false);assert.equal(els['qa-crear-1'].disabled,true);
+run("syncClasificacion('qa',0,['Macro A','Igual','Último',Comercial.pending,Comercial.pending])");
+assert.equal(els['qa-crear-3'].disabled,false);assert.equal(els['qa-crear-4'].disabled,true);
+assert(els['qa-clas-3'].innerHTML.includes(C.pending));
+run("syncClasificacion('qa',0,['Macro A','Igual','Último','Nicho nuevo'])");
+assert.equal(els['qa-crear-4'].disabled,false);assert(els['qa-clas-4'].innerHTML.includes('Subnicho nuevo'));
+console.log('PASS: controles dependientes y recuperación de nombres históricos con espacios.');
