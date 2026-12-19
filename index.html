@@ -1152,6 +1152,27 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
 #view-activos #activos-reglas{margin:0;border-top:1px solid var(--line);border-radius:0;padding:7px 12px}
 #view-activos [hidden],#view-dashboard #dash-kpi-scope[hidden]{display:none!important}
 @media(min-width:1024px){#view-activos .act-directory-panel{flex:1 1 0!important}#view-activos #activos-scroll{flex:1 1 0!important}}
+/* Pasivos: resumen y directorio por grupos, con filtros solo al abrir obligaciones. */
+#view-pasivos #pasivos-indicadores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;flex:none;min-width:0;margin:0}
+#view-pasivos #pasivos-indicadores .balance-simple-metric{padding:12px 15px}
+#view-pasivos #pasivos-indicadores dd{font-size:clamp(1.2rem,2.15vw,2.1rem)}
+#view-pasivos #pasivos-directorio{display:flex;flex-direction:column;gap:0!important;flex:1 1 0!important;min-height:0;overflow:hidden;padding:0!important;border:1px solid var(--line)!important;background:var(--surface)!important;border-radius:var(--r-lg)!important;box-shadow:var(--sh-1)}
+#view-pasivos #pasivos-directorio .pas-directory-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 13px!important;border-bottom:1px solid var(--line);margin:0!important}
+#view-pasivos #pasivos-scroll{min-height:0;overflow:auto;flex:1 1 0}
+#view-pasivos #pasivos-table{width:100%;min-width:750px;white-space:normal}
+#view-pasivos #pasivos-table td{vertical-align:middle}
+#view-pasivos #pasivos-table td:first-child{min-width:185px}
+#view-pasivos #pasivos-table button.secondary-action,#view-pasivos #pasivos-volver,#view-pasivos #pasivos-todas{min-height:30px;padding:5px 9px!important;font-size:var(--fs-sm)!important}
+#view-pasivos .pas-group-name{display:block;text-align:left;font:inherit;width:100%}
+#view-pasivos .pas-group-name:hover .font-black{color:var(--brand-ink)}
+#view-pasivos .pas-directory-total td{background:var(--surface-2)!important;font-weight:850;border-top:1px solid var(--line-strong);color:var(--ink)}
+#view-pasivos #pasivos-filtros{padding:9px 12px 0;flex-shrink:0}
+#view-pasivos #pas-resultados{padding:0 12px;margin:4px 0 8px}
+#view-pasivos #pasivos-reglas{margin:0;border-top:1px solid var(--line);border-radius:0;padding:7px 12px;flex-shrink:0}
+#view-pasivos #pasivos-reglas[open] #pasivos-ratios{padding-top:6px}
+#view-pasivos #pasivos-alerta{margin:0}
+#view-pasivos [hidden]{display:none!important}
+@media(max-width:850px){#view-pasivos #pasivos-indicadores{grid-template-columns:repeat(2,minmax(0,1fr))}#view-pasivos #pasivos-scroll.pas-directory-scroll table{min-width:0}#view-pasivos #pasivos-scroll:not(.pas-directory-scroll) #pasivos-table{min-width:750px}}
 /* Seis KPI con foco en el importe, y una sola comparación. */
 #view-dashboard .home-kpi{gap:7px;padding:16px 18px;min-height:108px}
 #view-dashboard #dash-kpis .home-kpi-value,#view-dashboard .home-kpi-value,#view-dashboard .home-pat .home-kpi-value{font-size:clamp(1.4rem,9.2cqi,2.45rem)!important;letter-spacing:-.045em;line-height:1.12}
@@ -1914,8 +1935,8 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                     <div class="eg-kpi-scope"><span id="gastos-periodo"></span><span title="Incluye compras de inventario, activos y otros desembolsos registrados; no es el egreso del estado de resultados.">Egresos registrados</span></div>
                     <div id="gastos-kpis" class="eg-kpis" aria-label="Indicadores del período"></div>
                     <div class="eg-insight-grid">
-                        <section class="eg-panel eg-chart-panel" aria-label="Evolución de ingresos y egresos">
-                            <div class="eg-panel-head"><div><h3 id="gastos-evolucion-title">Evolución diaria</h3><p id="gastos-evolucion-sub"></p></div><div class="eg-segment" aria-label="Métrica de evolución"><button id="eg-trend-egresos" type="button" aria-pressed="true" onclick="setEgresoTrend('egresos')">Egresos</button><button id="eg-trend-ingresos" type="button" aria-pressed="false" onclick="setEgresoTrend('ingresos')">Ingresos</button></div></div>
+                        <section class="eg-panel eg-chart-panel" aria-label="Evolución de egresos">
+                            <div class="eg-panel-head"><div><h3 id="gastos-evolucion-title">Evolución diaria</h3><p id="gastos-evolucion-sub"></p></div></div>
                             <div class="eg-chart-summary" id="gastos-evolucion-stats" aria-live="polite"></div>
                             <div id="gastos-evolucion" class="eg-trend" aria-label="Evolución"></div>
                         </section>
@@ -1953,10 +1974,16 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             </div>
             <div id="view-pasivos" class="view-section">
                 <div class="max-w-7xl mx-auto space-y-5">
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/60 pb-4"><div><h2 class="text-3xl font-black tracking-tight text-slate-900">Pasivos</h2><p class="text-slate-500 font-bold text-sm mt-1">Lo que debes: préstamos, tarjetas, financiamientos, cuentas por pagar y obligaciones pendientes, con sus vencimientos.</p></div><button type="button" class="bg-slate-900 text-white font-black text-sm px-5 py-3 rounded-xl" onclick="abrirPasivo()">+ Registrar deuda</button></div>
-                    <div id="pasivos-posicion"></div>
-                    <div id="pasivos-kpis" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3"></div>
-                    <section class="bg-white/90 rounded-[2.5rem] shadow-sm border border-white p-6 md:p-8"><div class="flex items-center justify-between gap-3 flex-wrap mb-4"><h3 id="pasivos-titulo" class="font-black text-xl text-slate-800">Detalle por categoría</h3><span id="pasivos-corte" class="text-sm font-bold text-slate-500"></span></div><div class="pas-directory-tools"><label>Buscar<input id="pas-busqueda" type="search" placeholder="Obligación o acreedor" oninput="renderPasivos()" autocomplete="off"></label><label>Estado<select id="pas-estado" onchange="renderPasivos()"><option value="">Todos</option><option value="saldo">Con saldo</option><option value="liquidada">Liquidada</option><option value="vencida">Vencida</option><option value="proxima">Vence en 30 días</option></select></label><label>Vencimiento<select id="pas-plazo" onchange="renderPasivos()"><option value="">Todos</option><option value="corto">Corto plazo</option><option value="largo">Largo plazo</option><option value="sin">Sin informar</option></select></label><label>Ordenar por<select id="pas-orden" onchange="renderPasivos()"><option value="vence">Vencimiento</option><option value="saldo">Mayor saldo</option><option value="nombre">Nombre (A–Z)</option></select></label></div><p id="pas-resultados" class="pas-directory-status" aria-live="polite"></p><div class="overflow-auto custom-scrollbar pas-directory-scroll" tabindex="0" aria-label="Directorio de obligaciones; desplaza horizontalmente para ver todas las columnas"><table class="w-full refine-table text-left whitespace-nowrap"><thead><tr><th>Obligación / acreedor</th><th>Vencimiento</th><th class="money">Capital / cargos</th><th class="money">Capital pagado</th><th class="money">Saldo pendiente</th><th>Acciones</th></tr></thead><tbody id="pasivos-body"></tbody></table></div><p class="text-xs text-slate-500 mt-4 pas-rules">Los abonos reducen el capital; si eliges una cuenta, también bajan su saldo. Los intereses pagados se registran como gastos financieros dentro de operativos. No se calculan intereses automáticamente. Corto plazo: obligaciones con vencimiento hasta 12 meses desde el corte, incluidas las vencidas. Largo plazo: vencimientos posteriores. Sin fecha: no se clasifica hasta completar el dato. Los movimientos se registran por su fecha real; el filtro de período solo cambia la consulta.</p></section>
+                    <div class="flex flex-wrap items-center justify-end gap-2"><h2 class="sr-only">Pasivos</h2><button type="button" class="bg-slate-900 text-white font-black text-sm px-5 py-3 rounded-xl" onclick="abrirPasivo()">+ Registrar deuda</button></div>
+                    <dl id="pasivos-indicadores" aria-label="Indicadores de pasivos" class="balance-simple-main four"></dl>
+                    <p id="pasivos-alerta" class="balance-simple-alert" role="status" hidden></p>
+                    <section id="pasivos-directorio" class="pas-directory-panel desk-panel bg-white/90 rounded-[2.5rem] shadow-sm border border-white">
+                        <div class="pas-directory-head"><div class="flex items-center gap-2 flex-wrap"><button id="pasivos-volver" type="button" class="secondary-action" onclick="setGrupoPasivo('GRUPOS')" hidden>← Grupos</button><h3 id="pasivos-titulo" class="font-black text-base text-slate-800" tabindex="-1">Grupos</h3></div><div class="flex items-center gap-2 flex-wrap"><span id="pasivos-corte" class="text-xs font-bold text-slate-500"></span><button id="pasivos-todas" type="button" class="secondary-action" onclick="setGrupoPasivo('TODOS')">Ver obligaciones</button></div></div>
+                        <div id="pasivos-filtros" class="pas-directory-tools" hidden><label>Buscar<input id="pas-busqueda" type="search" placeholder="Obligación o acreedor" oninput="renderPasivos()" autocomplete="off"></label><label>Estado<select id="pas-estado" onchange="renderPasivos()"><option value="">Todos</option><option value="saldo">Con saldo</option><option value="liquidada">Liquidada</option><option value="vencida">Vencida</option><option value="proxima">Vence en 30 días</option></select></label><label>Vencimiento<select id="pas-plazo" onchange="renderPasivos()"><option value="">Todos</option><option value="corto">Corto plazo</option><option value="largo">Largo plazo</option><option value="sin">Sin informar</option></select></label><label>Ordenar por<select id="pas-orden" onchange="renderPasivos()"><option value="vence">Vencimiento</option><option value="saldo">Mayor saldo</option><option value="nombre">Nombre (A–Z)</option></select></label></div>
+                        <p id="pas-resultados" class="pas-directory-status" aria-live="polite" hidden></p>
+                        <div id="pasivos-scroll" class="overflow-auto custom-scrollbar" tabindex="0" aria-label="Directorio de pasivos"><table id="pasivos-table" class="desk-crm-table refine-table text-left" aria-label="Grupos de pasivos"><thead id="pasivos-head"></thead><tbody id="pasivos-body"></tbody><tfoot id="pasivos-foot"></tfoot></table></div>
+                        <details id="pasivos-reglas" class="balance-rules"><summary>Reglas e indicadores</summary><div id="pasivos-ratios" class="text-xs text-slate-500"></div><p class="text-xs text-slate-500">Los abonos reducen el capital; si eliges una cuenta, también bajan su saldo. Los intereses y comisiones se registran como gastos financieros; no se calculan automáticamente. Corto plazo: obligaciones con vencimiento hasta 12 meses desde el corte, incluidas las vencidas. Largo plazo: vencimientos posteriores. Sin fecha: no se clasifica hasta completar el dato. Los movimientos se registran por su fecha real; el filtro de período solo cambia la consulta.</p></details>
+                    </section>
                 </div>
             </div>
             <div id="view-metas" class="view-section">
@@ -3741,7 +3768,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
         /* ═════════ Dos pilares conectados: ACTIVOS (lo que posees) y PASIVOS (lo que debes) ═════════
            Patrimonio neto = Activos − Pasivos. Los dos módulos comparten fecha de corte, funciones de valuación
            y la misma barra de posición patrimonial. */
-        const AP = { gAct: 'TODOS', gPas: 'TODOS', foco: null };
+        const AP = { gAct: 'TODOS', gPas: 'GRUPOS', foco: null };
         const cuentasBal = () => (state.balance.cuentas ||= []);
         const CTA_ENTRADAS = ['INGRESO', 'AJUSTE_IN', 'TRANSF_IN'];
         const ctaFirmado = m => CTA_ENTRADAS.includes(m.tipo) ? Number(m.monto) : -Number(m.monto);
@@ -3976,29 +4003,67 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             abrirModal('Historial · ' + c.nombre, `<p class="text-sm text-slate-600 mb-3">Saldo inicial ${rd(c.saldoInicial)} al ${esc(c.fecha)}</p><div class="overflow-auto custom-scrollbar max-h-[55vh]"><table class="w-full refine-table text-left whitespace-nowrap"><thead><tr><th>Fecha</th><th>Concepto</th><th class="money">Entrada</th><th class="money">Salida</th><th class="money">Saldo</th></tr></thead><tbody>${filas || '<tr><td colspan="5" class="text-center">Sin movimientos.</td></tr>'}</tbody></table></div>`, 'max-w-4xl');
         }
         /* ── PASIVOS ── */
-        function setGrupoPasivo(g) { AP.gPas = AP.gPas === g ? 'TODOS' : g; renderPasivos(); }
-        function posicionPasivosDesktop(T,pagado,ls){return resumenBalanceCompacto(T,'pasivos',pagado,!!$id('pasivos-posicion')?.querySelector('details')?.open);}
-        function renderPasivos() {
-            if (!$id('pasivos-body')) return; const corte = corteBalance(), T = balanceTotales(corte), ls = (state.balance.pasivos || []).filter(d => d.fecha <= corte);
-            const pagado = sumBy(ls, d => sumBy((d.movimientos || []).filter(m => m.tipo === 'PAGO' && m.fecha <= corte), m => m.capital)), sh = v => T.pasivos > 0 ? pctTxt(100 * v / T.pasivos) + ' de los pasivos' : '—';
-            const desktop=matchMedia('(min-width:1024px)').matches;
-            $id('pasivos-corte').textContent = 'Al ' + corte; $id('pasivos-posicion').innerHTML = posicionPasivosDesktop(T,pagado,ls);
-            const ic = { 'Préstamos': 'landmark', 'Tarjetas de crédito': 'credit-card', 'Financiamientos': 'hand-coins', 'Cuentas por pagar': 'receipt', 'Obligaciones pendientes': 'clipboard-list' };
-            const control=(label,amount,key)=>`<button type="button" class="secondary-action pas-category-button" aria-pressed="${AP.gPas===key}" onclick="setGrupoPasivo('${key}')"><span>${label}</span><small>${amount}</small></button>`;
-            $id('pasivos-kpis').innerHTML=control('Todas','','TODOS')+Object.keys(PASIVO_GRUPOS).map(g=>control(g,rd(T.pG[g]),g)).join('');
-
-            const normalize=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-            const q=normalize($id('pas-busqueda').value.trim()), st=$id('pas-estado').value, pl=$id('pas-plazo').value, sort=$id('pas-orden').value;
-            const vis=ls.filter(d=>{const sal=saldoDeuda(d,corte), ev=estadoVencimiento(d,corte);return (AP.gPas==='TODOS'||grupoPasivo(d.tipo)===AP.gPas)&&(!q||[d.nombre,d.entidad,d.proveedorNombre,d.tipo].some(x=>normalize(x).includes(q)))&&(!pl||horizontePasivo(d,corte)===pl)&&(!st||(st==='saldo'&&sal>0)||(st==='liquidada'&&sal<=0)||(st==='vencida'&&ev.n===0)||(st==='proxima'&&ev.n===1));}).sort((a,b)=>sort==='saldo'?saldoDeuda(b,corte)-saldoDeuda(a,corte):sort==='nombre'?a.nombre.localeCompare(b.nombre,'es'):estadoVencimiento(a,corte).n-estadoVencimiento(b,corte).n||String(a.vencimiento||'9').localeCompare(String(b.vencimiento||'9')));
-            $id('pas-resultados').textContent=vis.length+' de '+ls.length+' obligaciones · '+T.nConSaldo+' con saldo al '+corte+(T.sinVencimiento?' · Completa los vencimientos pendientes':'');
-            $id('pasivos-titulo').textContent = AP.gPas === 'TODOS' ? (desktop?'Obligaciones registradas':'Detalle por categoría') : AP.gPas;
-            $id('pasivos-body').innerHTML = vis.map(d => {
+        const PAS_GRUPOS_VIEW='GRUPOS';
+        function setGrupoPasivo(g){
+            if(g!==PAS_GRUPOS_VIEW&&g!=='TODOS'&&!Object.hasOwn(PASIVO_GRUPOS,g))return;
+            AP.gPas=g;
+            ['pas-busqueda','pas-estado','pas-plazo'].forEach(k=>{if($id(k))$id(k).value='';});
+            renderPasivos();$id('pasivos-scroll').scrollTop=0;$id('pasivos-titulo').focus({preventScroll:true});
+        }
+        function indicadoresPasivos(T){
+            const metric=(label,value,cls='')=>`<div class="balance-simple-metric ${cls}"><dt>${label}</dt><dd>${rd(value)}</dd></div>`;
+            return metric('Pasivos totales',T.pasivos,'primary')+metric('Corto plazo',T.corto)+metric('Largo plazo',T.largo)+metric('Sin vencimiento',T.sinVencimiento,T.sinVencimiento?'attention':'');
+        }
+        function cifrasObligaciones(ls,corte){
+            const ms=ls.flatMap(d=>(d.movimientos||[]).filter(m=>m.fecha<=corte));
+            return {n:ls.length,conSaldo:ls.filter(d=>saldoDeuda(d,corte)>0).length,cargos:cents(sumBy(ms.filter(m=>m.tipo!=='PAGO'),m=>m.capital)),pagos:cents(sumBy(ms.filter(m=>m.tipo==='PAGO'),m=>m.capital)),saldo:cents(sumBy(ls,d=>saldoDeuda(d,corte)))};
+        }
+        function datosDirectorioPasivos(ls,corte){
+            return Object.keys(PASIVO_GRUPOS).map(nombre=>({...cifrasObligaciones(ls.filter(d=>grupoPasivo(d.tipo)===nombre),corte),nombre}));
+        }
+        function tablaGruposPasivos(ls,corte){
+            const grupos=datosDirectorioPasivos(ls,corte),total=cifrasObligaciones(ls,corte);
+            const head='<tr><th scope="col">Grupo</th><th scope="col" class="money">Registros</th><th scope="col" class="money">Con saldo</th><th scope="col" class="money">Capital / cargos</th><th scope="col" class="money">Capital pagado</th><th scope="col" class="money">Saldo pendiente</th><th scope="col">Acciones</th></tr>';
+            const cells=g=>`<td class="money">${g.n}</td><td class="money">${g.conSaldo}</td><td class="money">${rd(g.cargos)}</td><td class="money">${rd(g.pagos)}</td><td class="money font-black">${rd(g.saldo)}</td>`;
+            const body=grupos.map(g=>`<tr><td><button type="button" class="pas-group-name" data-grupo="${esc(g.nombre)}" onclick="setGrupoPasivo(this.dataset.grupo)">${activoIdentidad(g.nombre)}</button></td>${cells(g)}<td><button type="button" class="secondary-action" data-grupo="${esc(g.nombre)}" aria-label="Ver detalle de ${esc(g.nombre)}" onclick="setGrupoPasivo(this.dataset.grupo)">Ver detalle <span aria-hidden="true">›</span></button></td></tr>`).join('');
+            const foot=`<tr class="pas-directory-total"><td>Total</td>${cells(total)}<td></td></tr>`;
+            return {head,body,foot};
+        }
+        function filtrarObligaciones(ls,corte,grupo,filters){
+            const normalize=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(),q=normalize(filters.q.trim()),st=filters.estado,pl=filters.plazo,sort=filters.orden;
+            return ls.filter(d=>{const sal=saldoDeuda(d,corte),ev=estadoVencimiento(d,corte);return (grupo==='TODOS'||grupoPasivo(d.tipo)===grupo)&&(!q||[d.nombre,d.entidad,d.proveedorNombre,d.tipo].some(x=>normalize(x).includes(q)))&&(!pl||horizontePasivo(d,corte)===pl)&&(!st||(st==='saldo'&&sal>0)||(st==='liquidada'&&sal<=0)||(st==='vencida'&&ev.n===0)||(st==='proxima'&&ev.n===1));}).sort((a,b)=>sort==='saldo'?saldoDeuda(b,corte)-saldoDeuda(a,corte):sort==='nombre'?a.nombre.localeCompare(b.nombre,'es'):estadoVencimiento(a,corte).n-estadoVencimiento(b,corte).n||String(a.vencimiento||'9').localeCompare(String(b.vencimiento||'9')));
+        }
+        function tablaDetallePasivos(vis,corte){
+            const head='<tr><th scope="col">Obligación / acreedor</th><th scope="col">Vencimiento</th><th scope="col" class="money">Capital / cargos</th><th scope="col" class="money">Capital pagado</th><th scope="col" class="money">Saldo pendiente</th><th scope="col">Acciones</th></tr>';
+            const body=vis.map(d=>{
                 const ms = (d.movimientos || []).filter(m => m.fecha <= corte), cargos = sumBy(ms.filter(m => m.tipo !== 'PAGO'), m => m.capital), pagos = sumBy(ms.filter(m => m.tipo === 'PAGO'), m => m.capital), sal = saldoDeuda(d, corte), ev = estadoVencimiento(d, corte);
                 const fin = (state.balance.activos || []).filter(a => a.deudaId === d.id);
                 const resp = fin.length ? fin.map(a => `<button type="button" class="annual-link" onclick="irActivo('${esc(a.id)}')">Financia: ${esc(a.nombre)} ›</button>`).join('<br>') : (d.origenEgresoId ? '<span class="text-xs text-slate-500">Compra de inventario a crédito</span>' : (d.cuentaDesembolso ? '<span class="text-xs text-slate-500">Desembolsado en ' + esc(nombreCuenta(d.cuentaDesembolso)) + '</span>' : '<span class="text-xs text-slate-500">—</span>'));
                 return `<tr data-foco="${esc(d.id)}" tabindex="-1" class="${focoFila(d.id)}"><td data-label="Obligación"><div class="pas-name"><span class="pas-avatar" aria-hidden="true">${esc(d.nombre.slice(0,1).toUpperCase())}</span><div><p class="font-black text-slate-800">${esc(d.nombre)}</p><p class="text-xs text-slate-500">${esc(d.proveedorNombre || d.entidad || 'Sin acreedor')} · ${esc(d.tipo)}</p><p class="text-xs">${resp}</p></div></div></td><td data-label="Vencimiento"><span class="tag-estado ${ev.c}">${esc(ev.t)}</span>${!fechaVencimientoValida(d.vencimiento)&&sal>0?`<button type="button" class="annual-link block" data-id="${esc(d.id)}" onclick="detallePasivo(this.dataset.id)">Completar fecha</button>`:''}</td><td data-label="Capital / cargos" class="money">${rd(cargos)}</td><td data-label="Capital pagado" class="money text-emerald-700">${rd(pagos)}</td><td data-label="Saldo pendiente" class="money font-black text-rose-700">${rd(sal)}</td><td data-label="Acciones" class="acc-cell"><div class="pas-row-actions"><button type="button" class="secondary-action !text-xs" data-id="${esc(d.id)}" onclick="abrirMovimientoPasivo(this.dataset.id,'PAGO')">${saldoDeuda(d)>0?'Abonar':'Interés / comisión'}</button><button type="button" class="secondary-action !text-xs" data-id="${esc(d.id)}" onclick="abrirMovimientoPasivo(this.dataset.id,'CARGO')">Cargo</button><button type="button" class="secondary-action !text-xs" data-id="${esc(d.id)}" onclick="detallePasivo(this.dataset.id)">Detalle</button><button type="button" class="secondary-action !text-xs" data-id="${esc(d.id)}" onclick="historialPasivo(this.dataset.id)">Historial</button></div></td></tr>`;
-            }).join('') || '<tr><td colspan="6" class="text-center py-8 text-slate-500">No hay obligaciones que coincidan con los filtros.</td></tr>';
-            if(desktop&&window.lucide)lucide.createIcons();
+            }).join('')||'<tr><td colspan="6" class="text-center py-8 text-slate-500">No hay obligaciones que coincidan con los filtros.</td></tr>';
+            const total=cifrasObligaciones(vis,corte);
+            const foot=`<tr class="pas-directory-total"><td>Total de la selección</td><td></td><td class="money">${rd(total.cargos)}</td><td class="money">${rd(total.pagos)}</td><td class="money">${rd(total.saldo)}</td><td></td></tr>`;
+            return {head,body,foot};
+        }
+        function renderPasivos(){
+            if(!$id('pasivos-body'))return;
+            const corte=corteBalance(),T=balanceTotales(corte),ls=(state.balance.pasivos||[]).filter(d=>d.fecha<=corte),overview=AP.gPas===PAS_GRUPOS_VIEW;
+            const groupItems=AP.gPas==='TODOS'||overview?ls:ls.filter(d=>grupoPasivo(d.tipo)===AP.gPas);
+            const filters={q:$id('pas-busqueda').value,estado:$id('pas-estado').value,plazo:$id('pas-plazo').value,orden:$id('pas-orden').value};
+            const vis=overview?[]:filtrarObligaciones(ls,corte,AP.gPas,filters),tabla=overview?tablaGruposPasivos(ls,corte):tablaDetallePasivos(vis,corte);
+            $id('pasivos-indicadores').innerHTML=indicadoresPasivos(T);
+            $id('pasivos-corte').textContent='Al '+corte.split('-').reverse().join('/');
+            $id('pasivos-titulo').textContent=overview?'Grupos':AP.gPas==='TODOS'?'Obligaciones registradas':AP.gPas;
+            $id('pasivos-volver').hidden=overview;$id('pasivos-todas').hidden=AP.gPas==='TODOS';
+            $id('pasivos-filtros').hidden=overview;$id('pas-resultados').hidden=overview;
+            $id('pas-resultados').textContent=vis.length+' de '+groupItems.length+' obligaciones · '+vis.filter(d=>saldoDeuda(d,corte)>0).length+' con saldo';
+            const alerta=$id('pasivos-alerta');alerta.hidden=!(T.nVencer||T.nVencidas||T.sinVencimiento);
+            alerta.textContent=[T.nVencidas?T.nVencidas+' vencida(s)':'',T.nVencer?Math.max(0,T.nVencer-T.nVencidas)+' próxima(s) en 30 días · '+rd(T.porVencer)+' vencidos o por vencer':'',T.sinVencimiento?'Completa los vencimientos pendientes':''].filter(Boolean).join(' · ');
+            const liq=Number.isFinite(T.liquidez)?T.liquidez.toFixed(2)+'×':'—',end=Number.isFinite(T.endeudamiento)?pctTxt(T.endeudamiento):'—';
+            $id('pasivos-ratios').textContent='Endeudamiento: '+end+' (pasivos ÷ activos). Liquidez: '+liq+' ((efectivo + inventario) ÷ pasivos de corto plazo).'+(T.sinVencimiento?' Liquidez pendiente de clasificar vencimientos.':'');
+            $id('pasivos-scroll').classList.toggle('pas-directory-scroll',!overview);
+            $id('pasivos-table').setAttribute('aria-label',overview?'Grupos de pasivos':'Obligaciones · '+(AP.gPas==='TODOS'?'Todas':AP.gPas));
+            $id('pasivos-head').innerHTML=tabla.head;$id('pasivos-body').innerHTML=tabla.body;$id('pasivos-foot').innerHTML=tabla.foot;
             postFoco('view-pasivos');
         }
         function abrirPasivo() {
@@ -4326,10 +4391,6 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
         const egRangoLabel=r=>r.length===7?mesLabel(r):'Acumulado '+r;
         const egFechaLabel=r=>r.length===7?mesLabel(r):r.split('-').reverse().join('/');
         const egCompact=n=>Intl.NumberFormat('es-DO',{notation:'compact',maximumFractionDigits:1}).format(n);
-        function setEgresoTrend(metric){
-            if(!['egresos','ingresos'].includes(metric))return;
-            egresosSeleccion.metric=metric;egresosSeleccion.dia=null;if(metric==='ingresos')egresosSeleccion.key='ALL';renderEgresos();
-        }
         function seleccionarPuntoEgreso(p){
             const {rango}=egresosSeleccion;
             if(!serieEgreso(rango,egresosSeleccion.key,egresosSeleccion.metric).some(x=>x.p===p))return;
@@ -4349,7 +4410,6 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             const monthly=rango.length===4,scope=egRangoLabel(rango),selected=serie.find(x=>x.p===dia);
             $id('gastos-evolucion-title').textContent=monthly?'Evolución mensual':'Evolución diaria';
             $id('gastos-evolucion-sub').textContent=(ing?'Ingresos por ventas vigentes':(tipo?.label||'Egresos registrados'))+' · '+scope;
-            $id('eg-trend-egresos').setAttribute('aria-pressed',String(!ing));$id('eg-trend-ingresos').setAttribute('aria-pressed',String(ing));
             $id('gastos-evolucion-stats').innerHTML=`<strong>${rd(selected?selected.v:tot)}</strong><span>${selected?egFechaLabel(selected.p):'Total del período'}</span><span>${monthly?'Promedio mensual':'Promedio diario'}: <b>${serie.length?rd(tot/serie.length):'—'}</b></span>`;
             const chart=$id('gastos-evolucion');chart.dataset.metric=metric;chart.setAttribute('aria-label',(ing?'Ingresos':'Egresos')+' · '+scope+' · '+(monthly?'por mes':'por día'));
             const ticks=serie.map(x=>{
