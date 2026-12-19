@@ -4338,10 +4338,7 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
         <div class="mk-kpi"><dt>ROAS</dt><dd id="mkt-kpi-roas" class="${roas>=1?'pos':(roas>0?'warn':'')}">${roas.toFixed(2)}x</dd><dd class="mk-note">${roas>=1?'Cada RD$ 1 invertido devuelve RD$ '+roas.toFixed(2):(roas>0?'Aún no recupera lo invertido (meta ≥ 1.00x)':'Sin ventas atribuidas')}</dd></div>
         <div class="mk-kpi"><dt>Costo por pedido</dt><dd>${g.ped?rd(cpa):'—'}</dd><dd class="mk-note">Inversión ÷ pedidos atribuidos</dd></div>
       </dl>`}
-      <div class="mk-bar" role="img" aria-label="Distribución del ingreso: inversión ${rd(g.inv)}, costo del producto ${rd(g.cp)}, ganancia ${rd(Math.max(gan,0))}">
-        <div class="mk-bar-track"><i class="c-inv" style="width:${w(g.inv)}"></i><i class="c-cost" style="width:${w(g.cp)}"></i><i class="c-gan" style="width:${w(Math.max(gan,0))}"></i></div>
-        <div class="mk-legend"><span style="--dot:var(--warn)">Inversión ${rd(g.inv)}</span><span style="--dot:var(--info)">Costo producto ${rd(g.cp)}</span><span style="--dot:var(--pos)">Ganancia ${rd(Math.max(gan,0))}</span>${per?`<span style="--dot:var(--neg)">Pérdida ${rd(per)}</span>`:''}</div>
-      </div>`;
+`;
     const estados=['Todas',...['Activa','Pausada','Desactivada','Archivada'].filter(e=>rows.some(r=>r.c.estado===e))];
     if(!estados.includes(filtro))filtro='Todas';
     if(desktop&&orden==='roas')orden='reciente';
