@@ -1082,6 +1082,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
 #view-dashboard .home-variation{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0;font-size:var(--fs-xs);font-weight:650;line-height:1.25;color:var(--mute)}
 #view-dashboard .home-var-value{font-size:var(--fs-sm);font-weight:850;display:inline-flex;align-items:center;gap:7px;padding:3px 7px;border-radius:6px;white-space:nowrap;font-variant-numeric:tabular-nums;background:var(--surface-3);color:var(--mute)}
 #view-dashboard .home-var-divider{opacity:.55;font-weight:500}
+#view-dashboard .home-var-period{white-space:nowrap}
 #view-dashboard .home-var-value.up{color:var(--pos);background:var(--pos-soft)}
 #view-dashboard .home-var-value.down{color:var(--neg);background:var(--neg-soft)}
 #view-dashboard #kpi-neto-card:not([data-resultado=neutro]) .home-variation{color:#eeeaff}
@@ -2983,7 +2984,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             const period=label||'Sin comparación mensual';
             const tip=comparable?period+' · Base: '+rd(previous)+' · Diferencia: '+(delta<0?'−':'')+rd(Math.abs(delta))+(valid?' · Variación sobre el valor absoluto de la base anterior.':' · Sin base distinta de cero para calcular el porcentaje.'):period+' · No hay datos comparables.';
             const accessible=(valid?(percent<0?'Menos ':'')+pctRounded.toFixed(2)+' por ciento':'Porcentaje no disponible')+' · '+(comparable?(delta<0?'Menos ':'')+rd(Math.abs(delta)):'Diferencia no disponible')+' · '+period;
-            return `<span class="home-var-value ${cls}" title="${esc(tip)}" aria-label="${esc(accessible)}"><span>${esc(pct)}</span><span class="home-var-divider" aria-hidden="true">|</span><span>${esc(absolute)}</span></span>`;
+            return `<span class="home-var-value ${cls}" title="${esc(tip)}" aria-label="${esc(accessible)}"><span>${esc(pct)}</span><span class="home-var-divider" aria-hidden="true">|</span><span>${esc(absolute)}</span></span><span class="home-var-period">${label?'vs mes anterior':'Sin comparación mensual'}</span>`;
         }
         function dashboardPriorResult(cmp){
             if(!cmp)return null;
