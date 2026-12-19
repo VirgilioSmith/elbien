@@ -1077,6 +1077,11 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
 </style>
 <style>
 /* Activos: mismo directorio compacto que Clientes, con desglose por grupo. */
+#view-activos #activos-indicadores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;flex:none;min-width:0;margin:0}
+#view-activos #activos-indicadores .balance-simple-metric{padding:12px 15px}
+#view-activos #activos-indicadores dd{font-size:clamp(1.2rem,2.15vw,2.1rem);white-space:normal}
+#view-activos .act-rate{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:660px){#view-activos #activos-indicadores{grid-template-columns:1fr}}
 #view-activos .act-directory-panel{display:flex;flex-direction:column;gap:0;min-height:0;overflow:hidden;padding:0!important;border:1px solid var(--line)!important;background:var(--surface)!important;border-radius:var(--r-lg)!important;box-shadow:var(--sh-1)}
 #view-activos .act-directory-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 13px!important;border-bottom:1px solid var(--line);margin:0!important}
 #view-activos #activos-table{width:100%;min-width:750px;white-space:normal}
@@ -1875,6 +1880,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             <div id="view-activos" class="view-section">
                 <div class="max-w-7xl mx-auto space-y-5">
                     <div class="flex flex-wrap items-center justify-end gap-2"><h2 class="sr-only">Activos</h2><button type="button" class="secondary-action" onclick="navigate('inventario')">Inventario</button><button type="button" class="secondary-action" onclick="abrirCuenta()">+ Cuenta</button><button type="button" class="bg-slate-900 text-white font-black text-sm px-5 py-3 rounded-xl" onclick="abrirActivo()">+ Registrar activo</button></div>
+                    <dl id="activos-indicadores" aria-label="Indicadores de activos, pasivos y patrimonio" class="balance-simple-main"></dl>
                     <section class="act-directory-panel desk-panel bg-white/90 rounded-[2.5rem] shadow-sm border border-white">
                         <div class="act-directory-head"><div class="flex items-center gap-2 flex-wrap"><button id="activos-volver" type="button" class="secondary-action" onclick="setGrupoActivo('TODOS')" hidden>← Grupos</button><h3 id="activos-titulo" class="font-black text-base text-slate-800" tabindex="-1">Grupos</h3></div><span id="activos-corte" class="text-xs font-bold text-slate-500"></span></div>
                         <p id="activos-warning" class="balance-simple-alert" role="status" hidden>Inventario sin lotes verificables: no se puede confirmar el valor total.</p>
@@ -3774,12 +3780,29 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             return grupos;
         }
         const activoImporte=v=>v==null?'—':rd(v);
+        function indicadoresActivos(T){
+            const kpi=(label,value,cls='')=>`<div class="balance-simple-metric ${cls}"><dt>${label}</dt><dd>${value}</dd></div>`;
+            return kpi('Activos totales',T.bad?'—':rd(T.activos),'primary')+kpi('Pasivos',rd(T.pasivos))+kpi('Patrimonio neto',T.bad?'—':rd(T.patrimonio));
+        }
+        function tasaActivo(a){
+            const n=a.tasa==null||String(a.tasa).trim()===''?NaN:Number(a.tasa);
+            return Number.isFinite(n)&&n>=0&&n<=100?n:null;
+        }
+        const tasaActivoTxt=n=>n==null?'—':n.toLocaleString('es-DO',{maximumFractionDigits:2})+'%';
+        function tasasGrupoActivo(g){
+            if(g.dep==null)return '—';
+            const rates=[...new Set(g.items.map(tasaActivo).filter(n=>n!=null))].sort((a,b)=>a-b);
+            if(!rates.length)return '—';
+            const incompletas=g.items.some(a=>tasaActivo(a)==null);
+            const label=rates.length===1?tasaActivoTxt(rates[0]):tasaActivoTxt(rates[0])+'–'+tasaActivoTxt(rates.at(-1));
+            return `<span class="act-rate" title="${esc('Tasas anuales registradas: '+rates.map(tasaActivoTxt).join(', ')+(incompletas?'. Algunos registros no tienen tasa informada.':''))}">${label}${incompletas?'*':''}</span>`;
+        }
         const activoIdentidad=(name,meta='')=>`<span class="flex items-center gap-3"><span class="w-9 h-9 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center font-black shrink-0" aria-hidden="true">${esc(String(name||'?').slice(0,1).toUpperCase())}</span><span class="min-w-0"><span class="font-black text-slate-800">${esc(name)}</span>${meta?`<span class="block text-xs text-slate-500">${esc(meta)}</span>`:''}</span></span>`;
         const activoBoton=(label,action,id)=>`<button type="button" class="secondary-action" data-id="${esc(id)}" onclick="${action}">${label}</button>`;
         function tablaGruposActivos(T,grupos){
-            const head='<tr><th scope="col">Grupo</th><th scope="col" class="money">Registros</th><th scope="col" class="money">Costo / saldo inicial</th><th scope="col" class="money">Depreciación</th><th scope="col" class="money">Valor actual</th><th scope="col">Acciones</th></tr>';
-            const body=grupos.map(g=>`<tr><td><button type="button" class="act-group-name" data-grupo="${esc(g.nombre)}" onclick="setGrupoActivo(this.dataset.grupo)">${activoIdentidad(g.nombre)}</button></td><td class="money">${g.items.length}</td><td class="money">${activoImporte(g.costo)}</td><td class="money">${activoImporte(g.dep)}</td><td class="money font-black">${activoImporte(g.valor)}</td><td><button type="button" class="secondary-action" data-grupo="${esc(g.nombre)}" aria-label="Ver detalle de ${esc(g.nombre)}" onclick="setGrupoActivo(this.dataset.grupo)">Ver detalle <span aria-hidden="true">›</span></button></td></tr>`).join('');
-            const foot=`<tr class="act-directory-total"><td>Total</td><td class="money">${sumBy(grupos,g=>g.items.length)}</td><td class="money">—</td><td class="money">${rd(T.dep)}</td><td class="money">${T.bad?'—':rd(T.activos)}</td><td></td></tr>`;
+            const head='<tr><th scope="col">Grupo</th><th scope="col" class="money">Registros</th><th scope="col" class="money">Costo / saldo inicial</th><th scope="col" class="money">Tasa anual</th><th scope="col" class="money">Depreciación</th><th scope="col" class="money">Valor actual</th><th scope="col">Acciones</th></tr>';
+            const body=grupos.map(g=>`<tr><td><button type="button" class="act-group-name" data-grupo="${esc(g.nombre)}" onclick="setGrupoActivo(this.dataset.grupo)">${activoIdentidad(g.nombre)}</button></td><td class="money">${g.items.length}</td><td class="money">${activoImporte(g.costo)}</td><td class="money act-rate">${tasasGrupoActivo(g)}</td><td class="money">${activoImporte(g.dep)}</td><td class="money font-black">${activoImporte(g.valor)}</td><td><button type="button" class="secondary-action" data-grupo="${esc(g.nombre)}" aria-label="Ver detalle de ${esc(g.nombre)}" onclick="setGrupoActivo(this.dataset.grupo)">Ver detalle <span aria-hidden="true">›</span></button></td></tr>`).join('');
+            const foot=`<tr class="act-directory-total"><td>Total</td><td class="money">${sumBy(grupos,g=>g.items.length)}</td><td class="money">—</td><td class="money">—</td><td class="money">${rd(T.dep)}</td><td class="money">${T.bad?'—':rd(T.activos)}</td><td></td></tr>`;
             return {head,body,foot};
         }
         function tablaDetalleActivo(g,T){
@@ -3789,7 +3812,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                 const body=g.items.map(x=>`<tr><td>${activoIdentidad(x.keys.at(-1))}</td><td class="text-xs text-slate-500">${esc(x.keys.slice(0,-1).join(' › '))}</td><td class="money">${x.bad?'—':x.q}</td><td class="money font-black">${x.bad?'—':rd(x.a)}</td></tr>`).join('')||'<tr><td colspan="4" class="text-center py-8 text-slate-500">No hay productos con valor o existencias al corte.</td></tr>';
                 return {head,body,foot:`<tr class="act-directory-total"><td>Total de inventario</td><td></td><td class="money">${T.bad?'—':sumBy(g.items,x=>x.q)}</td><td class="money">${activoImporte(g.valor)}</td></tr>`};
             }
-            const head='<tr><th scope="col">Activo / cuenta</th><th scope="col" class="money">Costo / saldo inicial</th><th scope="col" class="money">Depreciación</th><th scope="col" class="money">Valor actual</th><th scope="col">Origen</th><th scope="col">Acciones</th></tr>';
+            const head=`<tr><th scope="col">Activo / cuenta</th><th scope="col" class="money">Costo / saldo inicial</th>${accounts?'':'<th scope="col" class="money">Tasa anual</th>'}<th scope="col" class="money">Depreciación</th><th scope="col" class="money">Valor actual</th><th scope="col">Origen</th><th scope="col">Acciones</th></tr>`;
             const body=g.items.map(a=>{
                 const meta=[a.tipo,a.fecha,accounts?a.entidad:''].filter(Boolean).join(' · ');
                 if(accounts){
@@ -3798,9 +3821,9 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                 }
                 const d=a.deudaId?(state.balance.pasivos||[]).find(x=>x.id===a.deudaId):null,vA=valorActivo(a,corte),dep=depAcumulada(a,corte),plus=cents(vA-cents(a.costo-dep));
                 const origen=d?`<button type="button" class="annual-link" data-id="${esc(d.id)}" onclick="irPasivo(this.dataset.id)">Financiado con ${esc(d.nombre)} ›</button>`:a.cuentaId?'Pagado desde '+esc(nombreCuenta(a.cuentaId)):a.origen==='existente'?'Existente':'Al contado';
-                return `<tr data-foco="${esc(a.id)}" tabindex="-1" class="${focoFila(a.id)}"><td>${activoIdentidad(a.nombre,meta)}</td><td class="money">${rd(a.costo)}</td><td class="money">${rd(dep)}</td><td class="money font-black">${rd(vA)}${a.valoraciones?.length?`<p class="text-xs ${plus>=0?'text-emerald-700':'text-rose-600'}">${plus>=0?'Plusvalía':'Minusvalía'} ${rd(Math.abs(plus))}</p>`:''}</td><td class="text-xs">${origen}</td><td>${ACTIVO_REVALUABLES.includes(a.tipo)?activoBoton('Actualizar valor','abrirValoracion(this.dataset.id)',a.id):`<span class="text-xs text-slate-500">Deprecia ${pctTxt(a.tasa)} anual</span>`}</td></tr>`;
-            }).join('')||'<tr><td colspan="6" class="text-center py-8 text-slate-500">No hay registros en este grupo al corte.</td></tr>';
-            return {head,body,foot:`<tr class="act-directory-total"><td>Total del grupo</td><td class="money">${activoImporte(g.costo)}</td><td class="money">${activoImporte(g.dep)}</td><td class="money">${activoImporte(g.valor)}</td><td></td><td></td></tr>`};
+                return `<tr data-foco="${esc(a.id)}" tabindex="-1" class="${focoFila(a.id)}"><td>${activoIdentidad(a.nombre,meta)}</td><td class="money">${rd(a.costo)}</td><td class="money act-rate">${tasaActivoTxt(tasaActivo(a))}</td><td class="money">${rd(dep)}</td><td class="money font-black">${rd(vA)}${a.valoraciones?.length?`<p class="text-xs ${plus>=0?'text-emerald-700':'text-rose-600'}">${plus>=0?'Plusvalía':'Minusvalía'} ${rd(Math.abs(plus))}</p>`:''}</td><td class="text-xs">${origen}</td><td>${ACTIVO_REVALUABLES.includes(a.tipo)?activoBoton('Actualizar valor','abrirValoracion(this.dataset.id)',a.id):'—'}</td></tr>`;
+            }).join('')||`<tr><td colspan="${accounts?6:7}" class="text-center py-8 text-slate-500">No hay registros en este grupo al corte.</td></tr>`;
+            return {head,body,foot:`<tr class="act-directory-total"><td>Total del grupo</td><td class="money">${activoImporte(g.costo)}</td>${accounts?'':'<td class="money">—</td>'}<td class="money">${activoImporte(g.dep)}</td><td class="money">${activoImporte(g.valor)}</td><td></td><td></td></tr>`};
         }
         function renderActivos(){
             if(!$id('activos-body'))return;
@@ -3808,6 +3831,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             const productos=annualInventory([corte.slice(0,7)],corte).filter(x=>x.q!==0||x.a!==0||x.bad).sort((a,b)=>String(a.keys.at(-1)).localeCompare(String(b.keys.at(-1)),'es'));
             const grupos=datosDirectorioActivos(T,ls,ctas,productos),g=grupos.find(x=>x.nombre===AP.gAct);
             const tabla=g?tablaDetalleActivo(g,T):tablaGruposActivos(T,grupos);
+            $id('activos-indicadores').innerHTML=indicadoresActivos(T);
             $id('activos-corte').textContent='Al '+corte.split('-').reverse().join('/');
             $id('activos-titulo').textContent=g?g.nombre:'Grupos';
             $id('activos-volver').hidden=!g;
