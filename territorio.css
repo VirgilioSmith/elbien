@@ -117,3 +117,8 @@
 @media(max-width:1050px){.ter-local-grid{grid-template-columns:1fr}.ter-city-list{max-height:250px}.ter-city-row{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.ter-legend{gap:8px}.ter-legend-status{flex-basis:100%}.ter-local-grid{gap:8px}.ter-local-panel{padding:10px}.ter-city-panel,.ter-sector-panel{padding:8px}.ter-local-head h3{font-size:15px}}
 .ter-local-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ter-local-controls label{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:750;color:var(--mute)}.ter-local-controls .input-premium{width:auto!important;margin:0!important;padding:6px 9px!important;font-size:11px!important;min-height:30px}
+
+/* Mantiene el encabezado del desglose visible debajo de la cabecera fija. */
+.ter-local-panel{scroll-margin-top:100px}
+.ter-scale-bands>div{font-size:11px}.ter-scale-label{font-size:11px}.ter-scale-bands i{height:11px}
+@media(min-width:1051px){.ter-rank-list{max-height:430px}.ter-city-list{max-height:360px}}
