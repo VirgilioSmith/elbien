@@ -255,6 +255,13 @@ header.absolute{z-index:var(--z-header)}
 #modal-reporte-campana>.relative{background:#0f172a!important;color:#fff!important;border-color:#1e293b!important}
 #modal-reporte-campana h3,#modal-reporte-campana h4{color:inherit}
 #rep-ganancia-card{margin-top:2rem}
+#nav-tip{position:fixed;z-index:var(--z-toast);transform:translateY(-50%);background:var(--ink);color:var(--surface);font-size:var(--fs-sm);font-weight:800;padding:.35rem .7rem;border-radius:var(--r-sm);box-shadow:var(--sh-2);pointer-events:none;white-space:nowrap}
+#nav-tip[hidden]{display:none}
+@media (min-width:1024px){
+  .nav-collapsed #sidebar>div:last-child{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .nav-collapsed #sidebar>div:last-child .nav-theme{width:44px;height:44px;border:0;background:transparent;border-radius:50%}
+}
+@media (max-width:1023px){#sidebar{background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 #agenda-view-kanban.hidden,#agenda-view-timeline.hidden{display:none!important}
 #timeline-container>div>div:first-child{padding-right:1.25rem!important}
 #timeline-container>div>div:first-child>div.absolute{right:-4px!important;left:auto!important}
@@ -614,6 +621,7 @@ body{height:100vh;height:100dvh;width:100%}
         </nav>
 
         <div class="p-5 shrink-0 mt-auto border-t border-slate-100 relative z-10">
+            <button id="theme-toggle" onclick="toggleTheme()" class="hdr-btn nav-theme" aria-pressed="false" aria-label="Cambiar a modo oscuro"><i data-lucide="moon" class="w-[18px] h-[18px]"></i></button>
             <button onclick="restablecerDemo()" class="w-full flex items-center gap-4 bg-slate-50 hover:bg-slate-100 p-4 rounded-2xl border border-slate-200 transition-colors text-slate-600 hover:text-indigo-600">
                 <div class="w-10 h-10 rounded-[1rem] bg-amber-100 text-amber-700 flex items-center justify-center font-black border border-amber-200"><i data-lucide="flask-conical" class="w-5 h-5"></i></div>
                 <div class="flex-1 min-w-0 text-left"><p class="text-sm font-black truncate">Datos de demostración</p><p class="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-0.5">Toca para restablecer</p></div>
@@ -627,14 +635,14 @@ body{height:100vh;height:100dvh;width:100%}
         <header class="absolute top-0 lg:top-6 left-0 lg:left-6 right-0 lg:right-6 lg:ml-[340px] rounded-none lg:rounded-[2rem] bg-white/70 border-b lg:border border-white shadow-[0_4px_20px_rgba(0,0,0,0.02)] backdrop-blur-2xl h-20 flex items-center justify-between px-8 z-40">
             <div class="flex items-center gap-4">
                 <button onclick="toggleSidebar()" aria-label="Abrir menú de navegación" aria-controls="sidebar" aria-expanded="false" class="hdr-btn lg:hidden"><i data-lucide="menu" class="w-5 h-5"></i></button>
-                <button id="nav-collapse" onclick="toggleNavCollapse()" aria-label="Contraer menú lateral" aria-controls="sidebar" aria-pressed="false" title="Contraer menú lateral" class="hdr-btn hidden lg:inline-flex"><i data-lucide="panel-left" class="w-[18px] h-[18px]"></i></button>
+                
                 <div class="text-slate-800 flex items-center gap-3 min-w-0">
                     <span id="header-icon" class="text-indigo-600 hidden sm:block"><i data-lucide="activity" class="w-6 h-6"></i></span>
-                    <div class="min-w-0"><h1 id="page-title" class="font-black text-base lg:text-lg tracking-tight leading-tight truncate">Cargando...</h1><p id="page-sub" class="hidden sm:block text-xs font-semibold text-slate-500 leading-tight truncate"></p></div>
+                    <div class="min-w-0"><h1 id="page-title" class="font-black text-base lg:text-lg tracking-tight leading-tight truncate">Cargando...</h1></div>
                 </div>
             </div>
             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                <button id="theme-toggle" onclick="toggleTheme()" class="hdr-btn" aria-pressed="false" aria-label="Cambiar a modo oscuro"><i data-lucide="moon" class="w-[18px] h-[18px]"></i></button>
+                
                 <div class="flex items-center gap-2 bg-white rounded-xl px-3 py-1.5 border border-slate-200 shadow-sm cursor-pointer">
                     <i data-lucide="calendar" class="w-4 h-4 text-indigo-500"></i>
                     <select id="month-filter" onchange="handleMonthChange()" class="bg-transparent text-xs lg:text-sm font-bold text-slate-700 outline-none cursor-pointer border-none appearance-none pr-4">
@@ -3680,7 +3688,7 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => { if (!store.get('elbien_theme')) applyTheme(e.matches ? 'dark' : 'light', false); });
 
   /* ── Menú lateral colapsable (escritorio) ── */
-  window.toggleNavCollapse = () => { const c = document.body.classList.toggle('nav-collapsed'); store.set('elbien_nav', c ? '1' : '0'); const b = $q('#nav-collapse'); if (b) { b.setAttribute('aria-pressed', String(c)); b.setAttribute('aria-label', c ? 'Expandir menú lateral' : 'Contraer menú lateral'); b.title = b.getAttribute('aria-label'); } };
+  window.toggleNavCollapse = () => {}; /* El menú lateral es siempre compacto en escritorio. */
 
   /* ── Vistas de pantalla completa en escritorio: zonas de desplazamiento contextual ── */
   function groupNav() {
@@ -3692,10 +3700,10 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
         if (!g) { g = document.createElement('div'); g.className = 'nav-group'; nav.insertBefore(g, el); }
         g.appendChild(el);
         const sp = el.querySelector('span'); const t = sp ? sp.textContent.trim() : '';
-        if (t) { el.setAttribute('title', t); if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', t); }
+        if (t) { el.setAttribute('data-tip', t); if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', t); }
       }
     });
-    const d = $q('#sidebar>div:last-child button'); if (d) { d.setAttribute('title', 'Datos de demostración: restablecer'); d.setAttribute('aria-label', 'Restablecer datos de demostración'); }
+    const d = $q('#sidebar>div:last-child button[onclick^="restablecerDemo"]'); const th = $q('#theme-toggle'); if (th) th.setAttribute('data-tip', 'Modo claro / oscuro'); if (d) { d.setAttribute('data-tip', 'Datos de demostración'); d.setAttribute('aria-label', 'Restablecer datos de demostración'); }
   }
   function markLayout() {
     ['inventario', 'ventas', 'agenda', 'catalogo', 'finanzas', 'crm', 'campanas'].forEach(v => { const e = document.getElementById('view-' + v); if (e) e.classList.add('fit'); });
@@ -3779,18 +3787,28 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
 
   /* ── Cabecera única: título y subtítulo por módulo, con el mismo nombre que el menú ── */
   const HEAD = {
-    dashboard: ['Inteligencia financiera', 'Resultado del negocio por nicho, posición patrimonial y evolución anual'], metas: ['Metas', 'Objetivos de venta, avance y ritmo diario'],
+    dashboard: ['Inteligencia Financiera', 'Resultado del negocio por nicho, posición patrimonial y evolución anual'], metas: ['Metas', 'Objetivos de venta, avance y ritmo diario'],
     inventario: ['Inventario', 'Existencias, costos y movimientos por lote'], catalogo: ['Productos', 'Alta y consulta del catálogo · parte de Inventario'], activos: ['Activos', 'Lo que posees: efectivo, inventario, bienes, equipos e inversiones'],
     ventas: ['Terminal POS', 'Venta rápida, entregas y origen publicitario'], agenda: ['Agenda y logística', 'Entregas y seguimiento operativo'], crm: ['Clientes', 'Historial de compras e importe total por cliente'],
     proveedores: ['Proveedores', 'Cuánto gastas en cada proveedor'], campanas: ['Marketing y ROI', 'Campañas, subcampañas, inversión y retorno'], gastos: ['Distribución de Ingresos', 'Egresos por categoría, concepto y mes'], finanzas: ['Egresos', 'Compras de inventario y gastos operativos'], pasivos: ['Pasivos', 'Lo que debes: préstamos, tarjetas, financiamientos y obligaciones']
   };
-  function setHeader(v) { const h = HEAD[v]; if (!h) return; const t = $q('#page-title'), s = $q('#page-sub'); if (t) t.textContent = h[0]; if (s) s.textContent = h[1]; document.title = h[0] + ' · El Bien.'; }
+  function setHeader(v) { const h = HEAD[v]; if (!h) return; const t = $q('#page-title'), s = $q('#page-sub'); if (t) t.textContent = h[0]; document.title = h[0] + ' · El Bien.'; }
   if (typeof window.navigate === 'function') { const _n = window.navigate; window.navigate = function (v) { const act = $q('.view-section.active'); if (!act || act.id !== 'view-' + v) { const d = new Date(), mes = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), sel = $q('#month-filter'); if (typeof periodo !== 'undefined' && periodo !== mes) { periodo = mes; if (sel) sel.value = mes; } } const r = _n.apply(this, arguments); setHeader(v); return r; }; }
 
+
+  (function () {
+    const tip = document.createElement('div'); tip.id = 'nav-tip'; tip.setAttribute('role', 'tooltip'); tip.hidden = true; document.body.appendChild(tip);
+    const show = el => { if (!document.body.classList.contains('nav-collapsed') || innerWidth < 1024) return; const t = el.getAttribute('data-tip'); if (!t) return; tip.textContent = t; tip.hidden = false; const r = el.getBoundingClientRect(); tip.style.left = (r.right + 10) + 'px'; tip.style.top = (r.top + r.height / 2) + 'px'; };
+    const hide = () => { tip.hidden = true; };
+    const sb = document.getElementById('sidebar'); if (!sb) return;
+    sb.addEventListener('mouseover', e => { const el = e.target.closest('[data-tip]'); el ? show(el) : hide(); });
+    sb.addEventListener('mouseleave', hide); sb.addEventListener('focusin', e => { const el = e.target.closest('[data-tip]'); el ? show(el) : hide(); }); sb.addEventListener('focusout', hide);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+  })();
   /* ── Arranque ── */
   document.addEventListener('DOMContentLoaded', () => {
     groupNav(); markLayout(); setHeader(($q('.view-section.active') || {id: 'view-dashboard'}).id.replace('view-', '')); applyTheme(root.dataset.theme || 'light', false);
-    if (store.get('elbien_nav') === '1' && innerWidth >= 1024) window.toggleNavCollapse();
+    document.body.classList.add('nav-collapsed');
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     addEventListener('resize', schedule, { passive: true }); schedule(); setTimeout(schedule, 300);
   });
