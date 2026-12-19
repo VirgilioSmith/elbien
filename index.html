@@ -1075,6 +1075,62 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
   #view-dashboard .home-kpi-value{font-size:clamp(1.35rem,7.8cqi,1.85rem)!important}
 }
 </style>
+<style>
+/* Navegación fija con nombres, conservando los grupos y el estilo de cápsulas. */
+@media(min-width:1024px){
+ body.nav-collapsed{--nav-w:184px}
+ body.nav-collapsed #sidebar nav{align-items:stretch;padding:0 1px!important;gap:7px!important}
+ body.nav-collapsed #sidebar .nav-group{width:100%;align-items:stretch;padding:5px 6px!important;border-radius:16px;gap:2px}
+ body.nav-collapsed #sidebar nav button{width:100%!important;justify-content:flex-start!important;gap:8px!important;padding:5px 9px!important;border-radius:10px!important;min-height:34px!important;height:auto!important;text-align:left}
+ body.nav-collapsed #sidebar nav button .nav-bg{border-radius:10px!important}
+ body.nav-collapsed #sidebar nav button>span{display:block!important;font-size:11px;line-height:1.2;white-space:normal;min-width:0;font-weight:750}
+ body.nav-collapsed #sidebar nav button>svg{width:18px;height:18px;flex-shrink:0}
+ body.nav-collapsed #sidebar>div:last-child{width:100%;border-radius:16px;flex-direction:row;justify-content:center;gap:12px}
+ @media(max-width:1180px){body.nav-collapsed{--nav-w:164px}body.nav-collapsed #sidebar nav button{padding-inline:6px!important;gap:6px!important}}
+}
+/* Seis KPI con foco en el importe, y una sola comparación. */
+#view-dashboard .home-kpi{gap:7px;padding:16px 18px;min-height:108px}
+#view-dashboard #dash-kpis .home-kpi-value,#view-dashboard .home-kpi-value,#view-dashboard .home-pat .home-kpi-value{font-size:clamp(1.4rem,9.2cqi,2.45rem)!important;letter-spacing:-.045em;line-height:1.12}
+#view-dashboard .home-variation{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0;font-size:var(--fs-xs);font-weight:650;line-height:1.25;color:var(--mute)}
+#view-dashboard .home-var-value{font-size:var(--fs-sm);font-weight:850;display:inline-flex;padding:3px 7px;border-radius:6px;white-space:nowrap;background:var(--surface-3);color:var(--mute)}
+#view-dashboard .home-var-value.up{color:var(--pos);background:var(--pos-soft)}
+#view-dashboard .home-var-value.down{color:var(--neg);background:var(--neg-soft)}
+#view-dashboard #kpi-neto-card:not([data-resultado=neutro]) .home-variation{color:#eeeaff}
+#view-dashboard #kpi-neto-card:not([data-resultado=neutro]) .home-var-value{background:#ffffff26;color:#fff}
+#view-dashboard #kpi-neto-card:not([data-resultado=neutro]) .home-var-value.up{background:#d1fae5;color:#065f46}
+#view-dashboard #kpi-neto-card:not([data-resultado=neutro]) .home-var-value.down{background:#ffe4e6;color:#9f1239}
+#view-dashboard #tn-wrap .tn-qty td,#view-dashboard #tn-wrap .tn-qty th{vertical-align:middle}
+.balance-simple{min-width:0;color:var(--ink)}
+.balance-simple-main,.balance-simple-extra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0}
+.balance-simple-main.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.balance-simple-metric{padding:12px 15px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);min-width:0}
+.balance-simple-metric dt{font-size:var(--fs-xs);color:var(--mute);font-weight:750}
+.balance-simple-metric dd{margin:3px 0 0;font-weight:850;font-size:clamp(1.25rem,2.15vw,2.1rem);line-height:1.15;letter-spacing:-.035em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.balance-simple-metric.primary{border-color:var(--brand-line);background:var(--brand-soft)}
+.balance-simple-metric.attention dd{color:var(--warn)}
+.balance-simple-details{padding:7px 11px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);margin-top:7px;font-size:var(--fs-xs);max-height:32vh;overflow:auto}
+.balance-simple-details summary,.balance-rules summary{cursor:pointer;font-weight:750;color:var(--brand-ink)}
+.balance-simple-extra{grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:6px;margin-top:9px}
+.balance-simple-extra .balance-simple-metric{padding:8px 10px}
+.balance-simple-extra .balance-simple-metric dd{font-size:var(--fs-lg)}
+.balance-simple-context{font-size:var(--fs-xs);color:var(--mute);margin:9px 0}
+.balance-simple-alert{font-size:var(--fs-xs);font-weight:750;color:var(--warn);margin:5px 0;padding:5px 9px;background:var(--warn-soft);border-radius:var(--r-sm)}
+.balance-rules{font-size:var(--fs-xs);padding:7px 12px;border-top:1px solid var(--line);flex-shrink:0}
+.balance-rules p{max-height:80px;overflow:auto;margin:5px 0 0}
+#view-pasivos #pasivos-kpis{display:flex!important;align-items:stretch;gap:6px!important;overflow-x:auto!important;padding:6px 8px!important;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);max-height:none!important}
+#view-pasivos #pasivos-kpis .pas-category-button{display:flex;flex:1 0 auto;flex-direction:column;align-items:flex-start;gap:2px;min-height:34px!important;padding:5px 9px!important;box-shadow:none;white-space:normal;text-align:left;font-size:var(--fs-xs)}
+#view-pasivos #pasivos-kpis .pas-category-button small{font-size:11px;font-variant-numeric:tabular-nums;color:var(--mute)}
+#view-pasivos #pasivos-kpis .pas-category-button[aria-pressed=true]{background:var(--brand-solid);color:#fff;border-color:var(--brand-solid)}
+#view-pasivos #pasivos-kpis .pas-category-button[aria-pressed=true] small{color:#fff}
+.inv-quick-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.inv-quick-filters label:first-child{flex:1 1 230px;max-width:360px}
+.inv-quick-filters label:nth-child(2){flex:0 1 180px}
+.inv-quick-filters .input-premium{min-height:34px!important;padding:6px 10px!important;font-size:var(--fs-sm)!important}
+#inv-result-count{font-size:var(--fs-xs);font-weight:700;color:var(--mute)}
+#pos-procesar:disabled{opacity:1!important;background:#334155!important;color:#cbd5e1!important;box-shadow:none!important;border:1px solid #64748b!important;cursor:not-allowed!important;transform:none!important}
+#pos-procesar:disabled svg{opacity:.65}
+@media(max-width:767px){.balance-simple-main,.balance-simple-main.four{grid-template-columns:repeat(2,minmax(0,1fr))}.balance-simple-main .primary{grid-column:1/-1}#view-dashboard .home-kpi{min-height:90px;padding:13px}}
+</style>
 <style>#view-territorio .ter-top h2{position:static!important;width:auto!important;height:auto!important;padding:0!important;margin:0!important;clip:auto!important;overflow:visible!important;white-space:normal!important;border:0!important}</style>
 </head>
 <body class="h-screen w-screen relative selection:bg-indigo-200 antialiased flex text-slate-800">
@@ -1121,14 +1177,15 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                 <span class="relative z-10">Metas</span>
             </button>
 
-            <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-4 mb-1 px-3">📦 Activos y Catálogo</div>
+            <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-4 mb-1 px-3">Activos y pasivos</div>
+            <button onclick="navigate('pasivos')" id="nav-pasivos" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-black transition-all duration-300 relative group text-slate-500 hover:text-slate-900 hover:bg-slate-50"><div class="nav-bg absolute inset-0 bg-slate-900 rounded-2xl shadow-lg shadow-slate-900/20 -z-10 transition-all duration-300 opacity-0 scale-95"></div><i data-lucide="credit-card" class="relative z-10 w-5 h-5 transition-transform duration-300 group-hover:text-indigo-500"></i><span class="relative z-10">Pasivos</span></button>
+            <button onclick="navigate('activos')" id="nav-activos" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-black transition-all duration-300 relative group text-slate-500 hover:text-slate-900 hover:bg-slate-50"><div class="nav-bg absolute inset-0 bg-slate-900 rounded-2xl shadow-lg shadow-slate-900/20 -z-10 transition-all duration-300 opacity-0 scale-95"></div><i data-lucide="building-2" class="relative z-10 w-5 h-5 transition-transform duration-300 group-hover:text-indigo-500"></i><span class="relative z-10">Activos</span></button>
+<div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-4 mb-1 px-3">🔄 Operaciones & CRM</div>
             <button onclick="navigate('inventario')" id="nav-inventario" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-black transition-all duration-300 relative group text-slate-500 hover:text-slate-900 hover:bg-slate-50">
                 <div class="nav-bg absolute inset-0 bg-slate-900 rounded-2xl shadow-lg shadow-slate-900/20 -z-10 transition-all duration-300 opacity-0 scale-95"></div>
                 <i data-lucide="layers" class="relative z-10 w-5 h-5 transition-transform duration-300 group-hover:scale-110 group-hover:text-indigo-500"></i>
                 <span class="relative z-10">Inventario</span>
             </button>
-            <button onclick="navigate('activos')" id="nav-activos" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-black transition-all duration-300 relative group text-slate-500 hover:text-slate-900 hover:bg-slate-50"><div class="nav-bg absolute inset-0 bg-slate-900 rounded-2xl shadow-lg shadow-slate-900/20 -z-10 transition-all duration-300 opacity-0 scale-95"></div><i data-lucide="building-2" class="relative z-10 w-5 h-5 transition-transform duration-300 group-hover:text-indigo-500"></i><span class="relative z-10">Activos</span></button>
-<div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-4 mb-1 px-3">🔄 Operaciones & CRM</div>
             <button onclick="navigate('ventas')" id="nav-ventas" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-black transition-all duration-300 relative group text-slate-500 hover:text-slate-900 hover:bg-slate-50">
                 <div class="nav-bg absolute inset-0 bg-slate-900 rounded-2xl shadow-lg shadow-slate-900/20 -z-10 transition-all duration-300 opacity-0 scale-95"></div>
                 <i data-lucide="shopping-cart" class="relative z-10 w-5 h-5 transition-transform duration-300 group-hover:scale-110 group-hover:text-indigo-500"></i>
@@ -1163,7 +1220,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                 <i data-lucide="pie-chart" class="relative z-10 w-5 h-5 transition-transform duration-300 group-hover:scale-110 group-hover:text-indigo-500"></i>
                 <span class="relative z-10">Distribución de Egresos</span>
             </button>
-            <button onclick="navigate('pasivos')" id="nav-pasivos" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-black transition-all duration-300 relative group text-slate-500 hover:text-slate-900 hover:bg-slate-50"><div class="nav-bg absolute inset-0 bg-slate-900 rounded-2xl shadow-lg shadow-slate-900/20 -z-10 transition-all duration-300 opacity-0 scale-95"></div><i data-lucide="credit-card" class="relative z-10 w-5 h-5 transition-transform duration-300 group-hover:text-indigo-500"></i><span class="relative z-10">Pasivos</span></button>
+            
         </nav>
 
         <div class="p-5 shrink-0 mt-auto border-t border-slate-100 relative z-10">
@@ -1211,27 +1268,17 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                         <article class="home-kpi home-income">
                             <p class="home-kpi-label"><i data-lucide="trending-up" aria-hidden="true"></i>Ingresos</p>
                             <h4 id="kpi-ingresos" class="home-kpi-value">RD$ 0.00</h4>
-                            <dl id="kpi-ingresos-sub" class="home-kpi-details home-details-three">
-                                <div><dt>Ventas</dt><dd id="home-ventas">0</dd></div>
-                                <div><dt>Unidades</dt><dd id="home-unidades">0</dd></div>
-                                <div><dt>Ticket promedio</dt><dd id="home-ticket">—</dd></div>
-                            </dl>
+                            <p id="kpi-ingresos-sub" class="home-variation"></p>
                         </article>
                         <article class="home-kpi home-expense">
                             <p class="home-kpi-label"><i data-lucide="trending-down" aria-hidden="true"></i>Egresos</p>
                             <h4 id="kpi-egresos" class="home-kpi-value">RD$ 0.00</h4>
-                            <dl id="kpi-egresos-sub" class="home-kpi-details home-details-two">
-                                <div><dt>Costo de mercancía</dt><dd id="home-costo">RD$ 0.00</dd></div>
-                                <div><dt>Gastos</dt><dd id="home-gastos">RD$ 0.00</dd></div>
-                            </dl>
+                            <p id="kpi-egresos-sub" class="home-variation"></p>
                         </article>
                         <article id="kpi-neto-card" class="home-kpi home-net">
                             <p class="home-kpi-label"><i data-lucide="gem" aria-hidden="true"></i>Neto</p>
                             <h4 id="kpi-neto" class="home-kpi-value">RD$ 0.00</h4>
-                            <div class="home-kpi-details home-margin">
-                                <dl><div><dt>Margen neto</dt><dd id="kpi-neto-sub">—</dd></div></dl>
-                                <div id="home-margin-track" class="home-margin-track" aria-hidden="true" hidden><span id="home-margin-fill"></span></div>
-                            </div>
+                            <p id="kpi-neto-sub" class="home-variation"></p>
                         </article>
                     </div>
                     <div id="dash-posicion"></div>
@@ -1263,6 +1310,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                     <!-- Filtros Dinámicos Multi-Nicho -->
                     <div class="inv-bar">
                         <div class="flex flex-col gap-3 min-w-0 flex-1">
+                            <div class="inv-quick-filters"><label><span class="sr-only">Buscar producto</span><input id="inv-search" type="search" class="input-premium" placeholder="Buscar producto o referencia" oninput="renderInventario()" autocomplete="off"></label><label><span class="sr-only">Estado del stock</span><select id="inv-stock-status" class="input-premium" onchange="renderInventario()"><option value="">Todo el stock</option><option value="available">Disponible</option><option value="low">Stock bajo</option><option value="empty">Sin stock disponible</option><option value="restricted">Con stock no vendible</option></select></label><span id="inv-result-count" role="status"></span></div>
                             <div class="flex items-center gap-3 flex-wrap" id="inv-macrocategoria-filters"></div>
                             <div class="flex items-center gap-3 flex-wrap pt-4 border-t border-slate-100 hidden" id="inv-categoria-filters-container"><div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-2">Categoría:</div><div class="flex items-center gap-2 flex-wrap" id="inv-categoria-filters"></div></div>
                             <div class="flex items-center gap-3 flex-wrap pt-4 border-t border-slate-100 hidden" id="inv-macronicho-filters-container"><div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-2">Macronicho:</div><div class="flex items-center gap-2 flex-wrap" id="inv-macronicho-filters"></div></div>
@@ -1807,7 +1855,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/60 pb-4"><div><h2 class="text-3xl font-black tracking-tight text-slate-900">Activos</h2><p class="text-slate-500 font-bold text-sm mt-1">Lo que posees: efectivo y cuentas, inventario, bienes y propiedades, equipos e inversiones, con su valor actual y depreciación.</p></div><div class="flex gap-2 flex-wrap"><button type="button" class="secondary-action" onclick="navigate('inventario')">Inventario</button><button type="button" class="secondary-action" onclick="abrirCuenta()">+ Cuenta</button><button type="button" class="bg-slate-900 text-white font-black text-sm px-5 py-3 rounded-xl" onclick="abrirActivo()">+ Registrar activo</button></div></div>
                     <div id="activos-posicion"></div>
                     <div id="activos-kpis" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3"></div>
-                    <section class="bg-white/90 rounded-[2.5rem] shadow-sm border border-white p-6 md:p-8"><div class="flex items-center justify-between gap-3 flex-wrap mb-4"><h3 id="activos-titulo" class="font-black text-xl text-slate-800">Detalle por categoría</h3><span id="activos-corte" class="text-sm font-bold text-slate-500"></span></div><div class="overflow-auto custom-scrollbar"><table class="w-full refine-table text-left whitespace-nowrap"><thead><tr><th>Activo / cuenta</th><th>Tipo</th><th>Fecha</th><th class="money">Costo / saldo inicial</th><th class="money">Depreciación</th><th class="money">Valor actual</th><th>Origen</th><th>Acciones</th></tr></thead><tbody id="activos-body"></tbody></table></div><p class="text-xs text-slate-500 mt-4">Depreciación lineal sobre el costo, proporcional a días de uso (base 365), sin valor residual. Inmuebles e inversiones pueden actualizarse a su valor de mercado; la plusvalía o minusvalía no es ingreso ni gasto hasta venderse. El efectivo cambia con los movimientos que registres y con los pagos y compras hechos desde cada cuenta.</p></section>
+                    <section class="bg-white/90 rounded-[2.5rem] shadow-sm border border-white p-6 md:p-8"><div class="flex items-center justify-between gap-3 flex-wrap mb-4"><h3 id="activos-titulo" class="font-black text-xl text-slate-800">Detalle por categoría</h3><span id="activos-corte" class="text-sm font-bold text-slate-500"></span></div><div class="overflow-auto custom-scrollbar"><table class="w-full refine-table text-left whitespace-nowrap"><thead><tr><th>Activo / cuenta</th><th>Tipo</th><th>Fecha</th><th class="money">Costo / saldo inicial</th><th class="money">Depreciación</th><th class="money">Valor actual</th><th>Origen</th><th>Acciones</th></tr></thead><tbody id="activos-body"></tbody></table></div><details class="balance-rules"><summary>Reglas de valoración y depreciación</summary><p class="text-xs text-slate-500">Depreciación lineal sobre el costo, proporcional a días de uso (base 365), sin valor residual. Inmuebles e inversiones pueden actualizarse a su valor de mercado; la plusvalía o minusvalía no es ingreso ni gasto hasta venderse. El efectivo cambia con los movimientos que registres y con los pagos y compras hechos desde cada cuenta.</p></details></section>
                 </div>
             </div>
             <div id="view-proveedores" class="view-section">
@@ -2926,6 +2974,29 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
         const nivelActual=()=>Comercial.levels[segPath.length]||'producto';
         const opexDelNodo=eg=>!segPath.length?eg:eg.filter(e=>Comercial.prefix(Comercial.pathOf(e),segPath));
 
+        function dashboardComparison(month,today){
+            if(month==='ALL'||!/^\d{4}-\d{2}$/.test(month)||month>today.slice(0,7))return null;
+            const [y,n]=month.split('-').map(Number), prev=new Date(Date.UTC(y,n-2,1)).toISOString().slice(0,7);
+            const last=new Date(Date.UTC(y,n-1,0)).getUTCDate(),partial=month===today.slice(0,7);
+            const day=partial?Math.min(Number(today.slice(8,10)),last):last, close=prev+'-'+String(last).padStart(2,'0'), cutoff=prev+'-'+String(day).padStart(2,'0');
+            const short=MESES[Number(prev.slice(5,7))-1].slice(0,3)+'. '+prev.slice(2,4);
+            return {month:prev,cutoff,close,flowLabel:partial?'vs 1–'+day+' '+short:'vs '+short,stockLabel:'vs cierre '+short};
+        }
+        function dashboardVariation(current,previous,label,reverse=false){
+            const valid=Number.isFinite(current)&&Number.isFinite(previous)&&Math.abs(previous)>.00001;
+            const change=valid?100*(current-previous)/Math.abs(previous):NaN;
+            const text=valid?(change>0.049?'+':change<-.049?'−':'')+pctTxt(Math.abs(change)):'—';
+            const cls=!valid||Math.abs(change)<.05?'flat':(change>0)!==reverse?'up':'down';
+            const tip=valid?'Variación porcentual sobre el valor absoluto de la base anterior. Base: '+rd(previous):'Sin base anterior distinta de cero o período no comparable.';
+            return `<span class="home-var-value ${cls}" title="${esc(tip)}">${esc(text)}</span><span class="home-var-period">${esc(label||'Sin comparación mensual')}</span>`;
+        }
+        function dashboardPriorResult(cmp){
+            if(!cmp)return null;
+            const inRange=x=>String(x.fecha||'').slice(0,10)>=cmp.month+'-01'&&String(x.fecha||'').slice(0,10)<=cmp.cutoff;
+            const vs=filterVentasByHierarchy(state.ventas.filter(inRange)), ex=opexDelNodo([...state.egresos,...depreciacionesResultado(cmp.cutoff)].filter(x=>inRange(x)&&esEgresoResultado(x)));
+            const ing=sumBy(vs,v=>v.total), egr=sumBy(vs,v=>v.costo_fifo)+sumBy(ex,e=>e.monto);
+            return {ing,egr,neto:ing-egr};
+        }
         function renderDashboard() {
             if (!$id('kpi-ingresos')) return;
             const vRaw = getFilteredData(state.ventas, 'fecha');
@@ -2937,19 +3008,14 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             const opexAll = getFilteredData([...state.egresos,...depreciacionesResultado(hoyISO())], 'fecha').filter(esEgresoResultado);
             const opex = sumBy(opexDelNodo(opexAll), e => e.monto);
             const ing = sumBy(vnt, v => v.total), costo = sumBy(vnt, v => v.costo_fifo), egresos = costo + opex, neto = ing - egresos;
+            const cmp=dashboardComparison(periodo,hoyISO()), prior=dashboardPriorResult(cmp);
             $id('kpi-ingresos').innerText = rd(ing);
-            $id('home-ventas').textContent = vnt.length.toLocaleString('es-DO');
-            $id('home-unidades').textContent = sumBy(vnt,v=>sumBy(v.detalle||[],d=>d.cantidad)).toLocaleString('es-DO');
-            $id('home-ticket').textContent = vnt.length ? rd(ing / vnt.length) : '—';
+            $id('kpi-ingresos-sub').innerHTML=dashboardVariation(ing,prior?.ing,cmp?.flowLabel);
             $id('kpi-egresos').innerText = rd(egresos);
-            $id('home-costo').textContent = rd(costo);
-            $id('home-gastos').textContent = rd(opex);
+            $id('kpi-egresos-sub').innerHTML=dashboardVariation(egresos,prior?.egr,cmp?.flowLabel,true);
             $id('kpi-neto').innerText = rd(neto);
-            const margin = ing>0 ? 100*neto/ing : NaN;
-            $id('kpi-neto-sub').textContent = Number.isFinite(margin) ? pctTxt(margin) : '—';
-            const card=$id('kpi-neto-card');card.dataset.resultado=neto<0?'negativo':neto>0?'positivo':'neutro';
-            const track=$id('home-margin-track');track.hidden=!Number.isFinite(margin)||margin<0||margin>100;
-            $id('home-margin-fill').style.width=(track.hidden?0:margin)+'%';
+            $id('kpi-neto-sub').innerHTML=dashboardVariation(neto,prior?.neto,cmp?.flowLabel);
+            $id('kpi-neto-card').dataset.resultado=neto<0?'negativo':neto>0?'positivo':'neutro';
             renderTablaNiveles(vRaw, opexAll);
             renderAnnual();
         }
@@ -3052,18 +3118,18 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
         function renderTablaNiveles(vRaw, opexAll) {
             const nivel=nivelActual(), nombres={...Object.fromEntries(Comercial.levels.map((k,i)=>[k,Comercial.labels[i]])),producto:'Producto'};
             const cols = new Map(), productNames=Comercial.productLabels(state.catalogo);
-            const col = (k, real = true, label = k) => { const key=Comercial.encode([real,k]);if(!cols.has(key))cols.set(key,{k,label,ing:0,cost:0,opex:0,qty:0,real});return cols.get(key); };
+            const col = (k, real = true, label = k) => { const key=Comercial.encode([real,k]);if(!cols.has(key))cols.set(key,{k,label,ing:0,cost:0,opex:0,qty:0,sales:new Set(),real});return cols.get(key); };
             // Producto se identifica por ID; los gastos compartidos nunca se mezclan con etiquetas reales.
             state.catalogo.filter(enNodo).forEach(p => nivel==='producto'?col(p.id,true,productNames.get(p.id)||p.nombre):col(Comercial.full(p)[segPath.length]||'Sin clasificar'));
             vRaw.forEach(v => (v.detalle || []).forEach(d => {
                 const p = prodDe(d.productoId); if (!enNodo(p)) return;
                 const c = nivel==='producto'?col(d.productoId||d.nombre,true,productNames.get(d.productoId)||p.nombre||d.nombre||'Sin producto'):col(Comercial.full(p)[segPath.length]||'Sin clasificar');
-                c.ing += (d.cantidad || 0) * (d.precio || 0); c.cost += d.costo_fifo || 0; c.qty += d.cantidad || 0;
+                c.ing += (d.cantidad || 0) * (d.precio || 0); c.cost += d.costo_fifo || 0; c.qty += d.cantidad || 0; c.sales.add(v.id||v);
             }));
             // Atribuir cada gasto una sola vez al nivel comercial donde fue registrado.
             if(!segPath.length){
                 const extraI=sumBy(vRaw,v=>v.total-sumBy(v.detalle||[],d=>d.cantidad*d.precio)),extraC=sumBy(vRaw,v=>v.costo_fifo-sumBy(v.detalle||[],d=>d.costo_fifo||0));
-                if(Math.abs(extraI)>.001||Math.abs(extraC)>.001){const e=col('General (compartido)',false);e.ing+=extraI;e.cost+=extraC;}
+                if(Math.abs(extraI)>.001||Math.abs(extraC)>.001||vRaw.some(v=>!(v.detalle||[]).length)){const e=col('General (compartido)',false);e.ing+=extraI;e.cost+=extraC;vRaw.filter(v=>!(v.detalle||[]).length).forEach(v=>e.sales.add(v.id||v));}
             }
             opexDelNodo(opexAll).forEach(e=>{const path=Comercial.pathOf(e);
                 const next=path[segPath.length];
@@ -3072,7 +3138,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             });
             const rows = [...cols.values()].map(c=>({...c,egr:c.cost+c.opex,neto:c.ing-c.cost-c.opex}));
             rows.sort((a, b) => (a.real === b.real ? b.ing - a.ing || String(a.label).localeCompare(String(b.label), 'es') : (a.real ? -1 : 1)));
-            const T = { ing: sumBy(rows, r => r.ing), egr: sumBy(rows, r => r.egr), qty: sumBy(rows, r => r.qty) }; T.neto = T.ing - T.egr;
+            const T = { ing: sumBy(rows, r => r.ing), egr: sumBy(rows, r => r.egr), qty: sumBy(rows, r => r.qty), sales:new Set(filterVentasByHierarchy(vRaw).map(v=>v.id||v)).size }; T.neto = T.ing - T.egr;
             const migas=[['Todo el negocio'],...segPath.map(v=>[v])];
             $id('tn-titulo').innerText = 'Resultado por ' + nombres[nivel];
             $id('tn-migas').innerHTML = migas.map(([t], i) => (i ? '<span class="text-slate-300">›</span>' : '') + (i < migas.length - 1 ? `<button type="button" data-miga="${i}" class="text-indigo-600 hover:underline">${esc(t)}</button>` : `<span class="text-slate-700">${esc(t)}</span>`)).join('');
@@ -3088,7 +3154,8 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                 <tr><th scope="row" class="sticky left-0 z-10 bg-white px-4 py-3.5 text-left font-black text-slate-700">Egresos</th>${rows.map(r => money(r.egr)).join('')}<td class="${cell} font-black bg-slate-50">${formatMoney(T.egr)}</td></tr>
                 <tr class="tn-neto border-t-2 border-slate-200"><th scope="row" class="sticky left-0 z-10 bg-white px-4 py-3.5 text-left font-black text-slate-900">Neto</th>${rows.map(r => `<td class="${cell} font-black ${r.neto < 0 ? 'text-rose-600' : 'text-slate-900'}">${formatMoney(r.neto)}</td>`).join('')}<td class="${cell} font-black bg-slate-50 ${T.neto < 0 ? 'text-rose-600' : ''}">${formatMoney(T.neto)}</td></tr>
 
-                <tr class="tn-qty"><th scope="row" class="sticky left-0 z-10 bg-white px-4 py-3.5 text-left font-black text-slate-700">Cantidad</th>${rows.map(r => `<td class="${cell}">${r.qty.toLocaleString('es-DO')}${T.qty > 0 && r.qty > 0 ? `<span class="block text-[11px] font-semibold text-slate-400">${pctTxt(100 * r.qty / T.qty)} de las unidades</span>` : ''}</td>`).join('')}<td class="${cell} font-black bg-slate-50">${T.qty.toLocaleString('es-DO')}</td></tr>
+                <tr class="tn-qty"><th scope="row" class="sticky left-0 z-10 bg-white px-4 py-3.5 text-left font-black text-slate-700">Unidades</th>${rows.map(r => `<td class="${cell}">${r.qty.toLocaleString('es-DO')}</td>`).join('')}<td class="${cell} font-black bg-slate-50">${T.qty.toLocaleString('es-DO')}</td></tr>
+                <tr><th scope="row" class="sticky left-0 z-10 bg-white px-4 py-3.5 text-left font-black text-slate-700" title="Ventas únicas por segmento; un pedido en varios segmentos cuenta una sola vez en el total.">Ventas</th>${rows.map(r=>`<td class="${cell}">${r.sales.size.toLocaleString('es-DO')}</td>`).join('')}<td class="${cell} font-black bg-slate-50">${T.sales.toLocaleString('es-DO')}</td></tr>
 
                 <tr><th scope="row" class="sticky left-0 z-10 bg-white px-4 py-3.5 text-left font-black text-slate-700">Margen</th>${rows.map(r => `<td class="${cell} text-slate-500">${r.ing > 0 ? pctTxt(100 * r.neto / r.ing) : '—'}</td>`).join('')}<td class="${cell} bg-slate-50 text-slate-600 font-bold">${T.ing > 0 ? pctTxt(100 * T.neto / T.ing) : '—'}</td></tr>
                 <tr><th scope="row" class="sticky left-0 z-10 bg-white px-4 py-3.5 text-left font-black text-slate-700">Participación</th>${rows.map(r => { const p = T.ing > 0 ? 100 * r.ing / T.ing : 0; return `<td class="px-4 py-3.5"><div class="flex items-center justify-end gap-2"><div class="w-14 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-600 rounded-full" style="width:${Math.min(100, p)}%"></div></div><span class="text-slate-500 tabular-nums w-12 text-right">${pctTxt(p)}</span></div></td>`; }).join('')}<td class="${cell} bg-slate-50 rounded-b-xl font-black">${T.ing > 0 ? '100%' : '—'}</td></tr>
@@ -3315,6 +3382,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
         let invPath=[];
         const chip=(txt,activo,fn,arg)=>`<button type="button" onclick="${fn}(this.dataset.v)" data-v="${esc(arg)}" aria-pressed="${activo}" class="px-4 py-2 rounded-xl text-xs font-black transition-colors ${activo?'bg-slate-900 text-white':'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">${esc(txt)}</button>`;
         function setInvPath(v){invPath=Comercial.decode(v);renderInventario();}
+        const invNorm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
         function renderInventario(){
             if(!$id('inventario-body'))return;
             const ids=['inv-macrocategoria-filters','inv-categoria-filters','inv-macronicho-filters','inv-nivel3-filters','inv-nivel4-filters'];
@@ -3324,7 +3392,9 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                 if(i)$id(id+'-container').classList.toggle('hidden',!visible||!vals.length);
                 $id(id).innerHTML=(i===0?'<span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Macrocategoría:</span>':'')+chip('Todos',invPath.length===i,'setInvPath',Comercial.encode(parent))+vals.map(v=>chip(v,invPath[i]===v,'setInvPath',Comercial.encode([...parent,v]))).join('');
             });
-            const lista=state.catalogo.filter(p=>Comercial.prefix(Comercial.full(p),invPath)).sort((a,b)=>ruta(a).localeCompare(ruta(b),'es')||a.nombre.localeCompare(b.nombre,'es'));
+            const query=invNorm($id('inv-search')?.value.trim()),stockStatus=$id('inv-stock-status')?.value||'';
+            const lista=state.catalogo.filter(p=>{if(!Comercial.prefix(Comercial.full(p),invPath))return false;if(query&&![p.nombre,p.id,ruta(p)].some(v=>invNorm(v).includes(query)))return false;const physical=stockDe(p.id),available=stockDisponible(p.id);return !stockStatus||(stockStatus==='available'&&available>0)||(stockStatus==='low'&&physical<=10)||(stockStatus==='empty'&&available<=0)||(stockStatus==='restricted'&&physical>available);}).sort((a,b)=>ruta(a).localeCompare(ruta(b),'es')||a.nombre.localeCompare(b.nombre,'es'));
+            if($id('inv-result-count'))$id('inv-result-count').textContent=lista.length+' de '+state.catalogo.length+' productos';
             const unidades = sumBy(lista, p => stockDe(p.id)), inversion = sumBy(lista, p => stockDe(p.id) * costoPromedio(p.id)), potencial = sumBy(lista, p => stockDe(p.id) * p.precio);
             $id('inv-kpi-prods').innerText = unidades.toLocaleString('es-DO'); $id('inv-kpi-costo').innerText = rd(inversion); $id('inv-kpi-cpp').innerText = unidades ? rd(inversion / unidades) : 'RD$ 0.00'; $id('inv-kpi-potencial').innerText = rd(potencial);
             $id('inventario-body').innerHTML = lista.length ? lista.map(p => { const st = stockDe(p.id); return `<tr class="hover:bg-slate-50/60"><td class="px-6 py-4"><p class="font-black text-slate-800">${esc(p.nombre)}</p><p class="text-[11px] font-bold text-slate-400">${esc(p.id)}</p></td><td class="px-4 py-4 text-sm font-bold text-slate-500">${esc(ruta(p))}</td><td class="px-4 py-4 text-right whitespace-nowrap"><span class="font-black ${st <= 10 ? 'text-rose-600' : 'text-slate-800'}">${st}</span>${st <= 10 ? '<span class="block text-[10px] font-black text-rose-500 uppercase">Stock bajo</span>' : ''}${stockDisponible(p.id)!==st?'<span class="block text-[10px] font-bold text-amber-700">Disponible: '+stockDisponible(p.id)+'</span>':''}</td><td class="px-4 py-4 text-right font-bold text-slate-600 whitespace-nowrap">${rd(costoPromedio(p.id))}</td><td class="px-4 py-4 text-right font-black text-slate-800 whitespace-nowrap">${rd(p.precio)}</td><td class="px-6 py-4 text-center"><button type="button" onclick="abrirKardex('${esc(p.id)}')" class="text-xs font-black text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-2 rounded-lg">Kardex</button></td></tr>`; }).join('') : '<tr><td colspan="6" class="px-6 py-10 text-center font-bold text-slate-400">Sin productos en este filtro.</td></tr>';
@@ -3600,15 +3670,11 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
               ${(T.nVencer || T.nVencidas) ? `<p class="mt-3 text-sm font-bold ${T.nVencidas ? 'text-rose-700 bg-rose-50' : 'text-amber-700 bg-amber-50'} rounded-xl px-3 py-2" role="status">${T.nVencidas ? '⚠ ' + T.nVencidas + ' obligación(es) vencida(s). ' : ''}${T.nVencer ? 'Vencen en los próximos 30 días (o ya vencieron): ' + rd(T.porVencer) + ' en ' + T.nVencer + ' obligación(es).' : ''}</p>` : ''}</section>`;
         }
         function patrimonioDesktop(T){
-            const value=n=>T.bad?'—':rd(n), fmt=n=>Number.isFinite(n)?pctTxt(n):'—';
-            const sub=(label,amount,tip='')=>`<div ${tip?'title="'+esc(tip)+'"':''}><dt>${esc(label)}</dt><dd>${esc(amount)}</dd></div>`;
-            const card=(name,amount,details,icon,cls,link)=>`<article class="home-kpi home-pat ${cls}"><p class="home-kpi-label"><i data-lucide="${icon}" aria-hidden="true"></i>${name}${link?'<span class="home-kpi-arrow" aria-hidden="true">↗</span>':''}</p><h4 class="home-kpi-value">${amount}</h4>${details}${link?`<button type="button" class="home-kpi-open" aria-label="Ver ${esc(name.toLowerCase())}" onclick="navigate('${link}')"></button>`:''}</article>`;
-            const notes=T.bad?'<p class="home-kpi-footnote">Inventario histórico sin trazabilidad verificable</p>':'';
-            const assets=`<dl class="home-kpi-details home-details-three">${sub('Efectivo',rd(T.efectivo),'Efectivo y cuentas')}${sub('Inventario',value(T.inv))}${sub('Otros activos',value(cents(T.bienes+T.equipos+T.inversiones)),'Bienes, equipos e inversiones')}</dl>`;
-            const liabilities=`<dl class="home-kpi-details home-details-three">${sub('Corto plazo',rd(T.corto))}${sub('Largo plazo',rd(T.largo))}${sub('Sin fecha',rd(T.sinVencimiento))}</dl>`;
-            const patrimony=`<dl class="home-kpi-details home-details-two">${sub('Endeudamiento',fmt(T.endeudamiento),'Pasivos ÷ activos')}${sub('Liquidez',Number.isFinite(T.liquidez)?T.liquidez.toFixed(2)+'×':'—','(Efectivo y cuentas + inventario) ÷ pasivos de corto plazo')}</dl>`;
+            const cmp=dashboardComparison(periodo,hoyISO()), prev=cmp?balanceTotales(cmp.close):null;
+            const value=n=>T.bad?'—':rd(n), prevValue=k=>prev&&!prev.bad?prev[k]:NaN;
+            const card=(name,amount,variation,icon,cls,link)=>`<article class="home-kpi home-pat ${cls}"><p class="home-kpi-label"><i data-lucide="${icon}" aria-hidden="true"></i>${name}${link?'<span class="home-kpi-arrow" aria-hidden="true">↗</span>':''}</p><h4 class="home-kpi-value">${amount}</h4><p class="home-variation">${variation}</p>${link?`<button type="button" class="home-kpi-open" aria-label="Ver ${esc(name.toLowerCase())}" onclick="navigate('${link}')"></button>`:''}</article>`;
             const date=String(T.corte||'').split('-').reverse().join('/');
-            return `<section aria-label="Posición patrimonial" class="home-pat-section"><div class="home-pat-heading"><h3>Posición patrimonial</h3><span>Negocio completo · al ${esc(date)}</span></div><div class="home-kpi-grid home-pat-grid">${card('Activos',value(T.activos),assets,'building-2','home-assets','activos')}${card('Pasivos',rd(T.pasivos),liabilities,'credit-card','home-liabilities','pasivos')}${card('Patrimonio neto',value(T.patrimonio),patrimony,'landmark',T.patrimonio<0?'home-equity home-equity-negative':'home-equity','')}</div>${notes}${T.nVencidas||T.nVencer?`<button type="button" class="home-pat-alert" onclick="navigate('pasivos')"><span><i data-lucide="alert-circle" aria-hidden="true"></i>${T.nVencidas?T.nVencidas+(T.nVencidas===1?' vencida · ':' vencidas · '):''}${T.nVencer} obligaciones vencidas o por vencer en 30 días</span><strong>${rd(T.porVencer)} <span aria-hidden="true">→</span></strong></button>`:''}</section>`;
+            return `<section aria-label="Posición patrimonial" class="home-pat-section"><div class="home-pat-heading"><h3>Posición patrimonial</h3><span>Negocio completo · al ${esc(date)}</span></div><div class="home-kpi-grid home-pat-grid">${card('Activos',value(T.activos),dashboardVariation(T.bad?NaN:T.activos,prevValue('activos'),cmp?.stockLabel),'building-2','home-assets','activos')}${card('Pasivos',rd(T.pasivos),dashboardVariation(T.pasivos,prev?.pasivos,cmp?.stockLabel,true),'credit-card','home-liabilities','pasivos')}${card('Patrimonio neto',value(T.patrimonio),dashboardVariation(T.bad?NaN:T.patrimonio,prevValue('patrimonio'),cmp?.stockLabel),'landmark',T.patrimonio<0?'home-equity home-equity-negative':'home-equity','')}</div>${T.bad?'<p class="home-kpi-footnote">Inventario histórico sin trazabilidad verificable</p>':''}</section>`;
         }
         function irPasivo(id) { AP.foco = id; AP.gPas = 'TODOS'; ['pas-busqueda','pas-estado','pas-plazo'].forEach(k=>{if($id(k))$id(k).value='';}); navigate('pasivos'); }
         function irActivo(id) { AP.foco = id; AP.gAct = 'TODOS'; navigate('activos'); }
@@ -3617,11 +3683,15 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
         const balanceCard = (l, v, share, ic, pressed, fn) => `<button type="button" aria-pressed="${pressed}" onclick="${fn}" class="balance-card"><span class="flex items-center gap-2 text-xs font-bold text-slate-500"><i data-lucide="${ic}" class="w-4 h-4"></i>${l}</span><span class="block font-black text-xl text-slate-800 mt-1 whitespace-nowrap">${v}</span><span class="block text-[11px] font-semibold text-slate-500">${share}</span></button>`;
         /* ── ACTIVOS ── */
         function setGrupoActivo(g) { AP.gAct = AP.gAct === g ? 'TODOS' : g; renderActivos(); }
-        function resumenActivosDirectorio(T){
-            const val=v=>T.bad?'—':rd(v), ratio=Number.isFinite(T.endeudamiento)?pctTxt(T.endeudamiento):'—', liq=Number.isFinite(T.liquidez)?T.liquidez.toFixed(2)+'×':'—';
-            const card=(label,value,note,cls='')=>`<div class="mk-kpi"><dt>${label}</dt><dd class="${cls}">${value}</dd><dd class="mk-note">${note}</dd></div>`;
-            return `<div class="act-directory-summary">${card('Activos totales',val(T.activos),`Depreciación acumulada ${rd(T.dep)} · Costo ${rd(T.costo)}`)}${card('Pasivos',val(T.pasivos),`Corto ${rd(T.corto)} · Largo ${rd(T.largo)} · Sin fecha ${rd(T.sinVencimiento)} · <button type="button" class="act-link-pasivos" onclick="navigate('pasivos')">Ver pasivos →</button>`)}${card('Patrimonio neto',T.bad?'—':T.patrimonio<0?'− '+rd(-T.patrimonio):rd(T.patrimonio),`Endeudamiento ${ratio} · Liquidez ${liq}`,T.patrimonio<0?'neg':'')}</div>${T.bad?'<p class="act-directory-alert" role="status">Inventario sin lotes verificables.</p>':''}${T.nVencidas||T.nVencer?`<p class="act-directory-alert ${T.nVencidas?'act-overdue':''}" role="status">${T.nVencidas?T.nVencidas+' obligación(es) vencida(s) · ':''}Vencen en 30 días o ya vencieron: ${rd(T.porVencer)} en ${T.nVencer} obligación(es).</p>`:''}`;
+        function resumenBalanceCompacto(T,kind,pagado=0,expanded=false){
+            const val=n=>T.bad?'—':rd(n),fmt=n=>Number.isFinite(n)?pctTxt(n):'—',liq=Number.isFinite(T.liquidez)?T.liquidez.toFixed(2)+'×':'—';
+            const metric=(label,value,cl='')=>`<div class="balance-simple-metric ${cl}"><dt>${label}</dt><dd>${value}</dd></div>`;
+            const debt=kind==='pasivos', main=debt?metric('Saldo pendiente total',rd(T.pasivos),'primary')+metric('Corto plazo',rd(T.corto))+metric('Largo plazo',rd(T.largo))+(T.sinVencimiento?metric('Sin vencimiento',rd(T.sinVencimiento),'attention'):''):metric('Activos totales',val(T.activos),'primary')+metric('Pasivos',rd(T.pasivos))+metric('Patrimonio neto',val(T.patrimonio));
+            const extra=(debt?metric('Capital pagado',rd(pagado))+metric('Obligaciones con saldo',T.nConSaldo+' de '+T.nObligaciones)+metric('Sin vencimiento',rd(T.sinVencimiento)):metric('Costo de activos',rd(T.costo))+metric('Depreciación acumulada',rd(T.dep))+metric('Corto plazo',rd(T.corto))+metric('Largo plazo',rd(T.largo))+metric('Sin vencimiento',rd(T.sinVencimiento)))+(debt?metric('Activos',val(T.activos))+metric('Patrimonio neto',val(T.patrimonio)):'')+metric('Endeudamiento',fmt(T.endeudamiento))+metric('Liquidez',liq);
+            const alerts=T.nVencidas||T.nVencer?`<p class="balance-simple-alert" role="status">${T.nVencidas?T.nVencidas+(T.nVencidas===1?' vencida · ':' vencidas · '):''}${rd(T.porVencer)} en ${T.nVencer} obligación(es) vencidas o por vencer en 30 días.</p>`:'';
+            return `<section class="balance-simple" aria-label="Resumen de ${kind}"><dl class="balance-simple-main ${debt&&T.sinVencimiento?'four':''}">${main}</dl>${debt?alerts:''}${T.bad?'<p class="balance-simple-alert" role="status">Inventario sin lotes verificables.</p>':''}<details class="balance-simple-details" ${expanded?'open':''}><summary>Ver detalle financiero</summary><dl class="balance-simple-extra">${extra}</dl><p class="balance-simple-context">Endeudamiento = pasivos ÷ activos. Liquidez = (efectivo + inventario) ÷ pasivos de corto plazo. ${T.sinVencimiento?'Hay vencimientos por completar.':''}</p>${debt?'':alerts}<button type="button" class="secondary-action" onclick="navigate('${debt?'activos':'pasivos'}')">Ver ${debt?'activos':'pasivos'}</button></details></section>`;
         }
+        function resumenActivosDirectorio(T){return resumenBalanceCompacto(T,'activos',0,!!$id('activos-posicion')?.querySelector('details')?.open);}
         function presentarActivosDirectorio(grupos,T,sh,val){
             const header=$id('activos-body').closest('table').querySelector('thead');
             header.innerHTML='<tr><th>Activo / cuenta</th><th class="money">Costo / saldo inicial</th><th class="money">Depreciación</th><th class="money">Valor actual</th><th>Origen</th><th>Acciones</th></tr>';
@@ -3636,14 +3706,14 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             }
             // The category strip uses the same compact dock/chips pattern as the client directory.
             const control=(label,amount,share,active,action)=>`<button type="button" class="secondary-action act-category-button" aria-pressed="${active}" onclick="${action}"><span>${label}</span><small>${amount}${share?' · '+share:''}</small></button>`;
-            $id('activos-kpis').innerHTML=control('Todos','','',AP.gAct==='TODOS',"setGrupoActivo('TODOS')")+grupos.map(([g,v])=>control(g,g==='Inventario'?val(v):rd(v),sh(v).replace(' de los activos',''),AP.gAct===g,"setGrupoActivo('"+g+"')")).join('');
+            $id('activos-kpis').innerHTML=control('Todos','','',AP.gAct==='TODOS',"setGrupoActivo('TODOS')")+grupos.map(([g,v])=>control(g,g==='Inventario'?val(v):rd(v),'',AP.gAct===g,"setGrupoActivo('"+g+"')")).join('');
         }
         function renderActivos() {
             if (!$id('activos-body')) return;
             const corte = corteBalance(), T = balanceTotales(corte), ls = (state.balance.activos || []).filter(a => a.fecha <= corte), ctas = cuentasBal().filter(c => c.fecha <= corte);
             const sh = v => T.bad || !(T.activos > 0) ? '—' : pctTxt(100 * v / T.activos) + ' de los activos', val = v => T.bad && v === T.inv ? '—' : rd(v);
             const desktop=matchMedia('(min-width:1024px)').matches;
-            $id('activos-corte').textContent = 'Al ' + corte; $id('activos-posicion').innerHTML = desktop?resumenActivosDirectorio(T):posicionHTML(T, 'activos');
+            $id('activos-corte').textContent = 'Al ' + corte; $id('activos-posicion').innerHTML = resumenActivosDirectorio(T);
             const grupos = [['Efectivo y cuentas', T.efectivo, 'wallet'], ['Inventario', T.inv, 'layers'], ['Bienes y propiedades', T.bienes, 'landmark'], ['Equipos tecnológicos', T.equipos, 'laptop'], ['Inversiones', T.inversiones, 'trending-up']];
             if(!desktop)$id('activos-kpis').innerHTML = grupos.map(([g, v, ic]) => balanceCard(g, g === 'Inventario' ? val(v) : rd(v), sh(v), ic, AP.gAct === g, `setGrupoActivo('${g}')`)).join('') + balanceCard('Depreciación acumulada', rd(T.dep), 'Sobre costo de ' + rd(T.costo), 'trending-down', false, "setGrupoActivo('" + AP.gAct + "')");
             const sec = (g, sub, rows, vacio) => `<tr class="bg-slate-50"><th colspan="8" scope="colgroup" class="text-left"><span class="font-black text-slate-800">${g}</span> <span class="text-slate-500 font-bold">· subtotal ${sub}</span></th></tr>` + (rows || `<tr><td colspan="8" class="text-center py-4 text-slate-500">${vacio}</td></tr>`);
@@ -3747,19 +3817,16 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
         }
         /* ── PASIVOS ── */
         function setGrupoPasivo(g) { AP.gPas = AP.gPas === g ? 'TODOS' : g; renderPasivos(); }
-        function posicionPasivosDesktop(T,pagado,ls) {
-            const m=v=>T.bad?'—':rd(v), liq=Number.isFinite(T.liquidez)?T.liquidez.toFixed(2)+'×':'—', ratio=Number.isFinite(T.endeudamiento)?pctTxt(T.endeudamiento):'—';
-            const share=v=>T.pasivos>0?100*v/T.pasivos:0, short=share(T.corto);
-            const metric=(label,val,sub='',cls='')=>`<div class="pas-metric"><dt>${label}${label==='Activos'?'<button type="button" class="pas-metric-link" onclick="navigate(\'activos\')">Ver activos</button>':''}</dt><dd class="${cls}">${val}</dd>${sub?`<small>${sub}</small>`:''}</div>`;
-            return `<section class="pas-executive" aria-label="Posición de pasivos"><div class="pas-hero"><div class="pas-hero-top"><span>Saldo pendiente total</span><span class="pas-cut">${esc(T.corte)}</span></div><strong>${rd(T.pasivos)}</strong><div class="pas-hero-foot"><span>${T.nConSaldo} con saldo / ${T.nObligaciones} registradas</span><span>Capital pagado <b>${rd(pagado)}</b></span></div></div><div class="pas-right"><div class="pas-horizon"><div><span>Corto plazo</span><strong>${rd(T.corto)}</strong></div><div><span>Largo plazo</span><strong>${rd(T.largo)}</strong></div><div><span>Sin vencimiento</span><strong>${rd(T.sinVencimiento)}</strong></div><div class="pas-horizon-track" role="img" aria-label="Corto plazo ${rd(T.corto)}; largo plazo ${rd(T.largo)}; sin vencimiento ${rd(T.sinVencimiento)}"><i style="width:${short}%"></i><i style="width:${share(T.largo)}%"></i><i style="width:${share(T.sinVencimiento)}%"></i></div></div><div class="pas-risk"><span class="${T.nVencidas?'neg':''}"><b>${T.nVencidas}</b> vencidas</span><span class="${T.nVencer?'warn':''}"><b>${rd(T.porVencer)}</b> exigibles en 30 días o vencidas</span></div></div><dl class="pas-metrics">${metric('Activos',m(T.activos))}${metric('Patrimonio neto',m(T.patrimonio),'',T.patrimonio<0?'neg':'pos')}${metric('Endeudamiento',ratio,'Pasivos ÷ activos',T.endeudamiento>60?'warn':'')}${metric('Liquidez',liq,T.sinVencimiento?'Vencimientos por completar':T.bad?'Inventario sin verificar':T.corto?'(Efectivo + inventario) ÷ corto plazo':'Sin deuda de corto plazo',Number.isFinite(T.liquidez)&&T.liquidez<1?'neg':'')}</dl>${T.bad?'<p class="pas-inventory-alert">Inventario sin lotes verificables.</p>':''}</section>`;
-        }
+        function posicionPasivosDesktop(T,pagado,ls){return resumenBalanceCompacto(T,'pasivos',pagado,!!$id('pasivos-posicion')?.querySelector('details')?.open);}
         function renderPasivos() {
             if (!$id('pasivos-body')) return; const corte = corteBalance(), T = balanceTotales(corte), ls = (state.balance.pasivos || []).filter(d => d.fecha <= corte);
             const pagado = sumBy(ls, d => sumBy((d.movimientos || []).filter(m => m.tipo === 'PAGO' && m.fecha <= corte), m => m.capital)), sh = v => T.pasivos > 0 ? pctTxt(100 * v / T.pasivos) + ' de los pasivos' : '—';
             const desktop=matchMedia('(min-width:1024px)').matches;
-            $id('pasivos-corte').textContent = 'Al ' + corte; $id('pasivos-posicion').innerHTML = desktop?posicionPasivosDesktop(T,pagado,ls):posicionHTML(T, 'pasivos');
+            $id('pasivos-corte').textContent = 'Al ' + corte; $id('pasivos-posicion').innerHTML = posicionPasivosDesktop(T,pagado,ls);
             const ic = { 'Préstamos': 'landmark', 'Tarjetas de crédito': 'credit-card', 'Financiamientos': 'hand-coins', 'Cuentas por pagar': 'receipt', 'Obligaciones pendientes': 'clipboard-list' };
-            $id('pasivos-kpis').innerHTML = (desktop?balanceCard('Todas',rd(T.pasivos),ls.length+' obligaciones','list',AP.gPas==='TODOS',"setGrupoPasivo('TODOS')"):'')+Object.keys(PASIVO_GRUPOS).map(g => balanceCard(g, rd(T.pG[g]), sh(T.pG[g]), ic[g], AP.gPas === g, `setGrupoPasivo('${g}')`)).join('') + (desktop?'':balanceKpi('Capital pagado acumulado', rd(pagado)));
+            const control=(label,amount,key)=>`<button type="button" class="secondary-action pas-category-button" aria-pressed="${AP.gPas===key}" onclick="setGrupoPasivo('${key}')"><span>${label}</span><small>${amount}</small></button>`;
+            $id('pasivos-kpis').innerHTML=control('Todas','','TODOS')+Object.keys(PASIVO_GRUPOS).map(g=>control(g,rd(T.pG[g]),g)).join('');
+
             const normalize=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
             const q=normalize($id('pas-busqueda').value.trim()), st=$id('pas-estado').value, pl=$id('pas-plazo').value, sort=$id('pas-orden').value;
             const vis=ls.filter(d=>{const sal=saldoDeuda(d,corte), ev=estadoVencimiento(d,corte);return (AP.gPas==='TODOS'||grupoPasivo(d.tipo)===AP.gPas)&&(!q||[d.nombre,d.entidad,d.proveedorNombre,d.tipo].some(x=>normalize(x).includes(q)))&&(!pl||horizontePasivo(d,corte)===pl)&&(!st||(st==='saldo'&&sal>0)||(st==='liquidada'&&sal<=0)||(st==='vencida'&&ev.n===0)||(st==='proxima'&&ev.n===1));}).sort((a,b)=>sort==='saldo'?saldoDeuda(b,corte)-saldoDeuda(a,corte):sort==='nombre'?a.nombre.localeCompare(b.nombre,'es'):estadoVencimiento(a,corte).n-estadoVencimiento(b,corte).n||String(a.vencimiento||'9').localeCompare(String(b.vencimiento||'9')));
