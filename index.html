@@ -1076,6 +1076,55 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
 }
 </style>
 <style>
+/* Distribución de egresos: lectura ejecutiva, detalle diario y cuadro anual. */
+#view-gastos>div:first-child{max-width:none;display:flex;flex-direction:column;gap:10px}
+#view-gastos>div:first-child>*{margin:0!important;min-width:0}
+#view-gastos .eg-kpi-scope{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--mute);font-weight:750;font-size:var(--fs-xs);padding:0 2px}
+#view-gastos .eg-kpi-scope span:first-child{color:var(--ink-2)}
+#view-gastos #gastos-kpis{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#view-gastos .eg-kpi{container-type:inline-size;min-width:0;text-align:left;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);padding:10px 13px;color:var(--ink);display:flex;flex-direction:column;gap:5px}
+#view-gastos .eg-kpi[aria-pressed=true]{border-color:var(--brand-line);background:var(--brand-soft)}
+#view-gastos .eg-kpi-label{font-size:var(--fs-xs);color:var(--mute);font-weight:800;line-height:1.3}
+#view-gastos .eg-kpi-value{font-size:clamp(1.12rem,10cqi,1.9rem);font-weight:850;line-height:1.2;letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#view-gastos .eg-insight-grid{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(260px,1fr);gap:9px;align-items:stretch}
+#view-gastos .eg-panel{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);min-width:0;overflow:hidden}
+#view-gastos .eg-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 12px;border-bottom:1px solid var(--line)}
+#view-gastos .eg-panel-head h3{font-size:var(--fs-md);font-weight:850;color:var(--ink);margin:0;line-height:1.2}
+#view-gastos .eg-panel-head p,#view-gastos .eg-muted{font-size:var(--fs-xs);font-weight:650;color:var(--mute);margin:2px 0 0}
+#view-gastos .eg-segment{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px;flex:none}
+#view-gastos .eg-segment button{padding:5px 9px;font-size:var(--fs-xs);font-weight:750;color:var(--mute);border-radius:6px}
+#view-gastos .eg-segment button[aria-pressed=true]{color:var(--ink);background:var(--surface);box-shadow:var(--sh-1)}
+#view-gastos .eg-chart-summary{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;padding:8px 12px 0;color:var(--mute);font-size:var(--fs-xs);font-weight:650}
+#view-gastos .eg-chart-summary strong{font-weight:850;color:var(--ink);font-size:var(--fs-lg);font-variant-numeric:tabular-nums}
+#view-gastos .eg-chart-summary span:last-child{margin-left:auto}
+#view-gastos .eg-trend{display:flex;gap:4px;height:132px;padding:6px 10px 9px;min-width:0}
+#view-gastos .eg-trend-axis{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;color:var(--mute);font-size:10px;min-width:36px;padding:0 2px 19px;font-variant-numeric:tabular-nums}
+#view-gastos .eg-trend-bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(13px,1fr);gap:3px;flex:1;min-width:0;overflow-x:auto}
+#view-gastos .eg-trend-bars button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;width:100%;min-width:0;border-radius:5px;cursor:pointer;padding:0 0 2px}
+#view-gastos .eg-trend-bars button:hover,#view-gastos .eg-trend-bars button:focus-visible,#view-gastos .eg-trend-bars button[aria-pressed=true]{background:var(--brand-soft)}
+#view-gastos .eg-trend-track{height:100%;width:100%;display:flex;align-items:flex-end;justify-content:center;background:repeating-linear-gradient(to top,var(--line) 0,var(--line) 1px,transparent 1px,transparent 50%);min-height:0}
+#view-gastos .eg-trend-bar{display:block;width:72%;background:var(--brand);border-radius:3px 3px 0 0;min-height:0;opacity:.82}
+#view-gastos .eg-trend[data-metric=ingresos] .eg-trend-bar{background:var(--pos)}
+#view-gastos .eg-trend-bars button[aria-pressed=true] .eg-trend-bar,#view-gastos .eg-trend-bars button:hover .eg-trend-bar{opacity:1;background:var(--brand-ink)}
+#view-gastos .eg-trend-tick{font-size:10px;color:var(--mute);font-variant-numeric:tabular-nums;font-weight:650;line-height:1.1}
+#view-gastos #gastos-share{display:grid;gap:8px;padding:10px 12px 12px}
+#view-gastos .eg-share-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;text-align:left;font-size:var(--fs-xs);font-weight:750;color:var(--ink-2);border-radius:5px}
+#view-gastos .eg-share-row[aria-pressed=true]{background:var(--brand-soft);box-shadow:0 0 0 3px var(--brand-soft)}
+#view-gastos .eg-share-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+#view-gastos .eg-share-num b{color:var(--ink);margin-right:5px}
+#view-gastos .eg-share-track{grid-column:1/-1;height:5px;background:var(--surface-3);border-radius:6px;overflow:hidden}
+#view-gastos .eg-share-track span{display:block;height:100%;border-radius:6px;background:var(--brand)}
+#view-gastos #gastos-panel .annual-matrix th,#view-gastos #gastos-panel .annual-matrix td{padding:5px 7px;font-size:var(--fs-xs);font-variant-numeric:tabular-nums}
+#view-gastos #gastos-panel .annual-sticky{min-width:135px}
+#view-gastos #gastos-panel .annual-acum{position:sticky;right:0;z-index:1;background:var(--brand-soft)}
+#view-gastos #gastos-panel .annual-focus{background:var(--brand-soft)}
+#view-gastos .eg-detail-scroll{max-height:230px}
+#view-gastos .eg-detail-scroll th,#view-gastos .eg-detail-scroll td{padding:7px 12px;font-size:var(--fs-sm)}
+#view-gastos .eg-detail-scroll th{position:sticky;top:0;background:var(--surface-2);z-index:1}
+#view-gastos [hidden]{display:none!important}
+#view-gastos .eg-empty{padding:18px;text-align:center;color:var(--mute);font-size:var(--fs-sm)}
+@media(max-width:1050px){#view-gastos .eg-insight-grid{grid-template-columns:1fr}#view-gastos #gastos-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){#view-gastos #gastos-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#view-gastos .eg-kpi:first-child{grid-column:1/-1}#view-gastos .eg-trend{height:142px}}
 /* Activos: mismo directorio compacto que Clientes, con desglose por grupo. */
 #view-activos #activos-indicadores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;flex:none;min-width:0;margin:0}
 #view-activos #activos-indicadores .balance-simple-metric{padding:12px 15px}
@@ -1856,25 +1905,24 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
 
             <div id="view-gastos" class="view-section">
                 <div class="max-w-7xl mx-auto space-y-5">
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/60 pb-4">
-                        <div><h2 class="text-3xl font-black tracking-tight text-slate-900">Distribución de egresos</h2></div>
-                        <div class="flex gap-2 flex-wrap"><button type="button" onclick="navigate('finanzas')" class="secondary-action"><i data-lucide="plus" class="w-4 h-4"></i> Egresos</button><button type="button" onclick="abrirActivo()" class="secondary-action"><i data-lucide="building-2" class="w-4 h-4"></i> Registrar activo</button><button type="button" onclick="abrirGastosProveedores()" class="secondary-action"><i data-lucide="truck" class="w-4 h-4"></i> Gastos por proveedores</button><button type="button" onclick="abrirHistorialEgresos()" class="secondary-action"><i data-lucide="history" class="w-4 h-4"></i> Historial de movimientos</button></div>
+                    <div class="flex flex-wrap items-center justify-end gap-2"><h2 class="sr-only">Distribución de egresos</h2><div class="flex gap-2 flex-wrap"><button type="button" onclick="navigate('finanzas')" class="secondary-action"><i data-lucide="plus" class="w-4 h-4"></i> Egresos</button><button type="button" onclick="abrirActivo()" class="secondary-action"><i data-lucide="building-2" class="w-4 h-4"></i> Registrar activo</button><button type="button" onclick="abrirGastosProveedores(egresosSeleccion.rango)" class="secondary-action"><i data-lucide="truck" class="w-4 h-4"></i> Gastos por proveedores</button><button type="button" onclick="abrirHistorialEgresos()" class="secondary-action"><i data-lucide="history" class="w-4 h-4"></i> Historial de movimientos</button></div></div>
+                    <div class="eg-kpi-scope"><span id="gastos-periodo"></span><span title="Incluye compras de inventario, activos y otros desembolsos registrados; no es el egreso del estado de resultados.">Egresos registrados</span></div>
+                    <div id="gastos-kpis" class="eg-kpis" aria-label="Indicadores del período"></div>
+                    <div class="eg-insight-grid">
+                        <section class="eg-panel eg-chart-panel" aria-label="Evolución de ingresos y egresos">
+                            <div class="eg-panel-head"><div><h3 id="gastos-evolucion-title">Evolución diaria</h3><p id="gastos-evolucion-sub"></p></div><div class="eg-segment" aria-label="Métrica de evolución"><button id="eg-trend-egresos" type="button" aria-pressed="true" onclick="setEgresoTrend('egresos')">Egresos</button><button id="eg-trend-ingresos" type="button" aria-pressed="false" onclick="setEgresoTrend('ingresos')">Ingresos</button></div></div>
+                            <div class="eg-chart-summary" id="gastos-evolucion-stats" aria-live="polite"></div>
+                            <div id="gastos-evolucion" class="eg-trend" aria-label="Evolución"></div>
+                        </section>
+                        <section class="eg-panel eg-share-panel" aria-label="Distribución por categoría"><div class="eg-panel-head"><div><h3>Distribución por categoría</h3><p id="gastos-share-period"></p></div></div><div id="gastos-share"></div></section>
                     </div>
-                    <div id="gastos-kpis" class="grid grid-cols-2 xl:grid-cols-4 gap-3"></div>
-                    <section class="bg-white/90 rounded-[2.5rem] shadow-sm border border-white p-7 md:p-8" id="gastos-panel">
-                        <div class="flex items-center justify-between flex-wrap gap-3 mb-5"><h3 class="font-black text-xl text-slate-800">Egresos anuales</h3><span id="gastos-year" class="text-sm font-bold text-slate-500"></span></div>
-                        <div class="overflow-x-auto custom-scrollbar"><table class="refine-table annual-matrix w-full text-left whitespace-nowrap"><thead id="gastos-head"></thead><tbody id="gastos-resumen"></tbody></table></div>
+                    <section class="eg-panel" id="gastos-panel" aria-label="Egresos anuales">
+                        <div class="eg-panel-head"><h3>Egresos anuales</h3><span id="gastos-year" class="eg-muted"></span></div>
+                        <div class="overflow-x-auto custom-scrollbar"><table class="refine-table annual-matrix w-full text-left whitespace-nowrap" aria-label="Egresos anuales en pesos dominicanos"><thead id="gastos-head"></thead><tbody id="gastos-resumen"></tbody></table></div>
                     </section>
-                    <div class="grid grid-cols-1 xl:grid-cols-5 gap-4">
-                        <section class="xl:col-span-3 bg-white/90 rounded-[2rem] border border-white shadow-sm p-5 min-w-0">
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div><h3 id="gastos-detalle-title" class="font-black text-slate-800">Gastos del mes</h3><p id="gastos-detalle-sub" class="text-xs font-bold text-slate-500"></p></div><button type="button" class="secondary-action !text-xs" onclick="seleccionarEgreso('ALL','')">Restablecer</button></div>
-                            <div class="overflow-auto max-h-[310px] custom-scrollbar"><table class="w-full text-left refine-table whitespace-nowrap"><thead><tr><th>Fecha</th><th>Concepto</th><th>Proveedor</th><th class="text-right">Importe</th></tr></thead><tbody id="gastos-detalle-body"></tbody></table></div>
-                        </section>
-                        <section class="xl:col-span-2 bg-white/90 rounded-[2rem] border border-white shadow-sm p-5 min-w-0">
-                            <div class="mb-3"><h3 class="font-black text-slate-800">Evolución de egresos</h3><p id="gastos-evolucion-sub" class="text-xs font-bold text-slate-500"></p></div>
-                            <div id="gastos-evolucion" class="expense-trend" aria-label="Evolución mensual"></div>
-                        </section>
-                    </div>
+                    <section class="eg-panel eg-detail-panel" aria-label="Detalle de movimientos"><div class="eg-panel-head"><div><h3 id="gastos-detalle-title">Movimientos de egresos</h3><p id="gastos-detalle-sub"></p></div><button id="gastos-restablecer" type="button" class="secondary-action !text-xs" onclick="restablecerEgresosDetalle()">Restablecer</button></div>
+                        <div class="overflow-auto custom-scrollbar eg-detail-scroll"><table class="w-full text-left desk-crm-table refine-table"><thead id="gastos-detalle-head"><tr><th>Fecha</th><th>Concepto</th><th>Proveedor</th><th class="money">Importe</th></tr></thead><tbody id="gastos-detalle-body"></tbody></table></div>
+                    </section>
                 </div>
             </div>
             <div id="view-activos" class="view-section">
@@ -4238,43 +4286,95 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             const filas=TIPOS_EGRESOS_VISUALES.map(t=>{const es=eg.filter(t.matches);const values=months.map(m=>sumBy(es.filter(e=>String(e.fecha).startsWith(m)),e=>e.monto));return {...t,n:es.length,m:sumBy(values),values};});
             return {year,months,filas,total:sumBy(filas,r=>r.m),n:eg.length,totales:months.map((_,i)=>sumBy(filas,r=>r.values[i]))};
         }
-        let egresosSeleccion={year:null,key:'ALL',rango:null,periodo:null};
+        let egresosSeleccion={year:null,key:'ALL',rango:null,periodo:null,dia:null,metric:'egresos'};
         function syncEgresosSeleccion(year,months){
-            if(egresosSeleccion.year!==year||egresosSeleccion.periodo!==periodo){egresosSeleccion={year,key:'ALL',rango:periodo!=='ALL'&&months.includes(periodo)?periodo:(months.at(-1)||year),periodo};}
+            if(egresosSeleccion.year!==year||egresosSeleccion.periodo!==periodo){egresosSeleccion={year,key:'ALL',rango:periodo!=='ALL'&&months.includes(periodo)?periodo:year,periodo,dia:null,metric:'egresos'};}
         }
         function seleccionarEgreso(key,rango){
             const {year,months}=distribucionEgresos();syncEgresosSeleccion(year,months);
             if(key!=='ALL'&&!TIPOS_EGRESOS_VISUALES.some(t=>t.key===key))return;
-            if(!rango)rango=periodo!=='ALL'&&months.includes(periodo)?periodo:(months.at(-1)||year);
+            if(!rango)rango=periodo!=='ALL'&&months.includes(periodo)?periodo:year;
             if(rango!==year&&!months.includes(rango))return;
-            egresosSeleccion.key=key;egresosSeleccion.rango=rango;renderEgresos();
+            Object.assign(egresosSeleccion,{key,rango,dia:null,metric:'egresos'});renderEgresos();
         }
-        function egresosEnRango(rango,key='ALL'){
-            const tipo=TIPOS_EGRESOS_VISUALES.find(t=>t.key===key),today=hoyISO();
+        function egresosEnRango(rango,key='ALL',today=hoyISO()){
+            const tipo=TIPOS_EGRESOS_VISUALES.find(t=>t.key===key);
             return state.egresos.filter(e=>String(e.fecha||'').startsWith(rango)&&String(e.fecha||'').slice(0,10)<=today&&(!tipo||tipo.matches(e)));
         }
+        function ingresosEnRangoEgreso(rango,today=hoyISO()){
+            return (state.ventas||[]).filter(v=>String(v.fecha||'').startsWith(rango)&&String(v.fecha||'').slice(0,10)<=today);
+        }
+        function datosEgresosPeriodo(rango){
+            const lista=egresosEnRango(rango),filas=TIPOS_EGRESOS_VISUALES.map(t=>({...t,m:sumBy(lista.filter(t.matches),x=>x.monto)}));
+            return {lista,filas,total:sumBy(filas,r=>r.m)};
+        }
+        function diasEgreso(rango,today){
+            if(rango.length!==7)return [];
+            const [y,m]=rango.split('-').map(Number),last=new Date(Date.UTC(y,m,0)).getUTCDate(),n=rango===today.slice(0,7)?Math.min(last,Number(today.slice(8,10))):last;
+            if(rango>today.slice(0,7))return [];
+            return Array.from({length:n},(_,i)=>rango+'-'+String(i+1).padStart(2,'0'));
+        }
+        function serieEgreso(rango,key,metric,today=hoyISO()){
+            const monthly=rango.length===4,periods=monthly?annualMonths(rango,today):diasEgreso(rango,today),ing=metric==='ingresos',list=ing?ingresosEnRangoEgreso(rango,today):egresosEnRango(rango,key,today),by=new Map(periods.map(p=>[p,0]));
+            for(const x of list){const p=String(x.fecha).slice(0,monthly?7:10);if(by.has(p))by.set(p,by.get(p)+(Number(ing?x.total:x.monto)||0));}
+            return periods.map(p=>({p,v:cents(by.get(p))}));
+        }
         function nombreProveedorEgreso(e){return state.proveedores.find(p=>p.id===e.proveedorId)?.nombre||e.proveedorNombre||'Sin proveedor';}
+        const egRangoLabel=r=>r.length===7?mesLabel(r):'Acumulado '+r;
+        const egFechaLabel=r=>r.length===7?mesLabel(r):r.split('-').reverse().join('/');
+        const egCompact=n=>Intl.NumberFormat('es-DO',{notation:'compact',maximumFractionDigits:1}).format(n);
+        function setEgresoTrend(metric){
+            if(!['egresos','ingresos'].includes(metric))return;
+            egresosSeleccion.metric=metric;egresosSeleccion.dia=null;if(metric==='ingresos')egresosSeleccion.key='ALL';renderEgresos();
+        }
+        function seleccionarPuntoEgreso(p){
+            const {rango}=egresosSeleccion;
+            if(!serieEgreso(rango,egresosSeleccion.key,egresosSeleccion.metric).some(x=>x.p===p))return;
+            if(p.length===7){egresosSeleccion.rango=p;egresosSeleccion.dia=null;renderEgresos();return;}
+            egresosSeleccion.dia=egresosSeleccion.dia===p?null:p;renderDetalleEgresos();
+            $id('gastos-evolucion').querySelector(`[data-period="${p}"]`)?.focus({preventScroll:true});
+        }
+        function restablecerEgresosDetalle(){
+            egresosSeleccion.dia=null;egresosSeleccion.key='ALL';egresosSeleccion.metric='egresos';renderEgresos();
+        }
         function renderDetalleEgresos(){
-            const {year,months,filas,totales}=distribucionEgresos(),{key,rango}=egresosSeleccion,tipo=TIPOS_EGRESOS_VISUALES.find(t=>t.key===key),list=egresosEnRango(rango,key).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
-            const label=rango.length===7?mesLabel(rango):year;
-            $id('gastos-detalle-title').textContent=(rango.length===7?'Gastos del mes':'Gastos del año')+' · '+label;
-            $id('gastos-detalle-sub').textContent=(tipo?.label||'Todas las categorías')+' · '+list.length+' movimientos · '+rd(sumBy(list,e=>e.monto));
-            $id('gastos-detalle-body').innerHTML=list.map(e=>`<tr><td>${esc(String(e.fecha).slice(0,10))}</td><td class="whitespace-normal min-w-[130px]">${esc(e.concepto||'Sin concepto')}</td><td>${esc(nombreProveedorEgreso(e))}</td><td class="money">${rd(e.monto)}</td></tr>`).join('')||'<tr><td colspan="4" class="py-8 text-center text-slate-500">Sin gastos en este período.</td></tr>';
-            const vals=tipo?filas.find(r=>r.key===key).values:totales,max=Math.max(1,...vals);
-            $id('gastos-evolucion-sub').textContent=(tipo?.label||'Todas las categorías')+' · '+year;
-            $id('gastos-evolucion').innerHTML=months.map((m,i)=>`<button type="button" aria-pressed="${m===rango}" aria-label="${esc(mesLabel(m))}: ${rd(vals[i])}" title="${esc(mesLabel(m))}: ${rd(vals[i])}" data-key="${esc(key)}" data-period="${m}" onclick="seleccionarEgreso(this.dataset.key,this.dataset.period)"><span class="expense-trend-track"><span class="expense-trend-val" aria-hidden="true">${vals[i]>0?(vals[i]>=1000?(vals[i]/1000).toFixed(vals[i]>=10000?0:1)+'k':Math.round(vals[i])):''}</span><span class="expense-trend-bar" style="height:${Math.max(0,vals[i]/max*100)}%"></span></span><span class="expense-trend-label">${MESES[Number(m.slice(5,7))-1].slice(0,3)}</span></button>`).join('');
-            {const nb=t=>t.replace(/ /g,'\u00a0'),tot=sumBy(vals,x=>x),act=vals.filter(x=>x>0),pk=vals.indexOf(Math.max(...vals));let el=$id('gastos-evolucion-stats');if(!el){el=document.createElement('dl');el.id='gastos-evolucion-stats';el.className='expense-stats';$id('gastos-evolucion').after(el);}
-            el.innerHTML=`<div><dt>Total ${year}</dt><dd>${nb(rd(tot))}</dd></div><div><dt>Promedio mensual</dt><dd>${act.length?nb(rd(tot/act.length)):'—'}</dd></div><div><dt>Mes más alto</dt><dd>${tot>0?nb(rd(vals[pk]))+'<span class="expense-sub">'+esc(MESES[Number(months[pk].slice(5,7))-1])+'</span>':'—'}</dd></div>`;}
+            const {key,rango,dia,metric}=egresosSeleccion,ing=metric==='ingresos',tipo=TIPOS_EGRESOS_VISUALES.find(t=>t.key===key);
+            const serie=serieEgreso(rango,key,metric),vals=serie.map(x=>x.v),tot=cents(sumBy(vals)),max=Math.max(0,...vals),step=max>0?Math.pow(10,Math.floor(Math.log10(max))):1,top=Math.max(1,Math.ceil(max/step)*step);
+            // Monthly mode on annual scope; calendar days to the actual cut otherwise.
+            const monthly=rango.length===4,scope=egRangoLabel(rango),selected=serie.find(x=>x.p===dia);
+            $id('gastos-evolucion-title').textContent=monthly?'Evolución mensual':'Evolución diaria';
+            $id('gastos-evolucion-sub').textContent=(ing?'Ingresos por ventas vigentes':(tipo?.label||'Egresos registrados'))+' · '+scope;
+            $id('eg-trend-egresos').setAttribute('aria-pressed',String(!ing));$id('eg-trend-ingresos').setAttribute('aria-pressed',String(ing));
+            $id('gastos-evolucion-stats').innerHTML=`<strong>${rd(selected?selected.v:tot)}</strong><span>${selected?egFechaLabel(selected.p):'Total del período'}</span><span>${monthly?'Promedio mensual':'Promedio diario'}: <b>${serie.length?rd(tot/serie.length):'—'}</b></span>`;
+            const chart=$id('gastos-evolucion');chart.dataset.metric=metric;chart.setAttribute('aria-label',(ing?'Ingresos':'Egresos')+' · '+scope+' · '+(monthly?'por mes':'por día'));
+            const ticks=serie.map(x=>{
+                const label=monthly?MESES[Number(x.p.slice(5,7))-1].slice(0,3):String(Number(x.p.slice(8,10))),info=egFechaLabel(x.p)+': '+rd(x.v),height=Math.max(0,x.v/top*100);
+                return `<button type="button" aria-pressed="${dia===x.p}" aria-label="${esc(info)}" title="${esc(info)}" data-period="${x.p}" onclick="seleccionarPuntoEgreso(this.dataset.period)"><span class="eg-trend-track" aria-hidden="true"><span class="eg-trend-bar" style="height:${height}%"></span></span><span class="eg-trend-tick">${label}</span></button>`;
+            }).join('');
+            chart.innerHTML=serie.length?`<div class="eg-trend-axis" aria-hidden="true"><span>${egCompact(top)}</span><span>${egCompact(top/2)}</span><span>0</span></div><div class="eg-trend-bars">${ticks}</div>`:'<p class="eg-empty">Sin días disponibles.</p>';
+            const list=(ing?ingresosEnRangoEgreso(dia||rango):egresosEnRango(dia||rango,key)).slice().sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+            $id('gastos-detalle-title').textContent=ing?'Ventas del período':'Movimientos de egresos';
+            $id('gastos-detalle-sub').textContent=(dia?egFechaLabel(dia):scope)+' · '+(ing?'Ventas vigentes':tipo?.label||'Todas las categorías')+' · '+list.length+' registros · '+rd(sumBy(list,x=>ing?x.total:x.monto));
+            $id('gastos-detalle-head').innerHTML=ing?'<tr><th>Fecha</th><th>Venta</th><th>Cliente</th><th class="money">Importe</th></tr>':'<tr><th>Fecha</th><th>Concepto</th><th>Proveedor</th><th class="money">Importe</th></tr>';
+            $id('gastos-detalle-body').innerHTML=list.map(x=>`<tr><td>${esc(String(x.fecha).slice(0,10))}</td><td class="whitespace-normal">${esc(ing?(x.id||'Venta'):(x.concepto||'Sin concepto'))}</td><td>${esc(ing?(x.cliente||state.clientes?.find(c=>c.id===x.clienteId)?.nombre||'Sin cliente'):nombreProveedorEgreso(x))}</td><td class="money">${rd(ing?x.total:x.monto)}</td></tr>`).join('')||'<tr><td colspan="4" class="eg-empty">Sin movimientos en este período.</td></tr>';
+            $id('gastos-restablecer').hidden=!dia&&key==='ALL'&&!ing;
         }
         function renderEgresos(){
             if(!$id('gastos-resumen'))return;
-            const {year,months,filas,total,totales}=distribucionEgresos();syncEgresosSeleccion(year,months);const stock=filas[0].m,marketing=filas[1].m;
-            const k=(l,v,cl='text-slate-800')=>`<div class="bg-white/90 rounded-2xl p-4 border border-white shadow-sm"><p class="text-xs font-bold text-slate-500">${l}</p><p class="font-black text-xl ${cl}">${rd(v)}</p></div>`;
-            $id('gastos-kpis').innerHTML=k('Total egresos',total,'text-rose-600')+k('Gastos del negocio',total-stock)+k('Compras de stock (activo)',stock)+k('Gastos de marketing',marketing);
-            $id('gastos-year').textContent=year+' · Acumulado al cierre';
-            $id('gastos-head').innerHTML='<tr><th scope="col" class="annual-sticky">Categoría</th>'+months.map(m=>'<th scope="col" class="money '+(egresosSeleccion.rango===m?'annual-focus':'')+'"><button type="button" class="annual-value" data-period="'+m+'" onclick="seleccionarEgreso(\'ALL\',this.dataset.period)">'+MESES[Number(m.slice(5,7))-1].slice(0,3).toUpperCase()+'</button></th>').join('')+'<th scope="col" class="money annual-acum">Acumulado</th></tr>';
-            const cells=(values,key)=>values.map((v,i)=>{const month=months[i]||year;return `<td class="money ${(i===months.length?'annual-acum font-black':'')+' '+(egresosSeleccion.key===key&&egresosSeleccion.rango===month?'annual-focus':'')}"><button type="button" class="annual-value" data-key="${esc(key)}" data-period="${month}" onclick="seleccionarEgreso(this.dataset.key,this.dataset.period)">${rd(v)}</button></td>`;}).join('');
-            $id('gastos-resumen').innerHTML=filas.map(r=>`<tr><th scope="row" class="annual-sticky ${egresosSeleccion.key===r.key?'annual-focus':''}"><button type="button" class="annual-link" data-key="${esc(r.key)}" data-period="${egresosSeleccion.rango}" onclick="seleccionarEgreso(this.dataset.key,this.dataset.period)">${r.label} <span aria-hidden="true">›</span></button></th>${cells([...r.values,r.m],r.key)}</tr>`).join('')+`<tr class="annual-total"><th scope="row" class="annual-sticky">Total egresos</th>${cells([...totales,total],'ALL')}</tr>`;
+            const {year,months,filas,total,totales}=distribucionEgresos();syncEgresosSeleccion(year,months);
+            const {rango,key}=egresosSeleccion,scope=datosEgresosPeriodo(rango);
+            const cards=[{label:'Total egresos',key:'ALL',m:scope.total},...scope.filas.map((f,i)=>({...f,label:['Inventario','Marketing','Logística','Operativos'][i]}))];
+            $id('gastos-periodo').textContent=egRangoLabel(rango);
+            $id('gastos-kpis').innerHTML=cards.map(c=>`<button type="button" class="eg-kpi" aria-pressed="${c.key===key}" title="${esc(c.label)} · ${rd(c.m)}" data-key="${esc(c.key)}" onclick="seleccionarEgreso(this.dataset.key,egresosSeleccion.rango)"><span class="eg-kpi-label">${c.label}</span><strong class="eg-kpi-value">${rd(c.m)}</strong></button>`).join('');
+            $id('gastos-share-period').textContent=egRangoLabel(rango);
+            $id('gastos-share').innerHTML=scope.filas.slice().sort((a,b)=>b.m-a.m).map(f=>{
+                const share=scope.total>0?100*f.m/scope.total:0;
+                return `<button type="button" class="eg-share-row" data-key="${esc(f.key)}" aria-pressed="${key===f.key}" onclick="seleccionarEgreso(this.dataset.key,egresosSeleccion.rango)"><span>${esc(f.label)}</span><span class="eg-share-num"><b>${rd(f.m)}</b> ${pctTxt(share)}</span><span class="eg-share-track" aria-hidden="true"><span style="width:${Math.max(0,Math.min(100,share))}%;background:${f.color}"></span></span></button>`;
+            }).join('');
+            $id('gastos-year').textContent=year+' · Cifras en RD$';
+            $id('gastos-head').innerHTML='<tr><th scope="col" class="annual-sticky">Categoría</th>'+months.map(m=>`<th scope="col" class="money ${rango===m?'annual-focus':''}"><button type="button" class="annual-value" data-period="${m}" onclick="seleccionarEgreso('ALL',this.dataset.period)">${MESES[Number(m.slice(5,7))-1].slice(0,3).toUpperCase()}</button></th>`).join('')+`<th scope="col" class="money annual-acum"><button type="button" class="annual-value" onclick="seleccionarEgreso('ALL','${year}')">Acumulado</button></th></tr>`;
+            const cells=(values,k)=>values.map((v,i)=>{const month=months[i]||year;return `<td class="money ${(i===months.length?'annual-acum font-black':'')+' '+(key===k&&rango===month?'annual-focus':'')}"><button type="button" class="annual-value" data-key="${esc(k)}" data-period="${month}" title="${rd(v)}" onclick="seleccionarEgreso(this.dataset.key,this.dataset.period)">${formatMoney(v)}</button></td>`;}).join('');
+            $id('gastos-resumen').innerHTML=filas.map(r=>`<tr><th scope="row" class="annual-sticky ${key===r.key?'annual-focus':''}"><button type="button" class="annual-link" data-key="${esc(r.key)}" data-period="${rango}" onclick="seleccionarEgreso(this.dataset.key,this.dataset.period)">${r.label} <span aria-hidden="true">›</span></button></th>${cells([...r.values,r.m],r.key)}</tr>`).join('')+`<tr class="annual-total"><th scope="row" class="annual-sticky">Total egresos</th>${cells([...totales,total],'ALL')}</tr>`;
             renderDetalleEgresos();
             if($id('hist-egresos-body'))renderHistorialEgresos();
         }
