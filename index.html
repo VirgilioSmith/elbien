@@ -536,6 +536,212 @@ html[data-theme=dark] .bg-indigo-50\/70{background-color:rgba(99,102,241,0.13)!i
 html[data-theme=dark] .bg-slate-50\/60{background-color:rgba(18,24,41,0.6)!important}
 html[data-theme=dark] .text-indigo-900{color:#c7d2fe!important}
 body{height:100vh;height:100dvh;width:100%}
+/* EL BIEN · Espacio de trabajo de escritorio. El diseño móvil no se modifica. */
+@media (min-width:1024px) {
+  :root { --desk-gap:12px; --desk-pad:14px; --desk-nav-item:clamp(30px,calc((100dvh - 158px)/13),44px); }
+  body.nav-collapsed { --nav-w:76px; }
+  body.nav-collapsed #sidebar { transition:none!important; }
+  body.nav-collapsed #sidebar nav { gap:7px!important; padding:0!important; overflow:auto!important; scrollbar-width:none; flex:1 1 auto; min-height:0; }
+  body.nav-collapsed #sidebar nav::-webkit-scrollbar { display:none }
+  body.nav-collapsed #sidebar .nav-group { padding:5px 7px;gap:3px;flex-shrink:0; }
+  body.nav-collapsed #sidebar nav button { width:var(--desk-nav-item)!important;height:var(--desk-nav-item)!important;min-height:var(--desk-nav-item)!important;gap:0!important;flex-shrink:0; }
+  body.nav-collapsed #sidebar>div:last-child { margin:7px auto 0!important;padding:5px!important;gap:3px; }
+  body.nav-collapsed #sidebar>div:last-child button { width:var(--desk-nav-item)!important;height:var(--desk-nav-item)!important;min-height:var(--desk-nav-item)!important; }
+  body.nav-collapsed #sidebar>div:last-child button.nav-theme { order:2; }
+  body.nav-collapsed #sidebar>div:last-child button[onclick^="restablecerDemo"] { order:1; }
+  body.nav-collapsed #sidebar>div:last-child button>div:first-child { width:30px!important;height:30px!important; }
+  main { min-width:0;transition:none!important; }
+  main>header { gap:12px; transition:none!important; }
+  main>header>div:first-child { flex:1 1 0;min-width:0; }
+  #page-title { font-size:var(--fs-lg)!important; }
+  #stage { overflow:hidden!important; min-height:0; }
+  #stage:has(#view-gastos.active) { overflow-y:auto!important; } /* diseño aprobado */
+  #stage:not(:has(#view-gastos.active)) .view-section.active { height:100%;min-height:0;animation:none; }
+  #stage:not(:has(#view-gastos.active)) .view-section.active>div:first-child { height:100%;min-height:0;overflow:hidden;gap:var(--desk-gap);max-width:none!important; }
+  #stage:not(:has(#view-gastos.active)) .view-section.active>div:first-child>* { min-width:0;flex-shrink:0; }
+  .desk-context { display:flex;align-items:center;gap:8px;white-space:nowrap;min-width:0; }
+  .desk-context:empty { display:none; }
+  .desk-context button,.desk-context .secondary-action { min-height:34px!important;padding:7px 12px!important;border-radius:10px!important;font-size:var(--fs-sm)!important;box-shadow:none!important;white-space:nowrap; }
+  .desk-context button svg { width:16px;height:16px; }
+  .desk-source.desk-reparented { display:none!important; }
+  body[data-desk-view="inventario"] div:has(>#month-filter),body[data-desk-view="catalogo"] div:has(>#month-filter),body[data-desk-view="ventas"] div:has(>#month-filter),body[data-desk-view="agenda"] div:has(>#month-filter),body[data-desk-view="crm"] div:has(>#month-filter),body[data-desk-view="finanzas"] div:has(>#month-filter) { display:none!important; }
+  .desk-dock { display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--sh-1);flex-shrink:0;min-width:0; }
+  .desk-dock .secondary-action,.desk-dock button,.desk-dock summary { min-height:34px;font-size:var(--fs-sm);border-radius:10px;box-shadow:none; }
+  .desk-dock button[aria-pressed=true] { background:var(--brand-solid);color:#fff;border-color:var(--brand-solid); }
+  .desk-dock-group { display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0; }
+  .desk-dock-label { color:var(--mute);font-size:var(--fs-xs);font-weight:700;white-space:nowrap; }
+  .desk-panel { background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-1);min-width:0;min-height:0; }
+  .desk-scroll { flex:1 1 0!important;min-height:0!important;overflow:auto!important;scrollbar-width:thin;overscroll-behavior:contain; }
+  .desk-panel-title { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px var(--desk-pad);border-bottom:1px solid var(--line); }
+  .desk-panel-title h3 { font-size:var(--fs-md);font-weight:800;color:var(--ink); }
+  .desk-form-card { min-height:0!important;overflow:auto!important;flex:1 1 0!important;padding:var(--desk-pad)!important; }
+  /* Inteligencia financiera: resumen y resultado anual, sin tocar matriz anual ni cifras. */
+  #view-dashboard .desk-dashboard { flex:1 1 0!important;min-height:0;display:flex;flex-direction:column;gap:var(--desk-gap);overflow:auto;scrollbar-width:thin; }
+  #view-dashboard .desk-dashboard[hidden] { display:none!important; }
+  #view-dashboard .desk-dashboard>div:first-child { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--desk-gap); }
+  #view-dashboard .desk-dashboard>div:first-child>div { padding:12px 16px!important;min-height:0!important; }
+  #view-dashboard .desk-dashboard>div:first-child h4 { font-size:clamp(1.15rem,1.6vw,1.7rem)!important; }
+  #view-dashboard .desk-dashboard>div:first-child p { margin-bottom:3px!important; }
+  #view-dashboard .desk-dashboard>.desk-nicho-panel { flex:1 1 0;min-height:200px;display:flex;flex-direction:column;padding:var(--desk-pad)!important; }
+  #view-dashboard .desk-nicho-panel>div:first-child { margin-bottom:6px!important; }
+  #tn-wrap { flex:1 1 auto;min-height:0;overflow:auto!important; }
+  #view-dashboard .desk-annual { flex:1 1 0!important;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px; }
+  #view-dashboard .desk-annual[hidden] { display:none!important; }
+  #view-dashboard .desk-annual #annual-panel { padding:var(--desk-pad)!important;display:flex;flex-direction:column;min-height:0; }
+  #view-dashboard .desk-annual #annual-panel>.overflow-x-auto { overflow:auto;min-height:0; }
+  #view-dashboard .desk-annual .desk-annual-note { padding:12px 16px;line-height:1.5; }
+  /* Inventario: KPIs primero, listado con cabecera fija, filtros y herramientas al pie. */
+  #view-inventario .desk-inv-kpis { order:0;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--desk-gap); }
+  #view-inventario .desk-inv-kpis>div { padding:14px!important;min-height:0!important;box-shadow:var(--sh-1)!important; }
+  #view-inventario .desk-inv-kpis>div>div:first-child { display:none!important; }
+  #view-inventario .desk-inv-kpis p:last-child { font-size:clamp(1.1rem,1.5vw,1.6rem)!important;white-space:nowrap; }
+  #view-inventario .desk-inv-table { order:1;flex:1 1 0!important;min-height:0;display:flex;flex-direction:column; }
+  #view-inventario .desk-inv-table>div:first-child { display:flex!important;padding:12px 16px!important; }
+  #view-inventario .desk-inv-table>div:last-child { flex:1 1 0;min-height:0;overflow:auto!important;padding:0 12px!important; }
+  #view-inventario .desk-inv-table thead { position:sticky;top:0;background:var(--surface-2)!important;z-index:5; }
+  #view-inventario .desk-inv-table td,#view-inventario .desk-inv-table th { padding:10px 12px!important; }
+  #view-inventario .inv-bar { order:2;flex:0 0 auto!important;gap:8px;padding:9px 12px!important; }
+  #view-inventario .inv-bar>div:first-child { gap:6px; }
+  #inv-nicho-filters,#inv-grupo-filters,#inv-cat-filters { gap:4px!important; }
+  #inv-nicho-filters button,#inv-grupo-filters button,#inv-cat-filters button { padding:6px 10px!important;font-size:var(--fs-xs);min-height:30px; }
+  #inv-grupo-filters-container,#inv-cat-filters-container { padding-top:5px!important;gap:5px!important; }
+  #view-inventario .inv-tools { align-self:center;gap:5px; }
+  .desk-adjust { position:relative; }
+  .desk-adjust summary { list-style:none; } .desk-adjust summary::-webkit-details-marker { display:none; }
+  .desk-adjust>div { position:absolute;right:0;bottom:calc(100% + 8px);min-width:154px;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:var(--sh-3);display:grid;gap:4px; }
+  .desk-adjust>div button { width:100%;justify-content:flex-start; }
+  #view-catalogo .desk-catalog-dock { order:9; }
+  #view-catalogo .desk-catalog-form,#view-catalogo #tabla-catalogo-wrap { flex:1 1 0!important;min-height:0;overflow:auto!important; }
+  #view-catalogo .desk-catalog-form { padding:var(--desk-pad)!important; }
+  #view-catalogo #tabla-catalogo-wrap>div { min-height:0!important;height:100%; }
+  #view-catalogo #tabla-catalogo-wrap>div>div:last-child { min-height:0;overflow:auto; }
+  #view-catalogo .desk-catalog-form.desk-directory-active { display:none!important; }
+  /* Metas: navegación inferior y serie porcentual. */
+  #view-metas #metas-tabs { order:9;justify-content:center; }
+  #view-metas #metas-diarias:not(.hidden),#view-metas #metas-mensuales:not(.hidden) { flex:1 1 0!important;min-height:0;overflow:auto!important;gap:10px;padding:0 2px 2px 0; }
+  #view-metas #metas-mensuales:not(.hidden) { display:flex;flex-direction:column; }
+  #view-metas #metas-diarias>.desk-goal-hero,#view-metas #metas-mensuales>div:first-child { padding:12px 16px!important;gap:20px!important;flex-shrink:0;box-shadow:none!important;border-radius:var(--r-lg)!important; }
+  #view-metas #metas-diarias>.desk-goal-hero>div:first-child>div:nth-child(2),#view-metas #metas-mensuales>div:first-child>div:first-child>div:nth-child(2) { margin-bottom:8px!important;align-items:center;gap:12px!important; }
+  #view-metas #metas-diarias>.desk-goal-hero p,#view-metas #metas-mensuales>div:first-child p { margin-block:3px!important; }
+  #view-metas #metas-diarias>.desk-goal-hero>div:last-child,#view-metas #metas-mensuales>div:first-child>div:last-child { padding:10px 16px!important;min-width:170px!important;border-radius:var(--r-md)!important; }
+  #view-metas #metas-diarias>.desk-goal-hero .text-6xl,#view-metas #metas-mensuales>div:first-child .text-6xl { font-size:clamp(1.7rem,3vw,2.6rem)!important; }
+  .desk-goal-chart { flex-shrink:0;padding:12px 16px!important; }
+  .desk-goal-chart dl.mk-kpis { gap:6px;margin:0!important; }
+  .desk-goal-chart .mk-kpi { padding:8px 10px; }
+  .desk-goal-chart .mk-kpi dd { margin-top:3px;font-size:var(--fs-lg); }
+  .desk-goal-chart .desk-chart-canvas { position:relative;height:clamp(190px,29vh,300px); }
+  .desk-goal-chart .desk-goal-caption { color:var(--mute);font-size:var(--fs-xs);font-weight:600;line-height:1.4; }
+  .desk-goal-chart details>summary { color:var(--brand-ink); }
+  #metas-diarias>.desk-meta-distribution { padding:12px 16px; }
+  #metas-diarias>.desk-meta-distribution>summary { font-weight:800;cursor:pointer; }
+  #metas-diarias>.desk-meta-distribution>div { margin-top:12px;display:grid;gap:12px; }
+  #view-metas #metas-mensuales #metas-productos-grid { grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+  /* Patrimonio: información y categorías accionables; tabla independiente. */
+  #view-activos .desk-balance-position,#view-pasivos .desk-balance-position,#dash-posicion { flex-shrink:0; }
+  .desk-balance-position>section,#dash-posicion>section { padding:12px 16px!important; }
+  .desk-balance-position>section>div:first-child,#dash-posicion>section>div:first-child { margin-bottom:8px!important; }
+  .desk-balance-position>section>div:nth-child(2),#dash-posicion>section>div:nth-child(2) { grid-template-columns:repeat(5,minmax(0,1fr));gap:10px!important; }
+  .desk-balance-position>section>div:nth-child(2)>div,#dash-posicion>section>div:nth-child(2)>div { min-width:0; }
+  .desk-balance-position>section>div:nth-child(2)>div:nth-child(3),#dash-posicion>section>div:nth-child(2)>div:nth-child(3) { border-left:2px solid var(--brand);padding-left:10px; }
+  .desk-balance-position>section p:nth-child(2),#dash-posicion>section p:nth-child(2) { font-size:var(--fs-lg)!important;white-space:normal!important;overflow-wrap:normal; }
+  #activos-kpis,#pasivos-kpis { display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px!important; }
+  #activos-kpis>*,#pasivos-kpis>* { padding:10px!important;min-width:0;min-height:0!important;border-radius:12px!important; }
+  #activos-kpis span.text-xl,#pasivos-kpis span.text-xl { font-size:var(--fs-lg)!important;white-space:normal!important; }
+  #activos-kpis span.flex,#pasivos-kpis span.flex { gap:4px;font-size:var(--fs-xs); }
+  #view-activos .desk-balance-table,#view-pasivos .desk-balance-table { display:flex;flex-direction:column;flex:1 1 0!important;min-height:0;gap:6px;padding:var(--desk-pad)!important; }
+  .desk-balance-table>div:first-child { margin:0!important; }
+  .desk-balance-table>div.overflow-auto { flex:1 1 0;min-height:0; }
+  .desk-balance-table>p:last-child { max-height:65px;overflow:auto;margin-top:4px!important;line-height:1.35; }
+  /* POS: formulario y ticket con desplazamiento independiente; cobro siempre visible. */
+  #view-ventas .desk-pos-grid { display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--desk-gap);flex:1 1 0;min-height:0;overflow:hidden; }
+  #view-ventas .desk-pos-grid>div { grid-column:auto!important;min-height:0;min-width:0;overflow:hidden!important;display:flex;flex-direction:column; }
+  #view-ventas .desk-pos-grid>div:first-child>div { flex:1 1 0;min-height:0;overflow:auto!important;padding:16px!important; }
+  #view-ventas .desk-pos-grid>div:nth-child(2)>div { height:100%;min-height:0!important;padding:16px!important;box-shadow:none!important; }
+  #view-ventas .desk-pos-grid>div:nth-child(2)>div>div:last-child { min-height:0; }
+  #view-ventas .desk-pos-grid h3 { margin-bottom:12px!important;font-size:var(--fs-lg)!important; }
+  #view-ventas #form-venta { display:grid;gap:12px; }
+  #view-ventas #form-venta>* { margin:0!important; }
+  #view-ventas #form-venta .input-premium { min-height:35px;padding:7px 10px!important; }
+  #view-ventas #form-venta .bg-slate-50 { padding:12px!important; }
+  #view-ventas #cart-items-container { min-height:0;flex:1 1 0;overflow:auto!important;margin-bottom:8px!important; }
+  #view-ventas #cart-items-container+div { padding-top:12px!important; }
+  #view-ventas #cart-items-container+div>div { margin-bottom:12px!important; }
+  /* Agenda: selección de vista abajo, cada columna y calendario mantienen su lógica. */
+  #view-agenda .desk-agenda-kpis { display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important; }
+  #view-agenda .desk-agenda-kpis>div { padding:10px 14px!important;min-height:0; }
+  #view-agenda .desk-agenda-tabs { order:9;max-width:none!important;width:100%!important; }
+  #agenda-view-kanban:not(.hidden) { flex:1 1 0!important;min-height:0;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px;overflow:hidden!important; }
+  #agenda-view-kanban .kanban-col { min-height:0!important;padding:10px!important; }
+  #agenda-view-kanban .kanban-col>div:last-child { overflow:auto;min-height:0;scrollbar-width:thin; }
+  #agenda-view-timeline:not(.hidden) { flex:1 1 0!important;min-height:0;overflow:hidden!important;padding:14px!important;display:flex;flex-direction:column; }
+  #agenda-view-timeline>div { flex:1 1 0;min-height:0;height:auto!important;overflow:auto; }
+  /* Directorios: información comparable y acciones compactas. */
+  #view-crm .desk-crm-summary { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px; }
+  #view-crm .desk-crm-summary .mk-kpi { padding:12px; }
+  #view-crm #crm-grid { display:flex!important;flex-direction:column;gap:0!important;flex:1 1 0!important;min-height:0;overflow:auto!important; }
+  #view-crm .desk-crm-table { width:100%;min-width:760px; }
+  #view-crm .desk-crm-table td { vertical-align:middle; }
+  #view-crm .desk-crm-table button { min-height:30px;padding:5px 9px!important; }
+  #view-crm .desk-crm-dock input { min-height:34px;padding:6px 12px; }
+  #view-proveedores #prov-kpis { margin:0!important;gap:10px; }
+  #view-proveedores #prov-kpis .mk-kpi { padding:12px 16px; }
+  #view-proveedores #prov-grid,#view-campanas #campanas-grid { flex:1 1 0!important;min-height:0;overflow:auto!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));align-content:start;gap:10px!important;padding:0 2px 3px 0; }
+  #view-proveedores #prov-tools,#view-campanas #mkt-tools { order:9;padding:8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);margin:0!important; }
+  #prov-grid .mk-card,#campanas-grid .mk-card { padding:14px!important;border-radius:var(--r-lg);box-shadow:var(--sh-1);gap:8px; }
+  #prov-grid .mk-card-kpis,#campanas-grid .mk-card-kpis { gap:5px; }
+  #prov-grid .mk-card-kpis>div,#campanas-grid .mk-card-kpis>div { padding:7px 8px; }
+  #view-campanas #mkt-resumen { padding:12px 16px!important; }
+  #view-campanas #mkt-resumen .mk-head { margin-bottom:8px; }
+  #view-campanas #mkt-resumen .mk-kpis { grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0; }
+  #view-campanas #mkt-resumen .mk-kpi { padding:8px 9px;min-width:0; }
+  #view-campanas #mkt-resumen .mk-kpi dd { font-size:var(--fs-lg);white-space:normal;overflow-wrap:normal; }
+  #view-campanas #mkt-resumen .mk-note { font-size:var(--fs-xs);line-height:1.25; }
+  #view-campanas #mkt-resumen .mk-bar { margin-top:8px; }
+  #view-finanzas .desk-form-card { width:100%; }
+  @media (max-width:1250px) {
+    .desk-context button,.desk-context .secondary-action { padding:6px 8px!important;font-size:var(--fs-xs)!important; }
+    #activos-kpis,#pasivos-kpis { grid-template-columns:repeat(3,minmax(0,1fr))!important; }
+    #view-campanas #mkt-resumen .mk-kpis { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  }
+}
+@media(max-width:1023px){.desk-only{display:none!important}}
+@media (min-width:1024px) {
+  /* Los selectores del tablero anterior trataban cualquier primer hijo como una rejilla KPI. */
+  #view-dashboard>div>.desk-dashboard:not([hidden]) { display:flex!important;flex-direction:column!important;gap:var(--desk-gap)!important; }
+  #view-dashboard>div>.desk-dashboard>div:first-child { padding:0!important;min-height:0!important;flex-shrink:0; }
+  #view-dashboard>div>.desk-dashboard>#dash-posicion { padding:0!important;min-height:0!important;flex-shrink:0; }
+  #view-dashboard>div>.desk-dashboard>.desk-nicho-panel { flex:1 1 auto!important;min-height:200px!important; }
+  #view-dashboard .desk-dashboard>div:first-child>div { justify-content:flex-start;gap:6px; }
+  #view-dashboard .desk-dashboard>div:first-child h4 { white-space:normal!important; }
+  #view-dashboard .desk-dashboard>div:first-child p { margin-top:0!important; }
+  #view-dashboard .desk-dashboard .desk-nicho-panel #tn-wrap { min-height:0;flex:1 1 auto; }
+  #view-dashboard .desk-dashboard .desk-nicho-panel table th,#view-dashboard .desk-dashboard .desk-nicho-panel table td { padding:8px 10px!important; }
+  #view-dashboard .desk-dashboard .desk-nicho-panel>div:first-child>p { max-width:320px; }
+  #view-metas #metas-mensuales:not(.hidden)>* { margin-top:0!important;flex-shrink:0; }
+  #view-metas #metas-diarias .desk-goal-hero { padding:12px 16px!important;gap:20px!important;flex-shrink:0;box-shadow:none!important;border-radius:var(--r-lg)!important; }
+}
+@media (min-width:1024px) {
+  /* Evita la reducción extrema de tarjetas y tablas en escritorios de altura reducida. */
+  .desk-balance-position>section p:last-child,#dash-posicion>section p:last-child { max-width:100%; }
+  #view-dashboard #dash-posicion>section { max-width:100%; }
+  #view-dashboard .desk-dashboard>div:first-child>div { min-width:0; }
+  #view-dashboard .desk-annual #annual-panel>div:first-child { margin-bottom:8px!important; }
+  #view-inventario .desk-inv-kpis p:last-child { white-space:normal!important;overflow-wrap:anywhere; }
+  #view-proveedores #prov-grid,#view-campanas #campanas-grid { align-items:start; }
+  #view-campanas #mkt-resumen .mk-kpi dd,#view-proveedores #prov-kpis .mk-kpi dd { font-variant-numeric:tabular-nums; }
+  #view-campanas #mkt-resumen .mk-kpi .mk-note { white-space:normal; }
+  #view-campanas #mkt-resumen .mk-head h2 { position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal; }
+  #view-crm .desk-crm-table th { position:sticky;top:0; }
+  #view-inventario .desk-inv-table .font-black { overflow-wrap:normal; }
+  #view-agenda .desk-agenda-tabs button { min-height:34px; }
+  .desk-form-card:has(#form-egreso) { overflow:auto!important; }
+  @media (max-height:720px) {
+    #view-campanas #mkt-resumen { max-height:42vh;overflow:auto; }
+    #view-activos .desk-balance-position,#view-pasivos .desk-balance-position { max-height:30vh;overflow:auto; }
+    #view-activos #activos-kpis,#view-pasivos #pasivos-kpis { max-height:26vh;overflow:auto; }
+  }
+}
+
 </style>
 </head>
 <body class="h-screen w-screen relative selection:bg-indigo-200 antialiased flex text-slate-800">
@@ -3520,6 +3726,7 @@ function datosProveedores() {
   return { filas, sinProv };
 }
 function renderProveedores() {
+  const keepSearch=matchMedia('(min-width:1024px)').matches&&document.activeElement?.id==='prov-q';
   const grid = $id('prov-grid'); if (!grid) return;
   const { filas, sinProv } = datosProveedores();
   const activos = filas.filter(f => f.p.activo !== false), total = sumBy(filas, f => f.gasto), deudaT = sumBy(filas, f => f.deuda);
@@ -3533,6 +3740,7 @@ function renderProveedores() {
   $id('prov-tools').innerHTML = `<div class="mk-chips" role="group" aria-label="Filtrar proveedores">${[['ACT', 'Activos'], ['INA', 'Inactivos'], ['ALL', 'Todos']].map(([k, l]) => `<button type="button" class="mk-chip" aria-pressed="${PV.est === k}" onclick="PV.est='${k}';renderProveedores()">${l} (${cnt[k]})</button>`).join('')}</div>
     <div class="prov-find"><label class="sr-only" for="prov-q">Buscar proveedor</label><input id="prov-q" type="search" value="${esc(PV.q)}" placeholder="Buscar proveedor…" class="input-premium !py-2" oninput="PV.q=this.value;renderProveedores(true)"></div>
     <label class="mk-sort">Ordenar por<select onchange="PV.orden=this.value;renderProveedores()">${[['gasto', 'Mayor gasto'], ['reciente', 'Más reciente'], ['nombre', 'Nombre (A–Z)']].map(([v, l]) => `<option value="${v}"${PV.orden === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
+  if(keepSearch){const field=$id('prov-q');if(field){field.focus({preventScroll:true});field.setSelectionRange(field.value.length,field.value.length);}}
   const q = PV.q.trim().toLowerCase();
   let list = filas.filter(f => (PV.est === 'ALL' || (PV.est === 'ACT') === (f.p.activo !== false)) && (!q || f.p.nombre.toLowerCase().includes(q)));
   const ord = { gasto: (a, b) => b.gasto - a.gasto, deuda: (a, b) => b.deuda - a.deuda, reciente: (a, b) => b.ultimo.localeCompare(a.ultimo), nombre: (a, b) => a.p.nombre.localeCompare(b.p.nombre, 'es') }[PV.orden];
@@ -3597,7 +3805,16 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
     const d=serie(mes),pas=d.filter(r=>!r.future),cum=pas.filter(r=>r.t&&r.s>=r.t).length,inc=pas.filter(r=>r.t&&r.s<r.t).length,fut=d.filter(r=>r.future).length;
     const last=pas.at(-1),brecha=last?last.ae-(pas.length?last.ar:0):0,teo=last?last.ae:0,pct=teo?Math.round(100*(last.ar||0)/teo):null;
     const sel=$id('meta-fecha').value;
+    const desktop=matchMedia('(min-width:1024px)').matches;
     const chip=(t,v,c)=>`<div class="mk-kpi"><dt>${t}</dt><dd class="${c||''}">${v}</dd></div>`;
+    if(desktop){
+      const planificados=pas.filter(r=>r.t>0).length;
+      return `<section class="${CARD} desk-goal-chart space-y-2" aria-label="Evolución porcentual del cumplimiento diario"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-black text-slate-800">Cumplimiento diario · ${esc(mesLabel(mes))}</h3><p class="text-xs font-bold text-slate-500">Día seleccionado: ${esc(sel.slice(8,10))}/${esc(sel.slice(5,7))}</p></div>
+        <dl class="mk-kpis" style="grid-template-columns:repeat(auto-fit,minmax(8rem,1fr))">${chip('Cumplimiento acumulado',pct==null?'—':pct+'%',pct==null?'':(pct>=100?'pos':'warn'))}${chip('Brecha acumulada',teo?(brecha>0?'-'+brecha:'+'+(-brecha))+' uds.':'—',brecha>0?'neg':(teo?'pos':''))}${chip('Días cumplidos',cum,'pos')}${chip('Días sin cumplir',inc,inc?'neg':'')}${chip('Días futuros',fut)}</dl>
+        <div class="desk-chart-canvas"><canvas id="metas-chart" role="img" aria-label="Cumplimiento porcentual diario, con referencia del 100%. Los días futuros o sin meta no tienen resultado. El detalle está en la tabla inferior."></canvas></div>
+        <p class="desk-goal-caption">${planificados?'Selecciona cualquier día para consultar o editar su meta. Los días sin meta y los futuros no tienen porcentaje.':'No hay metas diarias definidas para los días transcurridos del mes. Selecciona un día para definir su objetivo.'}</p>
+        <details><summary class="cursor-pointer text-sm font-black">Detalle de metas y resultados por día</summary><div class="mt-2">${tablaBase('dia',mes).replace(/^<div class="[^"]*overflow-hidden">/,'<div>')}</div></details></section>`;
+    }
     return `<section class="${CARD} p-5 space-y-4" aria-label="Evolución del cumplimiento diario"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-black text-slate-800">Cumplimiento diario · ${esc(mesLabel(mes))}</h3><p class="text-xs font-bold text-slate-500">Toca un día para ver su detalle</p></div>
       <dl class="mk-kpis" style="grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))">${chip('Cumplimiento acumulado',pct==null?'—':pct+'%',pct==null?'':(pct>=100?'pos':'warn'))}${chip('Brecha acumulada',teo?(brecha>0?'-'+brecha:'+'+(-brecha))+' uds.':'—',brecha>0?'neg':(teo?'pos':''))}${chip('Días cumplidos',cum,'pos')}${chip('Días sin cumplir',inc,inc?'neg':'')}${chip('Días pendientes',fut)}</dl>
       <div style="position:relative;height:clamp(240px,34vh,360px)"><canvas id="metas-chart" role="img" aria-label="Gráfico de meta diaria, resultado diario, meta acumulada y resultado acumulado del mes. El detalle por día está en la tabla inferior."></canvas></div>
@@ -3607,6 +3824,23 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
     const cv=$id('metas-chart');if(!cv||!window.Chart)return;Chart.defaults.font.family="Outfit,system-ui,-apple-system,'Segoe UI',sans-serif";if(chart){chart.destroy();chart=null;}
     const mes=mesMetaSeleccionado(),d=serie(mes),cs=getComputedStyle(document.documentElement),c=n=>cs.getPropertyValue(n).trim();
     const ink=c('--mute'),line=c('--line'),pos=c('--pos'),neg=c('--neg'),brand=c('--brand'),warn=c('--warn'),sel=$id('meta-fecha').value;
+    if(matchMedia('(min-width:1024px)').matches){
+      const values=d.map(r=>r.future||!(r.t>0)?null:r.pct);
+      const pointColors=values.map(v=>v===null?'transparent':v>=100?pos:neg);
+      chart=new Chart(cv,{type:'line',data:{labels:d.map(r=>r.dia),datasets:[
+        {label:'Cumplimiento diario',data:values,borderColor:brand,borderWidth:2.5,pointBackgroundColor:pointColors,pointBorderColor:pointColors,pointRadius:d.map(r=>r.k===sel?5:3.5),pointHoverRadius:6,spanGaps:false,tension:0,order:0},
+        {label:'Referencia 100%',data:d.map(()=>100),borderColor:ink,borderDash:[6,5],borderWidth:1.5,pointRadius:0,pointHoverRadius:0,order:1}]},
+        options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},
+          onClick:(ev)=>{const a=chart.chartArea;if(ev.x<a.left||ev.x>a.right||ev.y<a.top||ev.y>a.bottom)return;const i=Math.round(chart.scales.x.getValueForPixel(ev.x));if(d[i])setTimeout(()=>seleccionarPeriodoMeta('dia',d[i].k),0);},
+          plugins:{legend:{position:'bottom',labels:{color:ink,boxWidth:18,font:{weight:'700'}}},tooltip:{callbacks:{
+            title:items=>'Día '+items[0].label,
+            label:item=>item.datasetIndex===1?'Referencia: 100%':'Cumplimiento: '+new Intl.NumberFormat('es-DO',{maximumFractionDigits:1}).format(item.raw)+'%',
+            afterBody:items=>{const r=d[items[0].dataIndex];return r.future?['Día futuro · sin resultado','Meta: '+(r.t||'sin definir')]:['Meta: '+(r.t||'sin definir'),'Resultado: '+r.s+' uds.',r.t?'':'Sin meta: porcentaje no calculable'].filter(Boolean);}
+          }}},
+          scales:{x:{grid:{display:false},ticks:{color:ink,autoSkip:false,maxRotation:0}},y:{beginAtZero:true,suggestedMax:125,grid:{color:line},ticks:{color:ink,callback:v=>v+'%'},title:{display:true,text:'Cumplimiento (%)',color:ink}}}
+        }});
+      return;
+    }
     const colores=d.map(r=>r.future?line:(!r.t?c('--faint'):(r.s>=r.t?pos:neg)));
     chart=new Chart(cv,{data:{labels:d.map(r=>r.dia),datasets:[
       {type:'bar',label:'Resultado diario',data:d.map(r=>r.future?null:r.s),backgroundColor:colores,borderRadius:4,yAxisID:'y',order:3,borderColor:d.map(r=>r.k===sel?brand:'transparent'),borderWidth:d.map(r=>r.k===sel?2:0)},
@@ -3624,7 +3858,19 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
     if(chart){chart.destroy();chart=null;}
     rm.apply(this,arguments);
     const b=$id('metas-action');if(b){const dia=metaVista==='dia';b.setAttribute('onclick',dia?'abrirPlannerDiario()':'abrirModalPlanner()');b.querySelector('span').textContent=dia?'Meta diaria':'Plan corporativo';}
-    if(metaVista==='dia')dibujar();
+    if(metaVista==='dia'){
+      if(matchMedia('(min-width:1024px)').matches){
+        const panel=$id('metas-diarias'), chartPanel=panel.querySelector('.desk-goal-chart'), hero=panel.firstElementChild;
+        if(chartPanel&&hero){panel.insertBefore(chartPanel,hero);hero.classList.add('desk-goal-hero');
+          const day=panel.querySelector('.desk-goal-hero>div:first-child>p:first-child');
+          if(day)day.textContent='Día '+$id('meta-fecha').value.slice(8,10)+' · cumplimiento';
+          if($id('meta-fecha').value>hoyISO()){const result=hero.querySelector('.text-6xl');if(result)result.textContent='—';const sold=hero.querySelector('.text-slate-300');if(sold)sold.textContent='Sin resultado';}
+          const extra=hero.nextElementSibling;
+          if(extra){const detail=document.createElement('details');detail.className='desk-panel desk-meta-distribution';const summary=document.createElement('summary');summary.textContent='Distribución por nicho, categoría y producto';detail.appendChild(summary);const content=document.createElement('div');detail.appendChild(content);extra.before(detail);const nodes=[];for(let el=extra;el;el=el.nextElementSibling)nodes.push(el);nodes.forEach(el=>content.appendChild(el));extra.querySelector('button')?.remove();}
+        }
+      }
+      dibujar();
+    }
   };
   new MutationObserver(()=>{if(document.querySelector('#view-metas.active'))renderMetas();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 })();
@@ -3727,7 +3973,7 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => { if (!store.get('elbien_theme')) applyTheme(e.matches ? 'dark' : 'light', false); });
 
   /* ── Menú lateral colapsable (escritorio) ── */
-  window.toggleNavCollapse = () => {}; /* El menú lateral es siempre compacto en escritorio. */
+  /* El menú lateral de escritorio permanece compacto. */
 
   /* ── Vistas de pantalla completa en escritorio: zonas de desplazamiento contextual ── */
   function groupNav() {
@@ -3851,6 +4097,104 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
     addEventListener('resize', schedule, { passive: true }); schedule(); setTimeout(schedule, 300);
   });
 })();
+</script>
+<script>
+/* Capa de escritorio: trabaja con los controles y handlers existentes, sin duplicar formularios. */
+(function(){
+  'use strict';
+  const media=matchMedia('(min-width:1024px)'), q=(s,p=document)=>p.querySelector(s);
+  let cleanup=[], headerRestore=[], mounted=false, dashboardMode='summary', crmQuery='';
+  const make=(tag,cls,html='')=>{const el=document.createElement(tag);el.className=cls;el.innerHTML=html;return el;};
+  const add=(el,parent)=>{parent.appendChild(el);cleanup.push(()=>el.remove());return el;};
+  const mark=(el,cls)=>{if(!el)return;el.classList.add(cls);cleanup.push(()=>el.classList.remove(cls));};
+  const move=(el,parent,stack=cleanup)=>{if(!el||!parent)return;const before=document.createComment('posición original');el.before(before);parent.appendChild(el);stack.push(()=>{before.replaceWith(el);});};
+  const button=(label,fn)=>{const b=make('button','secondary-action',label);b.type='button';b.addEventListener('click',fn);return b;};
+  const view=v=>q('#view-'+v+'>div:first-child');
+  const clearHeader=()=>{headerRestore.splice(0).reverse().forEach(fn=>fn());};
+  const setDashboard=mode=>{
+    dashboardMode=mode;const sum=q('#desk-dash-summary'),annual=q('#desk-dash-annual'),bar=q('#desk-dash-dock');if(!sum||!annual||!bar)return;
+    sum.hidden=mode!=='summary';annual.hidden=mode!=='annual';
+    [...bar.querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===(mode==='annual'?1:0))));
+  };
+  const refreshHeader=()=>{
+    clearHeader();if(!mounted)return;
+    const v=q('.view-section.active')?.id.replace('view-','');if(!v)return;document.body.dataset.deskView=v;
+    const dest=q('#desk-context'), source=view(v)?.firstElementChild;
+    const eligible=['metas','ventas','agenda','activos','pasivos','crm','proveedores','campanas','finanzas'];
+    if(!eligible.includes(v)||!source||!dest)return;
+    const controls=v==='agenda'?[q('#agenda-date-filter')?.parentElement]:[...source.querySelectorAll('button')];
+    if(!controls.length)return;
+    controls.forEach(el=>move(el,dest,headerRestore));
+    source.classList.add('desk-source','desk-reparented');
+    headerRestore.push(()=>source.classList.remove('desk-source','desk-reparented'));
+  };
+  function setupDashboard(){
+    const v=view('dashboard'), children=[...v.children], summary=make('div','desk-dashboard'), annual=make('div','desk-annual');
+    summary.id='desk-dash-summary';annual.id='desk-dash-annual';add(summary,v);add(annual,v);
+    children.filter(el=>el.id!=='annual-panel').forEach(el=>move(el,summary));mark(q('#tn-wrap')?.parentElement,'desk-nicho-panel');
+    const table=q('#annual-panel');move(table,annual);
+    const note=table?.lastElementChild;
+    if(note&&note.tagName==='P'){const box=make('div','desk-panel desk-annual-note');add(box,annual);move(note,box);}
+    const bar=make('div','desk-dock');bar.id='desk-dash-dock';const group=make('div','desk-dock-group');group.append(button('Resumen',()=>setDashboard('summary')),button('Ingresos anuales',()=>setDashboard('annual')));bar.appendChild(group);add(bar,v);setDashboard(dashboardMode);
+  }
+  function setupInventory(){
+    const v=view('inventario'),bar=q('.inv-bar',v),tools=q('.inv-tools',v);mark(bar,'desk-dock');mark(v.children[1],'desk-inv-kpis');mark(v.children[2],'desk-inv-table');
+    const a=[...tools.querySelectorAll('button[onclick^="abrirAjusteInventario"]')];
+    const menu=make('details','desk-adjust','<summary class="secondary-action">Ajustes <span aria-hidden="true">▾</span></summary><div></div>');add(menu,tools);
+    a.forEach(b=>move(b,menu.lastElementChild));
+    menu.addEventListener('click',e=>{if(e.target.closest('button'))menu.open=false;});
+    const closer=e=>{if(!menu.contains(e.target))menu.open=false;};document.addEventListener('pointerdown',closer);cleanup.push(()=>document.removeEventListener('pointerdown',closer));
+    const sep=q('.inv-sep',tools);if(sep){sep.hidden=true;cleanup.push(()=>sep.hidden=false);}
+    const catalog=view('catalogo'),form=catalog.children[1];mark(form,'desk-catalog-form');const source=catalog.firstElementChild;mark(source,'desk-source');mark(source,'desk-reparented');
+    const dock=make('div','desk-dock desk-catalog-dock'), g=make('div','desk-dock-group');const inventory=button('Inventario',()=>navigate('inventario')), create=button('Nuevo producto',()=>catalogDirectory(false)), list=button('Directorio de productos',()=>catalogDirectory(true));g.append(inventory,create,list);dock.appendChild(g);add(dock,catalog);
+    function catalogDirectory(on){
+      q('#tabla-catalogo-wrap').classList.toggle('hidden',!on);form.classList.toggle('desk-directory-active',on);
+      create.setAttribute('aria-pressed',String(!on));list.setAttribute('aria-pressed',String(on));
+    }
+    catalogDirectory(!q('#tabla-catalogo-wrap').classList.contains('hidden'));cleanup.push(()=>form.classList.remove('desk-directory-active'));
+  }
+  const oldCRM=renderCRM;
+  function crmDesktop(){
+    if(!mounted)return oldCRM.apply(this,arguments);
+    const grid=q('#crm-grid');if(!grid)return;const clients=state.clientes||[],meta=q('#desk-crm-summary');
+    const total=sumBy(clients,c=>sumBy(ventasCliente(c),v=>v.total)), orders=sumBy(clients,c=>ventasCliente(c).length);
+    if(meta)meta.innerHTML=[['Clientes registrados',clients.length],['Compras históricas',orders],['Total comprado',rd(total)]].map(([label,val])=>`<div class="mk-kpi"><dt>${label}</dt><dd>${val}</dd></div>`).join('');
+    const query=crmQuery.toLocaleLowerCase('es').trim();
+    const list=clients.filter(c=>[c.nombre,c.contacto,c.telefono,c.email].some(x=>String(x||'').toLocaleLowerCase('es').includes(query))).slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+    grid.className='desk-panel custom-scrollbar';
+    grid.innerHTML=`<table class="desk-crm-table refine-table text-left"><thead><tr><th>Cliente</th><th>Contacto</th><th class="money">Compras</th><th class="money">Total comprado</th><th>Última compra</th><th>Acciones</th></tr></thead><tbody>${list.map(c=>{
+      const vs=ventasCliente(c),vol=sumBy(vs,v=>v.total),last=vs.map(v=>String(v.fecha).slice(0,10)).sort().pop();
+      return `<tr><td><div class="flex items-center gap-3"><span class="w-9 h-9 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center font-black shrink-0">${esc(c.nombre.slice(0,1).toUpperCase())}</span><span class="font-black text-slate-800">${esc(c.nombre)}</span></div></td><td><p>${esc(c.contacto||'—')}</p><p class="text-xs text-slate-500">${esc(c.telefono||'')}${c.email?' · '+esc(c.email):''}</p></td><td class="money">${vs.length}</td><td class="money font-black">${rd(vol)}</td><td>${last?esc(last):'—'}</td><td><div class="flex gap-1 flex-wrap"><button type="button" class="secondary-action" onclick="historialCliente(this.dataset.id)" data-id="${esc(c.id)}">Historial</button><button type="button" class="secondary-action" onclick="abrirModalCRM(this.dataset.id)" data-id="${esc(c.id)}">Editar</button><button type="button" class="secondary-action text-rose-600" onclick="eliminarCliente(this.dataset.id)" data-id="${esc(c.id)}">Eliminar</button></div></td></tr>`;
+    }).join('')||'<tr><td colspan="6" class="text-center py-10 text-slate-500">No hay clientes que mostrar.</td></tr>'}</tbody></table>`;
+  }
+  renderCRM=crmDesktop;
+  function setupCRM(){
+    const v=view('crm'),g=q('#crm-grid'),s=make('div','desk-crm-summary');s.id='desk-crm-summary';g.before(s);cleanup.push(()=>s.remove());
+    const dock=make('div','desk-dock desk-crm-dock','<label class="flex items-center gap-2"><span class="desk-dock-label">Buscar</span><input type="search" class="input-premium" placeholder="Nombre, contacto o teléfono" aria-label="Buscar cliente"></label>');const f=q('input',dock);f.value=crmQuery;f.addEventListener('input',()=>{crmQuery=f.value;renderCRM();});add(dock,v);renderCRM();
+  }
+  function setup(){
+    if(mounted||!media.matches)return;mounted=true;
+    const ctx=make('div','desk-context');ctx.id='desk-context';q('main>header>div:last-child').prepend(ctx);cleanup.push(()=>ctx.remove());
+    setupDashboard();setupInventory();setupCRM();
+    mark(q('#metas-tabs'),'desk-dock');
+    for(const v of ['activos','pasivos']){mark(q('#'+v+'-posicion'),'desk-balance-position');mark(q('#'+v+'-body').closest('section'),'desk-balance-table');}
+    mark(q('#form-venta').closest('.lg\\:col-span-7')?.parentElement||view('ventas').children[1],'desk-pos-grid');
+    mark(view('agenda').children[1],'desk-agenda-kpis');mark(q('#tab-agenda-kanban').parentElement,'desk-agenda-tabs');mark(q('#tab-agenda-kanban').parentElement,'desk-dock');
+    mark(q('#form-egreso').closest('.relative.z-10')?.parentElement||view('finanzas').children[1],'desk-form-card');
+    refreshHeader();
+    if(q('#view-metas.active'))renderMetas();
+    if(window.lucide)lucide.createIcons();
+  }
+  function teardown(){
+    if(!mounted)return;clearHeader();mounted=false;cleanup.splice(0).reverse().forEach(fn=>fn());delete document.body.dataset.deskView;oldCRM();
+    if(q('#view-metas.active'))renderMetas();
+  }
+  const nav=navigate;navigate=function(v){
+    if(mounted)clearHeader();const result=nav.apply(this,arguments);if(mounted)refreshHeader();return result;
+  };
+  document.addEventListener('DOMContentLoaded',()=>{setup();media.addEventListener('change',()=>media.matches?setup():teardown());});
+})();
+
 </script>
 </body>
 </html>
