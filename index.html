@@ -909,6 +909,34 @@ body{height:100vh;height:100dvh;width:100%}
  #view-campanas .mk-actions{margin-top:0}
 }
 
+
+/* Terminal POS: compact operational workspace, scoped to sales. */
+#view-ventas #form-venta{display:flex;flex-direction:column;gap:12px}
+#view-ventas #form-venta>div{margin-top:0!important}
+#view-ventas #form-venta label{letter-spacing:.035em;margin-left:0}
+#view-ventas #form-venta .input-premium{min-height:42px;padding:8px 11px!important}
+#view-ventas #form-venta>div:nth-child(2){padding:12px!important;border-radius:var(--r-lg);box-shadow:none}
+#view-ventas #form-venta>div:nth-child(2)>*+*{margin-top:10px!important}
+#view-ventas #form-venta>div:nth-child(n+3){padding-top:10px!important}
+#view-ventas #panel-vent-agenda,#view-ventas #panel-vent-campana{padding:12px!important;border-radius:var(--r-lg);box-shadow:none}
+#view-ventas #form-venta button{min-height:42px;padding:9px 12px!important;box-shadow:none}
+#view-ventas #cart-items-container{color:#f8fafc}
+#view-ventas #cart-items-container>div{margin-top:0!important;padding:10px 0}
+#view-ventas #cart-items-container button{min-width:36px;min-height:36px;border:1px solid #475569;border-radius:8px}
+#view-ventas #lbl-cart-total{font-size:clamp(1.45rem,2.5vw,2.1rem);white-space:normal;text-align:right;overflow-wrap:anywhere}
+#view-ventas button[form="form-venta"]{min-height:48px;padding:10px 14px!important;border-radius:var(--r-md);box-shadow:none}
+#view-ventas .pos-order-count{margin-left:auto;font-size:var(--fs-xs);font-weight:700;color:#cbd5e1}
+@media(min-width:1024px){
+ #view-ventas .desk-pos-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px}
+ #view-ventas .desk-pos-grid>div>div{border-radius:var(--r-lg)!important;box-shadow:none!important}
+ #view-ventas .desk-pos-grid>div:nth-child(2)>div>div.relative{min-height:0}
+}
+@media(max-width:1023px){
+ #view-ventas>div>div:nth-child(2){gap:12px}
+ #view-ventas>div>div:nth-child(2)>div>div{padding:16px!important;border-radius:var(--r-lg)!important;box-shadow:none!important}
+ #view-ventas #cart-items-container{min-height:100px}
+}
+
 </style>
 <style>
 #demo-environment:not([hidden]){display:inline-flex;align-items:center;padding:7px 10px;border-radius:8px;border:1px solid #eab308;background:#fef3c7;color:#854d0e;font-weight:800;font-size:10px;letter-spacing:.055em;white-space:nowrap;}
@@ -1482,7 +1510,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                                 <div class="absolute right-[-10%] top-[-20%] w-[300px] h-[300px] bg-indigo-600/20 rounded-full blur-[80px] z-0 pointer-events-none"></div>
                                 <div class="relative z-10 flex-1 flex flex-col">
                                     <h3 class="text-xl font-black text-white mb-6 flex items-center gap-3">
-                                        <i data-lucide="shopping-bag" class="w-5 h-5 text-indigo-400"></i> Orden Actual
+                                        <i data-lucide="shopping-bag" class="w-5 h-5 text-indigo-400"></i> Orden Actual <span id="pos-order-count" class="pos-order-count" aria-live="polite">0 unidades</span>
                                     </h3>
                                     
                                     <div id="cart-items-container" class="flex-1 overflow-y-auto custom-scrollbar space-y-3 mb-6 pr-2">
@@ -3265,6 +3293,7 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             const envio = $id('vent-has-agenda')?.checked && $id('vent-tipo-entrega').value !== 'Pickup' ? (parseFloat($id('vent-costo-envio').value) || 0) : 0;
             box.innerHTML = carritoPOS.length ? carritoPOS.map((it, i) => `<div class="flex items-center gap-3 py-2.5 border-b border-white/10"><div class="flex-1 min-w-0"><p class="text-sm font-bold truncate">${esc(it.nombre)}</p><p class="text-[11px] text-slate-400 font-bold">${it.cantidad} × ${rd(it.precio)}</p></div><span class="font-black text-sm">${rd(it.cantidad * it.precio)}</span><button type="button" onclick="quitarDelCarrito(${i})" aria-label="Quitar" class="text-slate-400 hover:text-rose-400 text-xl leading-none px-1">×</button></div>`).join('') + (envio ? `<div class="flex justify-between py-2.5 text-sm"><span class="text-slate-400 font-bold">Envío</span><span class="font-black">${rd(envio)}</span></div>` : '') : '<div class="py-10 text-center"><p class="text-sm font-bold text-slate-400">El carrito está vacío</p></div>';
             $id('lbl-cart-total').innerText = rd(sumBy(carritoPOS, i => i.cantidad * i.precio) + envio);
+            const count=$id('pos-order-count'); if(count){const n=sumBy(carritoPOS,i=>Number(i.cantidad)||0);count.textContent=n+' '+(n===1?'unidad':'unidades');}
         }
         function toggleEnvio() { const t = $id('vent-tipo-entrega')?.value; if (!t) return; $id('panel-envio-direccion').classList.toggle('hidden', t === 'Pickup'); $id('panel-envio-costo').classList.toggle('hidden', t === 'Pickup'); renderCartPOS(); }
         function toggleVentCampana() { const on = $id('vent-has-campana').checked; $id('panel-vent-campana').classList.toggle('hidden', !on); if (on) renderCampanasSelects(); }
