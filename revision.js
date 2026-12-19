@@ -143,6 +143,37 @@ const VivePasivos = (()=>{
     if(actual>0&&!error)error='La cuota no amortiza todo el saldo dentro del horizonte máximo.';
     return {filas,cuota:b,interesTotal:suma(filas,'interes'),seguro:suma(filas,'seguro'),cargos:suma(filas,'cargo'),total:suma(filas,'pago'),saldoPendiente:actual,error};
   }
+  const claveVigencia=v=>v?String(v.desde)+'|'+String(v.creada||''):'';
+  const totalPago=m=>rnd(num(m.capital)+num(m.interes)+num(m.seguro)+num(m.comision));
+  function seguimientoCuotas(d,fecha){
+    const v=vigente(d,fecha);if(!v||v.reglas.tipo!=='prestamo')return null;
+    const r=v.reglas,clave=claveVigencia(v),actual=saldo(d,fecha);
+    const base=r.cuotaPactada>0?planPactado(v.capitalBase,r,0,r.cuotas):planDeCuotas(v.capitalBase,r);
+    // La vigencia y su calendario se congelan; los pagos anteriores a la activación no se reasignan.
+    const ms=(d.movimientos||[]).filter(m=>m.tipo==='PAGO'&&m.fecha<=fecha&&m.fecha>=v.desde&&!(v.idsBase||[]).includes(m.id));
+    const mapa=new Map();
+    for(const m of ms){
+      if(m.cuotaVive?.vigencia!==clave)continue;
+      const xs=mapa.get(m.cuotaVive.fecha)||[];xs.push(m);mapa.set(m.cuotaVive.fecha,xs);
+    }
+    const rows=base.filas.map(f=>{
+      const xs=mapa.get(f.fecha)||[], pagado=rnd(xs.reduce((t,m)=>t+totalPago(m),0));
+      const partes={capital:suma(xs,'capital'),interes:suma(xs,'interes'),seguro:suma(xs,'seguro'),cargo:suma(xs,'comision')};
+      const confirmada=xs.some(m=>m.cuotaVive.confirmada===true), estimado=rnd(Math.max(0,f.pago-pagado));
+      const diferencia={};for(const k of ['capital','interes','seguro','cargo'])diferencia[k]=rnd(Math.max(0,f[k]-partes[k]));
+      return {...f,pagado,partes,diferencia,estimado,confirmada,estado:confirmada?'Confirmada':actual<=0?'Capital liquidado':pagado>0?'Pago parcial / sin confirmar':f.fecha<fecha?'Fecha pasada · sin confirmar':f.fecha===fecha?'Hoy · sin confirmar':'Programada'};
+    });
+    const pendientes=actual>0?rows.filter(f=>!f.confirmada):[];
+    const extras=ms.filter(m=>m.clasePagoVive==='extra'),sinAsignar=ms.filter(m=>m.clasePagoVive!=='extra'&&(!m.cuotaVive||m.cuotaVive.vigencia!==clave));
+    const anterior=pendientes.filter(f=>f.fecha<fecha),siguiente=pendientes[0]||null;
+    return {clave,rows,pendientes,siguiente,anterior,actual,sinAsignar:sinAsignar.length,importeSinAsignar:rnd(sinAsignar.reduce((t,m)=>t+totalPago(m),0)),extras:extras.length,importeExtra:rnd(extras.reduce((t,m)=>t+totalPago(m),0)),confirmadas:rows.filter(f=>f.confirmada).length,error:base.error||'',desde:v.desde};
+  }
+  function datosCuotaPago(d,fecha,cuota,confirmada=false){
+    if(!cuota)return null;
+    const cal=seguimientoCuotas(d,fecha),row=cal?.pendientes.find(f=>f.fecha===cuota);
+    if(!row)return null;
+    return {vigencia:cal.clave,fecha:row.fecha,confirmada:!!confirmada};
+  }
   function prestamo(d,fecha) {
     const cur=vigente(d,fecha);if(!cur||cur.reglas.tipo!=='prestamo')return null;
     const origin=historial(d).find(x=>x.reglas.tipo==='prestamo');
@@ -155,6 +186,19 @@ const VivePasivos = (()=>{
     const proxima=actual>0?(pactado.filas.find(x=>x.fecha>fecha)?.fecha||fechaCuota(cur.reglas.primera,cur.reglas.frecuencia,indice)):null;
     const proyectado=actual>0?planPactado(actual,cur.reglas,indice,restantes):{filas:[],cuota:0,interesTotal:0,seguro:0,cargos:0,total:0};
     return {original,pactado,proyectado,actual,proxima,capitalEsperado,capitalReal,desfase:rnd(Math.max(0,capitalEsperado-capitalReal)),vigencia:cur.desde,vencimiento:pactado.filas.at(-1)?.fecha||null};
+  }
+  function corteVigente(d,fecha,inicial,lots){
+    const vig=historial(d).filter(v=>v.desde<=fecha&&v.reglas.tipo==='tarjeta');
+    // Antes del primer registro únicamente conocemos el saldo facturado declarado, no estados históricos.
+    let ultimo=ultimoCorte(inicial.desde,inicial.reglas.corte),regla=inicial.reglas;
+    for(let i=0;i<vig.length;i++){
+      const v=vig[i],fin=i+1<vig.length?diaAnterior(vig[i+1].desde):fecha;
+      if(fin<v.desde)continue;
+      const c=ultimoCorte(fin,v.reglas.corte);
+      if(c>=v.desde&&c>=ultimo){ultimo=c;regla=v.reglas;}
+    }
+    for(const l of lots)if(l.cut<=fecha&&l.cut>ultimo){ultimo=l.cut;regla=l.regla||regla;}
+    return {ultimo,regla};
   }
   function tarjeta(d,fecha) {
     const cur=vigente(d,fecha), inicial=historial(d).find(x=>x.reglas.tipo==='tarjeta');
@@ -169,12 +213,12 @@ const VivePasivos = (()=>{
     // Saldo declarado al activar el plan y cargos/pagos de capital posteriores (FIFO de Vive).
     function replay(hasta){
       const lots=[];
-      const add=(monto,cut,due)=>{if(monto>0)lots.push({cut,due,remaining:rnd(monto)});};
-      add(billed,prev,fechaDePago(prev,r0.pago));
-      add(rnd(saldoBase-billed),uncut,fechaDePago(uncut,r0.pago));
+      const add=(monto,cut,due,regla)=>{if(monto>0)lots.push({cut,due,regla,remaining:rnd(monto)});};
+      add(billed,prev,fechaDePago(prev,r0.pago),r0);
+      add(rnd(saldoBase-billed),uncut,fechaDePago(uncut,r0.pago),r0);
       for(const m of later.filter(m=>m.fecha<=hasta)){
-        if(m.tipo!=='PAGO'){const r=vigente(d,m.fecha)?.reglas||r0,cut=corteQueCierra(m.fecha,r.corte);add(num(m.capital),cut,fechaDePago(cut,r.pago));}
-        else {let pago=num(m.capital);for(const x of lots){const u=Math.min(x.remaining,pago);x.remaining=rnd(x.remaining-u);pago=rnd(pago-u);if(pago<=0)break;}}
+        if(m.tipo!=='PAGO'){const r=vigente(d,m.fecha)?.reglas||r0,cut=corteQueCierra(m.fecha,r.corte);add(num(m.capital),cut,fechaDePago(cut,r.pago),r);}
+        else {let pago=num(m.capital);for(const x of [...lots].sort((a,b)=>a.cut.localeCompare(b.cut)||a.due.localeCompare(b.due))){const u=Math.min(x.remaining,pago);x.remaining=rnd(x.remaining-u);pago=rnd(pago-u);if(pago<=0)break;}}
       }
       return lots;
     }
@@ -182,17 +226,35 @@ const VivePasivos = (()=>{
     const cerrados=lots.filter(x=>x.cut<=fecha&&x.remaining>0), facturado=suma(cerrados,'remaining'), actual=saldo(d,fecha), abierto=rnd(Math.max(0,actual-facturado));
     const dueMap={};for(const x of cerrados)dueMap[x.due]=rnd((dueMap[x.due]||0)+x.remaining);
     const fechaPago=Object.keys(dueMap).sort()[0]||null;
-    const ultimo=ultimoCorte(fecha,rc.corte), siguiente=corteQueCierra(fecha===ultimo?diaSiguiente(fecha):fecha,rc.corte);
+    const cierre=corteVigente(d,fecha,inicial,lots),ultimo=cierre.ultimo,reglaCorte=cierre.regla;
+    const futuro=corteQueCierra(diaSiguiente(fecha),rc.corte), lotFuturo=lots.filter(x=>x.cut>fecha&&x.remaining>0).sort((a,b)=>a.cut.localeCompare(b.cut)||a.due.localeCompare(b.due))[0];
+    const siguiente=lotFuturo&&lotFuturo.cut<futuro?lotFuturo.cut:futuro, pagoSiguiente=lotFuturo&&lotFuturo.cut===siguiente?lotFuturo.due:fechaDePago(siguiente,rc.pago);
     // El mínimo se fija sobre el saldo al corte, luego se descuentan abonos reales posteriores.
     // En un saldo importado, el importe facturado declarado es la referencia inicial, no un estado histórico reconstruido.
-    const corteBase=ultimo<base?base:ultimo, reglaCorte=vigente(d,ultimo)?.reglas||r0;
+    const corteBase=ultimo<base?base:ultimo;
     const facturadoAlCorte=ultimo<base?billed:suma(replay(ultimo).filter(x=>x.cut<=ultimo),'remaining');
     const pagadoDespues=suma(later.filter(m=>m.tipo==='PAGO'&&(m.fecha>corteBase||(ultimo<base&&m.fecha===base))),'capital');
     const minimoOriginal=pagoMinimo(facturadoAlCorte,reglaCorte.minimo,reglaCorte.piso), minimo=rnd(Math.min(facturado,Math.max(0,minimoOriginal-pagadoDespues)));
-    return {actual,facturado,abierto,ultimo,siguiente,fechaPago,dueMap,minimo,minimoOriginal,facturadoAlCorte,interesMes:rc.tasa==null?null:interesTarjetaMensual(facturado,rc.tasa),interesAtraso:rc.tasa==null?null:rnd(Object.entries(dueMap).reduce((a,[due,m])=>a+interesTarjetaEstimado(m,rc.tasa,Math.max(0,diferenciaDias(fecha,due))),0)),pagoSiguiente:fechaDePago(siguiente,rc.pago),base,cuadre:rnd(facturado+abierto-actual)};
+    return {actual,facturado,abierto,ultimo,siguiente,fechaPago,dueMap,minimo,minimoOriginal,facturadoAlCorte,interesMes:rc.tasa==null?null:interesTarjetaMensual(facturado,rc.tasa),interesAtraso:rc.tasa==null?null:rnd(Object.entries(dueMap).reduce((a,[due,m])=>a+interesTarjetaEstimado(m,rc.tasa,Math.max(0,diferenciaDias(fecha,due))),0)),pagoSiguiente,fechaPagoCorte:fechaDePago(ultimo,reglaCorte.pago),base,cuadre:rnd(facturado+abierto-actual)};
   }
+  // Histórico de cierres registrados por el motor (sin reconstruir consumos anteriores al saldo de apertura).
+  function historialTarjeta(d,fecha,limite=24){
+    const actual=tarjeta(d,fecha);if(!actual)return [];
+    const out=[],vistos=new Set();
+    let cursor=fecha;
+    // Saltar de corte a corte, conservando las vigencias de cada fecha.
+    for(let i=0;i<limite*3&&out.length<limite&&cursor>=actual.base;i++){
+      const t=tarjeta(d,cursor);if(!t||vistos.has(t.ultimo))break;
+      vistos.add(t.ultimo);const f=t.ultimo;
+      if(f<actual.base){out.push({corte:f,pago:t.fechaPagoCorte,facturado:t.facturadoAlCorte,minimo:t.minimoOriginal,base:true});break;}
+      const c=tarjeta(d,f);if(c)out.push({corte:f,pago:c.fechaPagoCorte,facturado:c.facturadoAlCorte,minimo:c.minimoOriginal,base:false});
+      cursor=diaAnterior(f);
+    }
+    return out.filter((x,i)=>i===0||x.corte<out[i-1].corte);
+  }
+  function diaAnterior(s){const d=fechaObj(s);d.setDate(d.getDate()-1);return fechaTexto(d);}
   function diaSiguiente(s){const d=fechaObj(s);d.setDate(d.getDate()+1);return fechaTexto(d);}
-  return {rnd,diaEnMes,corteQueCierra,ultimoCorte,fechaDePago,pagoMinimo,interesTarjetaMensual,interesTarjetaEstimado,cuotaNivelada,amortizacion,repartirMensual,fechaCuota,saldo,historial,vigente,nuevaCondicion,costosOrigen,planDeCuotas,prestamo,tarjeta};
+  return {rnd,diaEnMes,corteQueCierra,ultimoCorte,fechaDePago,pagoMinimo,interesTarjetaMensual,interesTarjetaEstimado,cuotaNivelada,amortizacion,repartirMensual,fechaCuota,saldo,historial,vigente,nuevaCondicion,costosOrigen,planDeCuotas,prestamo,tarjeta,seguimientoCuotas,datosCuotaPago,historialTarjeta,claveVigencia,totalPago};
 })();
 /* Integración de condiciones y proyecciones de Vive con el diario real de Pasivos. */
 const valorPas = id=>$id(id)?.value||'';
@@ -263,11 +325,11 @@ function resumenVivePasivo(d,fecha=hoyISO()){
   if(card){
     const regla=VivePasivos.vigente(d,fecha)?.reglas,limite=regla?.limite;
     const dues=Object.entries(card.dueMap).sort().map(([f,a])=>vPas('Fecha límite '+fechaPas(f),rd(a))).join('');
-    return `<div class="pas-preview"><strong>Ciclo de tarjeta · al ${fechaPas(fecha)}</strong>${vPas('Saldo facturado pendiente',rd(card.facturado))}${vPas('Consumos sin facturar',rd(card.abierto))}${limite>0?vPas('Límite / crédito disponible',rd(limite)+' / '+rd(Math.max(0,limite-card.actual))):''}${vPas('Saldo al último corte',rd(card.facturadoAlCorte))}${vPas('Pago mínimo pendiente estimado',rd(card.minimo))}${vPas('Último corte',fechaPas(card.ultimo))}${vPas('Próximo corte / fecha límite',fechaPas(card.siguiente)+' / '+fechaPas(card.pagoSiguiente))}${dues}${card.interesMes!==null?vPas('Interés mensual estimado',rd(card.interesMes)):''}${card.interesAtraso>0?vPas('Interés de atraso estimado (base 365)',rd(card.interesAtraso)):''}<p>Facturación calculada con los movimientos reales y el saldo declarado. Contrasta el mínimo y la fecha límite con el estado bancario. No se generan cargos automáticamente.</p></div>`;
+    return `<div class="pas-preview"><strong>Ciclo de tarjeta · al ${fechaPas(fecha)}</strong>${vPas('Saldo facturado pendiente',rd(card.facturado))}${vPas('Consumos sin facturar',rd(card.abierto))}${vPas('Pago mínimo pendiente estimado',rd(card.minimo))}${vPas('Próximo corte / fecha límite',fechaPas(card.siguiente)+' / '+fechaPas(card.pagoSiguiente))}${card.fechaPago?vPas('Pago facturado más próximo',fechaPas(card.fechaPago)+' · '+rd(card.dueMap[card.fechaPago])):''}<details class="balance-rules"><summary>Desglose del ciclo</summary><div class="space-y-1">${limite>0?vPas('Límite / crédito disponible',rd(limite)+' / '+rd(Math.max(0,limite-card.actual))):''}${vPas('Saldo al último corte',rd(card.facturadoAlCorte))}${vPas('Último corte',fechaPas(card.ultimo))}${dues}${card.interesMes!==null?vPas('Interés mensual estimado',rd(card.interesMes)):''}${card.interesAtraso>0?vPas('Interés de atraso estimado (base 365)',rd(card.interesAtraso)):''}</div><p>Contrasta mínimo y vencimiento con el estado bancario. No se registran cargos automáticamente.</p></details><div class="flex gap-2 flex-wrap"><button type="button" class="secondary-action" data-id="${id}" onclick="verCortesTarjeta(this.dataset.id)">Ver cortes</button><button type="button" class="secondary-action" data-id="${id}" onclick="abrirMovimientoPasivo(this.dataset.id,'PAGO')">Registrar pago</button></div></div>`;
   }
   if(loan){
-    const o=d.origenVive;
-    return `<div class="pas-preview"><strong>Plan de cuotas · al ${fechaPas(fecha)}</strong>${o?vPas('Monto solicitado / capital contratado',rd(o.solicitado)+' / '+rd(o.capital))+vPas('Costos financiados / descontados / pagados',rd(o.financiado)+' / '+rd(o.deducido)+' / '+rd(o.directo))+(d.cuentaDesembolso?vPas('Desembolso neto',rd(o.neto)):''):''}${vPas('Cuota original (capital + interés)',rd(loan.original.cuota))}${vPas('Próxima cuota proyectada (incl. costos)',loan.proyectado.filas.length?rd(loan.proyectado.filas[0].pago):'—')}${vPas('Próxima fecha del calendario',fechaPas(loan.proxima))}${vPas('Capital de referencia esperado al corte',rd(loan.capitalEsperado))}${vPas('Reducción real desde la vigencia',rd(loan.capitalReal))}${vPas('Intereses futuros estimados',rd(loan.proyectado.interesTotal))}${loan.proyectado.error?'<p class="pas-error">'+esc(loan.proyectado.error)+'</p>':''}${loan.desfase>0?vPas('Diferencia pendiente vs. plan (estimada)',rd(loan.desfase)):''}<p>El saldo real se mantiene intacto. La proyección usa la cuota pactada si se informó; de lo contrario recalcula las cuotas restantes según el saldo registrado; no certifica morosidad.</p><button type="button" class="secondary-action" data-id="${id}" onclick="verAmortizacionPasivo(this.dataset.id)">Ver amortización</button></div>`;
+    const o=d.origenVive,cal=VivePasivos.seguimientoCuotas(d,fecha),r=VivePasivos.vigente(d,fecha).reglas;
+    return `<div class="pas-preview"><strong>Plan de cuotas · al ${fechaPas(fecha)}</strong>${vPas(r.cuotaPactada>0?'Cuota pactada (capital + interés)':'Cuota original (capital + interés)',rd(r.cuotaPactada||loan.original.cuota))}${vPas('Próxima cuota proyectada (incl. costos)',loan.proyectado.filas.length?rd(loan.proyectado.filas[0].pago)+' · '+fechaPas(loan.proxima):'—')}${vPas('Cuotas confirmadas',cal.confirmadas+' / '+cal.rows.length)}${cal.siguiente?vPas('Primera cuota sin confirmar',fechaPas(cal.siguiente.fecha)+' · '+rd(cal.siguiente.estimado)+' est.'):''}${loan.proyectado.error?'<p class="pas-error">'+esc(loan.proyectado.error)+'</p>':''}<details class="balance-rules"><summary>Conciliación y costos del contrato</summary><div class="space-y-1">${o?vPas('Monto solicitado / capital contratado',rd(o.solicitado)+' / '+rd(o.capital))+vPas('Costos financiados / descontados / pagados',rd(o.financiado)+' / '+rd(o.deducido)+' / '+rd(o.directo))+(d.cuentaDesembolso?vPas('Desembolso neto',rd(o.neto)):''):''}${vPas('Capital de referencia esperado al corte',rd(loan.capitalEsperado))}${vPas('Reducción real desde la vigencia',rd(loan.capitalReal))}${vPas('Intereses futuros estimados',rd(loan.proyectado.interesTotal))}${cal.sinAsignar?vPas('Pagos sin cuota asociada',cal.sinAsignar+' · '+rd(cal.importeSinAsignar)):''}${cal.extras?vPas('Abonos extraordinarios',cal.extras+' · '+rd(cal.importeExtra)):''}${loan.desfase>0?vPas('Diferencia pendiente vs. plan (estimada)',rd(loan.desfase)):''}</div><p>El saldo real se mantiene intacto; las proyecciones no generan movimientos ni certifican morosidad.</p></details><div class="flex gap-2 flex-wrap"><button type="button" class="secondary-action" data-id="${id}" onclick="verSeguimientoCuotas(this.dataset.id)">Ver cuotas</button><button type="button" class="secondary-action" data-id="${id}" onclick="verAmortizacionPasivo(this.dataset.id)">Amortización</button><button type="button" class="secondary-action" data-id="${id}" onclick="abrirMovimientoPasivo(this.dataset.id,'PAGO')">Registrar pago</button></div></div>`;
   }
   if(d.origenVive){const o=d.origenVive;return `<div class="pas-preview"><strong>Desglose del contrato</strong>${vPas('Solicitado / financiado',rd(o.solicitado)+' / '+rd(o.capital))}${vPas('Costos financiados / descontados / pagados',rd(o.financiado)+' / '+rd(o.deducido)+' / '+rd(o.directo))}</div>`;}
   return '';
@@ -279,7 +341,7 @@ function verAmortizacionPasivo(id){
 }
 function detallePasivo(id){
   const d=state.balance.pasivos.find(x=>x.id===id);if(!d)return;
-  abrirModal('Detalle · '+d.nombre,`<form class="space-y-4" onsubmit="guardarDetallePasivo(event)"><input id="detalle-pas-id" type="hidden" value="${esc(d.id)}"><p class="text-sm text-slate-500">${esc(d.tipo)} · ${esc(d.proveedorNombre||d.entidad||'Sin acreedor')} · apertura ${esc(d.fecha)}</p><div class="pas-preview">${vPas('Saldo actual',rd(saldoDeuda(d)))}</div>${resumenVivePasivo(d)}<div class="grid sm:grid-cols-2 gap-3">${inputPas('Vencimiento total','detalle-pas-vence','date',fechaVencimientoValida(d.vencimiento)?d.vencimiento:'',`min="${esc(d.fecha)}"`)}${inputPas('Tasa anual (%)','detalle-pas-tasa','number',d.tasaAnual,'min="0" max="500" step="0.01"')}</div>${camposPlanPasivo(d.tipo,d)}<p class="text-xs text-slate-500">Los cambios de condiciones crean una vigencia sin modificar los pagos, el capital ni la caja de períodos anteriores.</p><div class="flex gap-2"><button type="submit" class="${BTN_DARK} flex-1">Guardar datos</button><button type="button" data-id="${esc(d.id)}" onclick="historialPasivo(this.dataset.id)" class="secondary-action">Historial real</button></div></form>`,'max-w-2xl');
+  abrirModal('Detalle · '+d.nombre,`<form class="space-y-4" onsubmit="guardarDetallePasivo(event)"><input id="detalle-pas-id" type="hidden" value="${esc(d.id)}"><p class="text-sm text-slate-500">${esc(d.tipo)} · ${esc(d.proveedorNombre||d.entidad||'Sin acreedor')} · apertura ${esc(d.fecha)}</p><div class="pas-preview">${vPas('Saldo actual',rd(saldoDeuda(d)))}</div>${resumenVivePasivo(d)}<details class="balance-rules" ${VivePasivos.vigente(d,hoyISO())?'':'open'}><summary>Condiciones de la obligación</summary><div class="space-y-3 pt-2"><div class="grid sm:grid-cols-2 gap-3">${inputPas('Vencimiento total','detalle-pas-vence','date',fechaVencimientoValida(d.vencimiento)?d.vencimiento:'',`min="${esc(d.fecha)}"`)}${inputPas('Tasa anual (%)','detalle-pas-tasa','number',d.tasaAnual,'min="0" max="500" step="0.01"')}</div>${camposPlanPasivo(d.tipo,d)}<p class="text-xs text-slate-500">Los cambios de condiciones crean una vigencia sin modificar los pagos, el capital ni la caja de períodos anteriores.</p><button type="submit" class="${BTN_DARK} w-full">Guardar datos</button></div></details><button type="button" data-id="${esc(d.id)}" onclick="historialPasivo(this.dataset.id)" class="secondary-action w-full">Historial real</button></form>`,'max-w-2xl');
 }
 function guardarDetallePasivo(e){
   e.preventDefault();const d=state.balance.pasivos.find(x=>x.id===$id('detalle-pas-id').value);if(!d)return;
@@ -291,7 +353,7 @@ function guardarDetallePasivo(e){
   persistir();cerrarModal();renderAll();renderPasivos();showToast('Condiciones actualizadas sin modificar movimientos.');
 }
 function previsualizarMovimientoPasivo(){
-  const preview=$id('dm-preview'), submit=$id('dm-submit');if(!preview||!submit)return false;
+  const preview=$id('dm-preview'), submit=$id('dm-submit');if(!preview||!submit)return false;actualizarAsistentePasivo();
   const d=state.balance.pasivos.find(x=>x.id===$id('dm-id').value),tipo=$id('dm-tipo').value,fecha=$id('dm-fecha').value, capitalTxt=$id('dm-capital').value, capital=Number(capitalTxt), interes=tipo==='PAGO'?Number($id('dm-interes').value):0;
   const seguro=tipo==='PAGO'?numeroPas('dm-seguro'):0,comision=tipo==='PAGO'?numeroPas('dm-comision'):0;
   const cId=$id('dm-cuenta')?.value||'',c=cuentasBal().find(x=>x.id===cId), total=cents(cents(capital)+cents(interes)+cents(seguro)+cents(comision));
@@ -301,11 +363,13 @@ function previsualizarMovimientoPasivo(){
   else if(capitalTxt===''||!Number.isFinite(capital)||!Number.isFinite(interes)||![seguro,comision].every(x=>Number.isFinite(x)&&x>=0)||capital<0||interes<0||total<=0||(tipo==='CARGO'&&cents(capital)<=0))error='Indica un importe mayor que cero y no negativo.';
   else if(tipo==='PAGO'&&saldoDeuda(d)<=0&&capital>0)error='La obligación ya está liquidada. Solo se pueden registrar intereses, seguros o comisiones.';
   const m={tipo,fecha,capital:cents(capital),interes:cents(interes),creadoEn:new Date().toISOString()};
+  if(!error&&tipo==='PAGO'&&!infoCuotaMovimiento(d,fecha,tipo))error='La cuota seleccionada no está disponible para esa fecha.';
+  if(!error&&valorPas('dm-cuota')==='@extra'&&capital<=0)error='Un abono extraordinario debe reducir capital.';
   if(!error&&!deudaMovValido(d,m))error='El abono excede el capital disponible en esa fecha o dejaría un saldo histórico negativo.';
   if(!error&&tipo==='PAGO'&&cId&&(!c||!cuentaMovValido(c,[{tipo:'EGRESO',fecha,monto:total,creadoEn:m.creadoEn}])))error='La cuenta no tiene fondos suficientes en esa fecha o aún no estaba abierta.';
   const valid=d&&fechaBalanceValida(fecha)&&fecha>=d.fecha, amount=Number.isFinite(capital)?cents(capital):0, int=Number.isFinite(interes)?cents(interes):0;
   const sal=valid?saldoDeuda(d,fecha):null;
-  preview.innerHTML=`<strong>Antes de guardar · ${esc(fecha||'sin fecha')}</strong><span>${tipo==='PAGO'?'Reducción de capital':'Aumento de capital'} <b>${rd(amount)}</b></span>${tipo==='PAGO'?`<span>Intereses <b>${rd(int)}</b></span><span>Seguro <b>${rd(seguro||0)}</b></span><span>Comisiones / cargos <b>${rd(comision||0)}</b></span>`:''}<span>Saldo de deuda a esa fecha <b>${sal==null||error?'—':rd(cents(sal+(tipo==='PAGO'?-amount:amount)))}</b></span><span>Efecto en cuenta <b>${tipo==='PAGO'&&c?'− '+rd(cents(amount+int+cents(seguro)+cents(comision))):'Sin movimiento de cuenta'}</b></span>${tipo==='PAGO'&&d&&saldoDeuda(d)<=0?'<p>Capital liquidado. Solo costos financieros reales; no se reabre la deuda.</p>':''}${error?`<p class="pas-error" role="alert">${esc(error)}</p>`:''}`;
+  preview.innerHTML=`<strong>Antes de guardar · ${esc(fecha||'sin fecha')}</strong><span>${tipo==='PAGO'?'Reducción de capital':'Aumento de capital'} <b>${rd(amount)}</b></span>${tipo==='PAGO'?`<span>Intereses <b>${rd(int)}</b></span><span>Seguro <b>${rd(seguro||0)}</b></span><span>Comisiones / cargos <b>${rd(comision||0)}</b></span>`:''}<span>Saldo de deuda a esa fecha <b>${sal==null||error?'—':rd(cents(sal+(tipo==='PAGO'?-amount:amount)))}</b></span>${tipo==='PAGO'?`<span>Total pagado <b>${rd(total)}</b></span>`:''}<span>Efecto en cuenta <b>${tipo==='PAGO'&&c?'− '+rd(cents(amount+int+cents(seguro)+cents(comision))):'Sin movimiento de cuenta'}</b></span>${tipo==='PAGO'&&d&&saldoDeuda(d)<=0?'<p>Capital liquidado. Solo costos financieros reales; no se reabre la deuda.</p>':''}${error?`<p class="pas-error" role="alert">${esc(error)}</p>`:''}`;
   submit.disabled=!!error;return !error;
 }
 function validarRegistroPasivo(){
@@ -330,7 +394,92 @@ function validarRegistroPasivo(){
 function resumenFechaPasivo(d,fecha){
   if(saldoDeuda(d,fecha)<=0)return '';
   const card=VivePasivos.tarjeta(d,fecha);
-  if(card)return `<p class="text-xs text-slate-500 mt-1">Corte: ${fechaPas(card.siguiente)}<br>${card.fechaPago?'Pago pendiente: '+fechaPas(card.fechaPago):'Ciclo abierto'}${card.fechaPago?' · '+rd(card.dueMap[card.fechaPago]):''}</p>`;
-  const loan=VivePasivos.prestamo(d,fecha);
+  if(card)return `<p class="text-xs text-slate-500 mt-1">Próximo corte: ${fechaPas(card.siguiente)}<br>${card.fechaPago?'Pago pendiente: '+fechaPas(card.fechaPago):'Ciclo abierto'}${card.fechaPago?' · '+rd(card.dueMap[card.fechaPago]):''}</p>`;
+  const loan=VivePasivos.prestamo(d,fecha),cal=VivePasivos.seguimientoCuotas(d,fecha);
+  if(cal?.siguiente&&cal.siguiente.fecha<=fecha)return `<p class="text-xs text-amber-700 mt-1">Cuota sin confirmar: ${fechaPas(cal.siguiente.fecha)} · ${rd(cal.siguiente.estimado)} est.</p>`;
   return loan&&loan.proxima?`<p class="text-xs text-slate-500 mt-1">Cuota proyectada: ${fechaPas(loan.proxima)} · ${rd(loan.proyectado.filas[0]?.pago||0)}</p>`:'';
+}
+/* Seguimiento de pagos: los asistentes solo rellenan el formulario; confirmar y guardar sigue siendo manual. */
+function actualizarAsistentePasivo(){
+  const box=$id('dm-ayuda');if(!box)return;
+  const fecha=valorPas('dm-fecha'),id=valorPas('dm-id'),tipo=valorPas('dm-tipo');
+  const key=id+'|'+tipo+'|'+fecha;
+  if(box.dataset.clave===key)return;
+  box.dataset.clave=key;box.innerHTML='';box.hidden=true;
+  const d=state.balance.pasivos.find(x=>x.id===id);
+  if(!d||tipo!=='PAGO'||!fechaBalanceValida(fecha)||fecha<d.fecha||saldoDeuda(d,fecha)<=0)return;
+  const cal=VivePasivos.seguimientoCuotas(d,fecha),card=VivePasivos.tarjeta(d,fecha);
+  if(cal){
+    const first=cal.siguiente;
+    box.innerHTML=`<div class="pas-preview"><strong>Aplicación del pago</strong><label class="text-xs font-bold text-slate-500">Cuota del calendario<select id="dm-cuota" class="input-premium" onchange="actualizarConfirmacionCuota();previsualizarMovimientoPasivo()"><option value="">Sin asignar a una cuota</option><option value="@extra">Abono extraordinario a capital</option>${cal.pendientes.map(f=>`<option value="${esc(f.fecha)}">${fechaPas(f.fecha)} · ${rd(f.estimado)} estimados pendientes${f.fecha<fecha?' · fecha pasada':''}</option>`).join('')}</select></label><div id="dm-cuota-controls" hidden><label class="flex items-center gap-2 text-xs"><input id="dm-cuota-confirmada" type="checkbox"> Confirmo que esta cuota quedó pagada según el acreedor</label><p class="text-xs text-slate-500 mt-1">Si fue un pago parcial, déjalo sin marcar. Los valores estimados no sustituyen el comprobante.</p></div>${first?`<div class="flex gap-2 flex-wrap"><button type="button" class="secondary-action" onclick="sugerirProximaCuotaPasivo()">Usar próxima cuota · ${fechaPas(first.fecha)}</button><button type="button" class="secondary-action hidden" id="dm-sugerir-cuota" hidden onclick="sugerirCuotaSeleccionada()">Usar importes estimados</button></div>`:''}</div>`;
+    box.hidden=false;
+  }else if(card){
+    const options=[['minimo','Mínimo pendiente',card.minimo],['facturado','Saldo facturado',card.facturado],['actual','Saldo total',card.actual]].filter(x=>x[2]>0);
+    box.innerHTML=`<div class="pas-preview"><strong>Importes de referencia</strong>${vPas('Facturado pendiente',rd(card.facturado))}${vPas('Consumo sin facturar',rd(card.abierto))}${vPas('Fecha límite más próxima',fechaPas(card.fechaPago))}<div class="flex gap-2 flex-wrap">${options.map(([k,l,v])=>`<button type="button" class="secondary-action" data-modo="${k}" onclick="sugerirPagoTarjeta(this.dataset.modo)">${l} · ${rd(v)}</button>`).join('')}</div><p>Los botones rellenan el capital; confirma el importe real y los costos antes de guardar.</p></div>`;
+    box.hidden=false;
+  }
+}
+function actualizarConfirmacionCuota(){
+  const sel=valorPas('dm-cuota'),ctrl=$id('dm-cuota-controls'),btn=$id('dm-sugerir-cuota'),check=$id('dm-cuota-confirmada');
+  if(ctrl)ctrl.hidden=!sel||sel==='@extra';if(btn){btn.hidden=!sel||sel==='@extra';btn.classList.toggle('hidden',btn.hidden);}if(check)check.checked=false;
+}
+function sugerirProximaCuotaPasivo(){
+  const d=state.balance.pasivos.find(x=>x.id===valorPas('dm-id')),cal=d&&VivePasivos.seguimientoCuotas(d,valorPas('dm-fecha'));
+  if(!cal?.siguiente||!$id('dm-cuota'))return;
+  $id('dm-cuota').value=cal.siguiente.fecha;actualizarConfirmacionCuota();sugerirCuotaSeleccionada();
+}
+function sugerirCuotaSeleccionada(){
+  const d=state.balance.pasivos.find(x=>x.id===valorPas('dm-id')),fecha=valorPas('dm-fecha'),cal=d&&VivePasivos.seguimientoCuotas(d,fecha),f=cal?.pendientes.find(x=>x.fecha===valorPas('dm-cuota'));
+  if(!f)return;
+  const parts={...f.diferencia,capital:Math.min(f.diferencia.capital,Math.max(0,saldoDeuda(d,fecha)))};
+  for(const [k,id] of [['capital','dm-capital'],['interes','dm-interes'],['seguro','dm-seguro'],['cargo','dm-comision']])if($id(id))$id(id).value=parts[k].toFixed(2);
+  if($id('dm-cuota-confirmada'))$id('dm-cuota-confirmada').checked=false;
+  previsualizarMovimientoPasivo();
+}
+function sugerirPagoTarjeta(mode){
+  const d=state.balance.pasivos.find(x=>x.id===valorPas('dm-id')),card=d&&VivePasivos.tarjeta(d,valorPas('dm-fecha'));
+  if(!card||!['minimo','facturado','actual'].includes(mode)||!$id('dm-capital'))return;
+  $id('dm-capital').value=card[mode].toFixed(2);previsualizarMovimientoPasivo();
+}
+function infoCuotaMovimiento(d,fecha,tipo){
+  if(tipo!=='PAGO')return {};
+  const v=valorPas('dm-cuota');
+  if(v==='@extra')return {clasePagoVive:'extra'};
+  if(!v)return {};
+  const cuota=VivePasivos.datosCuotaPago(d,fecha,v,!!$id('dm-cuota-confirmada')?.checked);
+  return cuota?{cuotaVive:cuota,clasePagoVive:'cuota'}:null;
+}
+function etiquetaCuotaMovimiento(m){
+  if(m.clasePagoVive==='extra')return '<p class="text-[11px] text-slate-500">Abono extraordinario</p>';
+  if(!m.cuotaVive)return '';
+  return `<p class="text-[11px] text-slate-500">Cuota ${fechaPas(m.cuotaVive.fecha)} · ${m.cuotaVive.confirmada?'Confirmada':'Pago sin confirmar cuota completa'}</p>`;
+}
+function verSeguimientoCuotas(id){
+  const d=state.balance.pasivos.find(x=>x.id===id),fecha=hoyISO(),c=d&&VivePasivos.seguimientoCuotas(d,fecha);if(!c)return;
+  const body=c.rows.map(f=>`<tr><td>${f.periodo}</td><td>${fechaPas(f.fecha)}</td><td class="money">${rd(f.pago)}</td><td class="money">${rd(f.pagado)}</td><td class="money">${f.confirmada?'—':rd(f.estimado)}</td><td><span class="tag-estado ${f.confirmada?'text-emerald-700 bg-emerald-50':f.fecha<=fecha&&c.actual>0?'text-amber-700 bg-amber-50':'text-slate-600 bg-slate-100'}">${esc(f.estado)}</span></td></tr>`).join('');
+  abrirModal('Cuotas · '+d.nombre,`<div class="space-y-3"><div class="pas-preview"><strong>Seguimiento al ${fechaPas(fecha)}</strong>${vPas('Cuotas confirmadas',c.confirmadas+' / '+c.rows.length)}${vPas('Saldo de capital real',rd(c.actual))}${c.sinAsignar?vPas('Pagos sin cuota asociada',c.sinAsignar+' · '+rd(c.importeSinAsignar)):''}${c.extras?vPas('Abonos extraordinarios',c.extras+' · '+rd(c.importeExtra)):''}</div><p class="text-xs text-slate-500">Las fechas e importes pactados son referencias. Los pagos se asocian expresamente desde Abonar; el histórico sin clasificación no se altera ni se considera morosidad. Una cuota solo se confirma al marcarla según el acreedor.</p>${c.error?'<p class="pas-error">'+esc(c.error)+'</p>':''}<div class="overflow-auto custom-scrollbar max-h-[50vh]"><table class="w-full refine-table text-left whitespace-nowrap"><thead><tr><th>Cuota</th><th>Fecha programada</th><th class="money">Previsto</th><th class="money">Pago asociado real</th><th class="money">Diferencia estimada</th><th>Estado</th></tr></thead><tbody>${body||'<tr><td colspan="6">Sin cuotas calculables.</td></tr>'}</tbody></table></div><div class="flex gap-2 flex-wrap"><button type="button" class="secondary-action" data-id="${esc(id)}" onclick="detallePasivo(this.dataset.id)">← Detalle</button><button type="button" class="secondary-action" data-id="${esc(id)}" onclick="verAmortizacionPasivo(this.dataset.id)">Amortización</button><button type="button" class="${BTN_DARK}" data-id="${esc(id)}" onclick="abrirMovimientoPasivo(this.dataset.id,'PAGO')">Registrar pago</button></div></div>`,'max-w-4xl');
+}
+function verCortesTarjeta(id){
+  const d=state.balance.pasivos.find(x=>x.id===id),fecha=hoyISO(),c=d&&VivePasivos.tarjeta(d,fecha);if(!c)return;
+  const ciclos=VivePasivos.historialTarjeta(d,fecha);
+  abrirModal('Cortes · '+d.nombre,`<div class="space-y-3"><div class="pas-preview">${vPas('Saldo facturado pendiente',rd(c.facturado))}${vPas('Consumos sin facturar',rd(c.abierto))}${vPas('Próximo corte',fechaPas(c.siguiente))}</div><p class="text-xs text-slate-500">Últimos 24 cortes calculados con las condiciones vigentes y los movimientos de la tarjeta. El saldo inicial declarado no reconstruye estados bancarios anteriores.</p><div class="overflow-auto custom-scrollbar max-h-[50vh]"><table class="w-full refine-table text-left whitespace-nowrap"><thead><tr><th>Corte</th><th>Fecha límite</th><th class="money">Facturado al corte</th><th class="money">Mínimo estimado</th><th>Origen</th></tr></thead><tbody>${ciclos.map(x=>`<tr><td>${fechaPas(x.corte)}</td><td>${fechaPas(x.pago)}</td><td class="money">${rd(x.facturado)}</td><td class="money">${rd(x.minimo)}</td><td>${x.base?'Saldo declarado':'Calculado'}</td></tr>`).join('')||'<tr><td colspan="5">Sin cortes cerrados registrados.</td></tr>'}</tbody></table></div><details class="balance-rules"><summary>Historial de condiciones</summary>${VivePasivos.historial(d).map(x=>`<p class="text-xs py-2">Desde ${fechaPas(x.desde)} · corte día ${x.reglas.corte} · pago día ${x.reglas.pago} · mínimo ${pctTxt(x.reglas.minimo)} · piso ${rd(x.reglas.piso)}</p>`).join('')}</details><div class="flex gap-2"><button type="button" data-id="${esc(id)}" class="secondary-action" onclick="detallePasivo(this.dataset.id)">← Detalle</button><button type="button" data-id="${esc(id)}" class="${BTN_DARK}" onclick="abrirMovimientoPasivo(this.dataset.id,'PAGO')">Registrar pago</button></div></div>`,'max-w-4xl');
+}
+function datosAgendaPasivos(ls,corte,dias=30){
+  const hasta=sumarDias(corte,dias),rows=[],sinFecha=[];
+  for(const d of ls){
+    if(d.fecha>corte||saldoDeuda(d,corte)<=0)continue;
+    const card=VivePasivos.tarjeta(d,corte),loan=VivePasivos.seguimientoCuotas(d,corte);
+    if(card){for(const [fecha,monto] of Object.entries(card.dueMap))if(fecha<=hasta)rows.push({d,fecha,monto,clase:'Facturado',estado:fecha<corte?'Fecha pasada':fecha===corte?'Hoy':'Próximo'});continue;}
+    if(loan&&!loan.error){for(const f of loan.pendientes)if(f.fecha<=hasta)rows.push({d,fecha:f.fecha,monto:f.estimado,clase:'Cuota estimada',estado:f.fecha<=corte?'Sin confirmar':'Programada'});continue;}
+    const fecha=fechaVencePasivo(d,corte);
+    if(fecha&&fecha<=hasta)rows.push({d,fecha,monto:saldoDeuda(d,corte),clase:'Vencimiento total',estado:fecha<corte?'Vencida':fecha===corte?'Hoy':'Próximo'});
+    else if(!fecha)sinFecha.push(d);
+  }
+  rows.sort((a,b)=>a.fecha.localeCompare(b.fecha)||a.d.nombre.localeCompare(b.d.nombre,'es'));
+  const sum=clase=>cents(sumBy(rows.filter(x=>x.clase===clase),x=>x.monto));
+  return {rows,sinFecha,hasta,facturado:sum('Facturado'),total:sum('Vencimiento total'),estimado:sum('Cuota estimada')};
+}
+function abrirAgendaPasivos(){
+  const corte=corteBalance(),x=datosAgendaPasivos(state.balance.pasivos,corte);
+  abrirModal('Calendario de pagos',`<div class="space-y-3"><p class="text-xs text-slate-500">Al ${fechaPas(corte)} · próximos 30 días y fechas anteriores pendientes.</p><div class="pas-preview">${vPas('Tarjetas facturadas pendientes',rd(x.facturado))}${vPas('Otros vencimientos informados',rd(x.total))}${vPas('Cuotas estimadas sin confirmar',rd(x.estimado))}</div><p class="text-xs text-slate-500">Las cuotas proyectadas se muestran separadas y pueden incluir pagos reales todavía no asociados. No representan una deuda adicional ni certifican atrasos.</p><div class="overflow-auto custom-scrollbar max-h-[50vh]"><table class="w-full refine-table text-left whitespace-nowrap"><thead><tr><th>Fecha</th><th>Obligación</th><th>Concepto</th><th class="money">Importe</th><th>Estado</th><th>Acción</th></tr></thead><tbody>${x.rows.map(r=>`<tr><td>${fechaPas(r.fecha)}</td><td class="font-bold">${esc(r.d.nombre)}</td><td>${esc(r.clase)}</td><td class="money">${rd(r.monto)}</td><td>${esc(r.estado)}</td><td><button class="secondary-action" type="button" data-id="${esc(r.d.id)}" onclick="detallePasivo(this.dataset.id)">Detalle</button></td></tr>`).join('')||'<tr><td colspan="6">No hay pagos previstos en este intervalo.</td></tr>'}</tbody></table></div>${x.sinFecha.length?`<details class="balance-rules"><summary>${x.sinFecha.length} obligaciones sin vencimiento informado</summary>${x.sinFecha.map(d=>`<p class="text-xs py-1"><button type="button" class="annual-link" data-id="${esc(d.id)}" onclick="detallePasivo(this.dataset.id)">${esc(d.nombre)} · ${rd(saldoDeuda(d,corte))}</button></p>`).join('')}</details>`:''}</div>`,'max-w-4xl');
 }
