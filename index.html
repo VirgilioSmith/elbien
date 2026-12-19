@@ -905,6 +905,63 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
 #prov-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}#prov-grid .mk-card-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
 </style>
+<style id="directory-refinement">
+/* Escritorio: Clientes como referencia visual de Proveedores y Activos. */
+@media(min-width:1024px){
+  #view-proveedores #prov-kpis {display:grid;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px;margin:0!important}
+  #view-proveedores #prov-kpis .mk-kpi {padding:12px!important}
+  #view-proveedores #prov-kpis .mk-kpi dd:not(.mk-note) {font-size:clamp(1.15rem,1rem + .6vw,1.5rem);line-height:1.1;overflow-wrap:anywhere}
+  #view-proveedores #prov-grid.desk-prov-list {display:flex!important;flex-direction:column!important;gap:0!important;flex:1 1 0!important;min-height:0!important;overflow:auto!important;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-1);padding:0!important}
+  #view-proveedores #prov-grid .desk-crm-table {width:100%;min-width:920px;white-space:normal}
+  #view-proveedores #prov-grid .desk-crm-table td {vertical-align:middle}
+  #view-proveedores #prov-grid .desk-crm-table th {white-space:normal}
+  #view-proveedores #prov-grid .desk-crm-table td:first-child {min-width:145px}
+  #view-proveedores #prov-grid .desk-crm-table td:nth-child(2) {min-width:125px}
+  #view-proveedores #prov-grid .desk-crm-table td:last-child {min-width:155px}
+  #view-proveedores #prov-grid .desk-crm-table button {min-height:30px;padding:5px 9px!important}
+  #view-proveedores #prov-tools {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px!important;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-1);flex-shrink:0}
+  #view-proveedores #prov-tools .prov-find {display:flex;align-items:center;gap:8px;flex:1 1 200px;min-width:170px;max-width:480px}
+  #view-proveedores #prov-tools .prov-find input {min-height:34px;padding:6px 12px!important;width:100%;min-width:0}
+  #view-proveedores #prov-tools .mk-chip {min-height:34px;font-size:var(--fs-sm);border-radius:10px;box-shadow:none}
+  #view-proveedores #prov-tools .mk-chip[aria-pressed=true] {background:var(--brand-solid);color:#fff;border-color:var(--brand-solid)}
+  #view-proveedores #prov-tools .mk-sort select {min-height:34px}
+  #view-activos #activos-posicion {max-height:none!important;overflow:visible!important}
+  #view-activos .act-directory-summary {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  #view-activos .act-directory-summary .mk-kpi {padding:12px!important;min-width:0}
+  #view-activos .act-directory-summary .mk-kpi dd:not(.mk-note) {white-space:normal;overflow-wrap:anywhere}
+  #view-activos .act-directory-summary .mk-kpi .mk-note {font-size:var(--fs-xs);line-height:1.3}
+  #view-activos .act-directory-alert {padding:5px 8px;margin:5px 0 0!important;font-weight:700;color:var(--warn);font-size:var(--fs-xs);line-height:1.2}
+  #view-activos .act-directory-alert.act-overdue {color:var(--neg)}
+  #view-activos .desk-balance-table {display:flex;flex-direction:column;gap:0!important;flex:1 1 0!important;min-height:0;overflow:hidden!important;padding:0!important;border:1px solid var(--line)!important;background:var(--surface)!important;border-radius:var(--r-lg)!important;box-shadow:var(--sh-1)}
+  #view-activos .desk-balance-table>div:first-child {padding:9px 13px!important;border-bottom:1px solid var(--line);margin:0!important}
+  #view-activos .desk-balance-table>div:first-child h3 {font-size:var(--fs-md)!important}
+  #view-activos .desk-balance-table>div.overflow-auto {flex:1 1 0!important;min-height:0;overflow:auto}
+  #view-activos .desk-balance-table table {width:100%;min-width:800px;white-space:normal}
+  #view-activos .desk-balance-table table th {white-space:normal}
+  #view-activos .desk-balance-table table td {vertical-align:middle}
+  #view-activos .desk-balance-table table td:first-child {min-width:185px}
+  #view-activos .desk-balance-table table td:last-child {min-width:166px}
+  #view-activos .desk-balance-table .money {white-space:nowrap}
+  #view-activos .desk-balance-table .act-directory-group th {position:static;text-transform:none;letter-spacing:0;color:var(--ink);background:var(--surface-2);padding:8px 13px}
+  #view-activos .desk-balance-table button.secondary-action {min-height:30px;padding:5px 9px!important;font-size:var(--fs-sm)!important}
+  #view-activos .desk-balance-table .acc-cell .flex {gap:4px!important}
+  #view-activos .desk-balance-table>p:last-child {padding:6px 12px!important;margin:0!important;font-size:10px;line-height:1.25;max-height:41px;overflow:auto;border-top:1px solid var(--line)}
+  #view-activos #activos-kpis {display:flex!important;align-items:stretch;justify-content:flex-start;gap:6px!important;order:9;flex:none;overflow-x:auto!important;max-height:none!important;min-width:0;white-space:nowrap;padding:8px 12px!important;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--sh-1);scrollbar-width:thin}
+  #view-activos #activos-kpis>button {display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1px;min-width:max-content;min-height:34px;font-size:var(--fs-xs);border-radius:10px!important;padding:5px 8px!important;box-shadow:none;flex:1 0 auto;text-align:left;line-height:1.15}
+  #view-activos #activos-kpis>button span {font-weight:800;font-size:var(--fs-xs);line-height:1.15}
+  #view-activos #activos-kpis>button small {font-weight:650;font-size:10px;color:var(--mute);line-height:1.15;font-variant-numeric:tabular-nums}
+  #view-activos #activos-kpis>button[aria-pressed=true] {background:var(--brand-solid);color:#fff;border-color:var(--brand-solid)}
+  #view-activos #activos-kpis>button[aria-pressed=true] small {color:#fff}
+  #view-activos #activos-kpis>button.act-link-pasivos {flex:0 0 auto;align-items:center;white-space:nowrap;font-size:var(--fs-xs);margin-left:auto}
+}
+@media(min-width:1024px){
+  #view-activos #activos-kpis {display:grid!important;grid-template-columns:minmax(58px,.58fr) repeat(5,minmax(0,1fr))!important;overflow:visible!important;white-space:normal}
+  #view-activos #activos-kpis>button {min-width:0;align-items:flex-start;white-space:normal;overflow-wrap:anywhere}
+  #view-activos #activos-kpis>button:first-child {align-items:center}
+  #view-activos .act-directory-summary .act-link-pasivos {font-weight:800;color:var(--brand-ink);white-space:nowrap}
+}
+
+</style>
 </head>
 <body class="h-screen w-screen relative selection:bg-indigo-200 antialiased flex text-slate-800">
     <a class="skip-link" href="#stage" onclick="document.getElementById('stage').focus()">Saltar al contenido</a>
@@ -3431,13 +3488,35 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
         const balanceCard = (l, v, share, ic, pressed, fn) => `<button type="button" aria-pressed="${pressed}" onclick="${fn}" class="balance-card"><span class="flex items-center gap-2 text-xs font-bold text-slate-500"><i data-lucide="${ic}" class="w-4 h-4"></i>${l}</span><span class="block font-black text-xl text-slate-800 mt-1 whitespace-nowrap">${v}</span><span class="block text-[11px] font-semibold text-slate-500">${share}</span></button>`;
         /* ── ACTIVOS ── */
         function setGrupoActivo(g) { AP.gAct = AP.gAct === g ? 'TODOS' : g; renderActivos(); }
+        function resumenActivosDirectorio(T){
+            const val=v=>T.bad?'—':rd(v), ratio=Number.isFinite(T.endeudamiento)?pctTxt(T.endeudamiento):'—', liq=Number.isFinite(T.liquidez)?T.liquidez.toFixed(2)+'×':'—';
+            const card=(label,value,note,cls='')=>`<div class="mk-kpi"><dt>${label}</dt><dd class="${cls}">${value}</dd><dd class="mk-note">${note}</dd></div>`;
+            return `<div class="act-directory-summary">${card('Activos totales',val(T.activos),`Depreciación acumulada ${rd(T.dep)} · Costo ${rd(T.costo)}`)}${card('Pasivos',val(T.pasivos),`Corto ${rd(T.corto)} · Largo ${rd(T.largo)} · <button type="button" class="act-link-pasivos" onclick="navigate('pasivos')">Ver pasivos →</button>`)}${card('Patrimonio neto',T.bad?'—':T.patrimonio<0?'− '+rd(-T.patrimonio):rd(T.patrimonio),`Endeudamiento ${ratio} · Liquidez ${liq}`,T.patrimonio<0?'neg':'')}</div>${T.bad?'<p class="act-directory-alert" role="status">Inventario sin lotes verificables.</p>':''}${T.nVencidas||T.nVencer?`<p class="act-directory-alert ${T.nVencidas?'act-overdue':''}" role="status">${T.nVencidas?T.nVencidas+' obligación(es) vencida(s) · ':''}Vencen en 30 días o ya vencieron: ${rd(T.porVencer)} en ${T.nVencer} obligación(es).</p>`:''}`;
+        }
+        function presentarActivosDirectorio(grupos,T,sh,val){
+            const header=$id('activos-body').closest('table').querySelector('thead');
+            header.innerHTML='<tr><th>Activo / cuenta</th><th class="money">Costo / saldo inicial</th><th class="money">Depreciación</th><th class="money">Valor actual</th><th>Origen</th><th>Acciones</th></tr>';
+            for(const row of $id('activos-body').rows){
+                const cells=[...row.cells];
+                if(cells.length!==8){if(cells.length===1){cells[0].colSpan=6;if(cells[0].tagName==='TH')row.classList.add('act-directory-group');}continue;}
+                const first=cells[0], name=first.querySelector('span.font-black')?.textContent||first.textContent.trim(), meta=[cells[1].textContent.trim(),cells[2].textContent.trim()].filter(t=>t&&t!=='—');
+                const item=document.createElement('div');item.className='flex items-center gap-3';const avatar=document.createElement('span');avatar.className='w-9 h-9 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center font-black shrink-0';avatar.textContent=name.slice(0,1).toUpperCase();
+                const info=document.createElement('div');while(first.firstChild)info.appendChild(first.firstChild);
+                if(meta.length){const line=document.createElement('p');line.className='text-xs text-slate-500';line.textContent=meta.join(' · ');info.appendChild(line);}
+                item.append(avatar,info);first.appendChild(item);cells[1].remove();cells[2].remove();
+            }
+            // The category strip uses the same compact dock/chips pattern as the client directory.
+            const control=(label,amount,share,active,action)=>`<button type="button" class="secondary-action act-category-button" aria-pressed="${active}" onclick="${action}"><span>${label}</span><small>${amount}${share?' · '+share:''}</small></button>`;
+            $id('activos-kpis').innerHTML=control('Todos','','',AP.gAct==='TODOS',"setGrupoActivo('TODOS')")+grupos.map(([g,v])=>control(g,g==='Inventario'?val(v):rd(v),sh(v).replace(' de los activos',''),AP.gAct===g,"setGrupoActivo('"+g+"')")).join('');
+        }
         function renderActivos() {
             if (!$id('activos-body')) return;
             const corte = corteBalance(), T = balanceTotales(corte), ls = (state.balance.activos || []).filter(a => a.fecha <= corte), ctas = cuentasBal().filter(c => c.fecha <= corte);
             const sh = v => T.bad || !(T.activos > 0) ? '—' : pctTxt(100 * v / T.activos) + ' de los activos', val = v => T.bad && v === T.inv ? '—' : rd(v);
-            $id('activos-corte').textContent = 'Al ' + corte; $id('activos-posicion').innerHTML = posicionHTML(T, 'activos');
+            const desktop=matchMedia('(min-width:1024px)').matches;
+            $id('activos-corte').textContent = 'Al ' + corte; $id('activos-posicion').innerHTML = desktop?resumenActivosDirectorio(T):posicionHTML(T, 'activos');
             const grupos = [['Efectivo y cuentas', T.efectivo, 'wallet'], ['Inventario', T.inv, 'layers'], ['Bienes y propiedades', T.bienes, 'landmark'], ['Equipos tecnológicos', T.equipos, 'laptop'], ['Inversiones', T.inversiones, 'trending-up']];
-            $id('activos-kpis').innerHTML = grupos.map(([g, v, ic]) => balanceCard(g, g === 'Inventario' ? val(v) : rd(v), sh(v), ic, AP.gAct === g, `setGrupoActivo('${g}')`)).join('') + balanceCard('Depreciación acumulada', rd(T.dep), 'Sobre costo de ' + rd(T.costo), 'trending-down', false, "setGrupoActivo('" + AP.gAct + "')");
+            if(!desktop)$id('activos-kpis').innerHTML = grupos.map(([g, v, ic]) => balanceCard(g, g === 'Inventario' ? val(v) : rd(v), sh(v), ic, AP.gAct === g, `setGrupoActivo('${g}')`)).join('') + balanceCard('Depreciación acumulada', rd(T.dep), 'Sobre costo de ' + rd(T.costo), 'trending-down', false, "setGrupoActivo('" + AP.gAct + "')");
             const sec = (g, sub, rows, vacio) => `<tr class="bg-slate-50"><th colspan="8" scope="colgroup" class="text-left"><span class="font-black text-slate-800">${g}</span> <span class="text-slate-500 font-bold">· subtotal ${sub}</span></th></tr>` + (rows || `<tr><td colspan="8" class="text-center py-4 text-slate-500">${vacio}</td></tr>`);
             const mostrar = g => AP.gAct === 'TODOS' || AP.gAct === g, partes = [];
             if (mostrar('Efectivo y cuentas')) partes.push(sec('Efectivo y cuentas', rd(T.efectivo), ctas.map(c => `<tr data-foco="${esc(c.id)}" tabindex="-1" class="${focoFila(c.id)}"><td><span class="font-black text-slate-800">${esc(c.nombre)}</span><p class="text-xs text-slate-500">${esc(c.entidad || '')}</p></td><td>${esc(c.tipo)}</td><td>${esc(c.fecha)}</td><td class="money">${rd(c.saldoInicial)}</td><td class="money">—</td><td class="money font-black">${rd(saldoCuenta(c, corte))}</td><td class="text-xs text-slate-500">${(c.movimientos || []).length} movimiento(s)</td><td class="acc-cell"><div class="flex gap-2 flex-wrap"><button type="button" class="secondary-action !text-xs" onclick="abrirMovCuenta('${esc(c.id)}','INGRESO')">Ingreso</button><button type="button" class="secondary-action !text-xs" onclick="abrirMovCuenta('${esc(c.id)}','EGRESO')">Egreso</button><button type="button" class="secondary-action !text-xs" onclick="abrirTransferencia('${esc(c.id)}')">Transferir</button><button type="button" class="secondary-action !text-xs" onclick="historialCuenta('${esc(c.id)}')">Historial</button>${(c.movimientos || []).length ? '' : `<button type="button" class="secondary-action !text-xs" onclick="eliminarCuenta('${esc(c.id)}')">Eliminar</button>`}</div></td></tr>`).join(''), 'Aún no registras cajas ni cuentas. Usa «+ Cuenta» para registrar tu efectivo.'));
@@ -3451,7 +3530,10 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
                 }).join(''), 'Aún no hay ' + g.toLowerCase() + ' registrados.'));
             });
             $id('activos-titulo').textContent = AP.gAct === 'TODOS' ? 'Detalle por categoría' : AP.gAct;
-            $id('activos-body').innerHTML = partes.join(''); postFoco('view-activos');
+            $id('activos-body').innerHTML = partes.join('');
+            if(desktop)presentarActivosDirectorio(grupos,T,sh,val);
+            else $id('activos-body').closest('table').querySelector('thead').innerHTML='<tr><th>Activo / cuenta</th><th>Tipo</th><th>Fecha</th><th class="money">Costo / saldo inicial</th><th class="money">Depreciación</th><th class="money">Valor actual</th><th>Origen</th><th>Acciones</th></tr>';
+            postFoco('view-activos');
         }
         function abrirActivo() {
             const deudaOpts = (state.balance.pasivos || []).map(d => `<option value="${esc(d.id)}">${esc(d.nombre)} · ${esc(d.tipo)}</option>`).join(''), ctaOpts = cuentasBal().map(c => `<option value="${esc(c.id)}">${esc(c.nombre)} · disponible ${rd(saldoCuenta(c))}</option>`).join('');
@@ -4032,17 +4114,25 @@ function renderProveedores() {
   const lbl = periodo === 'ALL' ? 'Histórico' : mesLabel(periodo),desk=matchMedia('(min-width:1024px)').matches;
   $id('prov-kpis').innerHTML = `
     <div class="mk-kpi"><dt>Proveedores activos</dt><dd>${activos.length}</dd><dd class="mk-note">${filas.length - activos.length} inactivo${filas.length - activos.length === 1 ? '' : 's'}</dd></div>
-    <div class="mk-kpi hero"><dt>Gastado en proveedores</dt><dd>${rd(total)}</dd><dd class="mk-note">${esc(lbl)}</dd></div>
+    <div class="mk-kpi ${desk?'':'hero'}"><dt>Gastado en proveedores</dt><dd>${rd(total)}</dd><dd class="mk-note">${esc(lbl)}</dd></div>
     <div class="mk-kpi"><dt>Mayor gasto</dt><dd style="font-size:var(--fs-lg)">${top && top.gasto > 0 ? esc(top.p.nombre) : '—'}</dd><dd class="mk-note">${top && top.gasto > 0 && total ? pctTxt(100 * top.gasto / total) + ' del gasto en proveedores' : 'Sin gasto en el período'}</dd></div>${desk?`<div class='mk-kpi'><dt>Saldo pendiente al corte</dt><dd>${rd(deudaT)}</dd></div>`:''}`;
   const cnt = { ACT: activos.length, INA: filas.length - activos.length, ALL: filas.length };
   $id('prov-tools').innerHTML = `<div class="mk-chips" role="group" aria-label="Filtrar proveedores">${[['ACT', 'Activos'], ['INA', 'Inactivos'], ['ALL', 'Todos']].map(([k, l]) => `<button type="button" class="mk-chip" aria-pressed="${PV.est === k}" onclick="PV.est='${k}';renderProveedores()">${l} (${cnt[k]})</button>`).join('')}</div>
-    <div class="prov-find"><label class="sr-only" for="prov-q">Buscar proveedor</label><input id="prov-q" type="search" value="${esc(PV.q)}" placeholder="Buscar proveedor…" class="input-premium !py-2" oninput="PV.q=this.value;renderProveedores(true)"></div>
+    <div class="prov-find"><label class="${desk?'desk-dock-label':'sr-only'}" for="prov-q">${desk?'Buscar':'Buscar proveedor'}</label><input id="prov-q" type="search" aria-label="Buscar proveedor" value="${esc(PV.q)}" placeholder="${desk?'Nombre del proveedor':'Buscar proveedor…'}" class="input-premium !py-2" oninput="PV.q=this.value;renderProveedores(true)"></div>
     <label class="mk-sort">Ordenar por<select onchange="PV.orden=this.value;renderProveedores()">${[['gasto', 'Mayor gasto'], ...(desk?[['deuda','Mayor saldo pendiente']]:[]), ['reciente', 'Más reciente'], ['nombre', 'Nombre (A–Z)']].map(([v, l]) => `<option value="${v}"${PV.orden === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
   if(keepSearch){const field=$id('prov-q');if(field){field.focus({preventScroll:true});field.setSelectionRange(field.value.length,field.value.length);}}
   const q = PV.q.trim().toLowerCase();
   let list = filas.filter(f => (PV.est === 'ALL' || (PV.est === 'ACT') === (f.p.activo !== false)) && (!q || f.p.nombre.toLowerCase().includes(q)));
   const ord = { gasto: (a, b) => b.gasto - a.gasto, deuda: (a, b) => b.deuda - a.deuda, reciente: (a, b) => b.ultimo.localeCompare(a.ultimo), nombre: (a, b) => a.p.nombre.localeCompare(b.p.nombre, 'es') }[PV.orden];
   list.sort(ord);
+  grid.classList.toggle('desk-prov-list',desk);
+  if(desk){
+    grid.innerHTML=`<table class="desk-crm-table refine-table text-left" aria-label="Directorio de proveedores"><thead><tr><th>Proveedor</th><th>Tipos de gasto</th><th class="money">Movimientos</th><th class="money">Gastado</th><th class="money">Saldo pendiente</th><th>Último movimiento</th><th>Acciones</th></tr></thead><tbody>${list.map(f=>{
+      const p=f.p,ina=p.activo===false,share=total?pctTxt(f.gasto/total*100):'0%';
+      return `<tr><td><div class="flex items-center gap-3"><span class="w-9 h-9 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center font-black shrink-0">${esc(p.nombre.slice(0,1).toUpperCase())}</span><div><span class="font-black text-slate-800">${esc(p.nombre)}</span><p class="text-xs ${ina?'text-slate-500':'text-emerald-700'}">${ina?'Inactivo':'Activo'}</p></div></div></td><td><span class="text-sm text-slate-600">${f.tipos.length?f.tipos.map(esc).join(' · '):'—'}</span></td><td class="money">${f.n}</td><td class="money"><span class="font-black">${rd(f.gasto)}</span><p class="text-xs text-slate-500">${share} del gasto</p></td><td class="money font-black">${rd(f.deuda)}</td><td>${f.ultimo?esc(f.ultimo):'—'}</td><td><div class="flex gap-1 flex-wrap"><button type="button" class="secondary-action" data-id="${esc(p.id)}" onclick="historialProveedor(this.dataset.id)">Historial</button><button type="button" class="secondary-action" data-id="${esc(p.id)}" onclick="proveedorGastoRango=(periodo==='ALL'?String(new Date().getFullYear()):periodo);detalleGastosProveedor(this.dataset.id)">Gastos</button><button type="button" class="secondary-action" data-id="${esc(p.id)}" onclick="abrirFormularioProveedor(this.dataset.id)">Editar</button><button type="button" class="secondary-action ${ina?'':'text-rose-600'}" data-id="${esc(p.id)}" onclick="cambiarEstadoProveedor(this.dataset.id)">${ina?'Activar':'Desactivar'}</button></div></td></tr>`;
+    }).join('')||`<tr><td colspan="7" class="text-center py-10 text-slate-500">${filas.length?'No hay proveedores que coincidan con el filtro.':'Aún no hay proveedores registrados.'}</td></tr>`}</tbody></table>`;
+    return;
+  }
   if (!filas.length) { grid.innerHTML = '<div class="mk-empty"><b>Aún no hay proveedores</b>Registra tu primer proveedor para ver cuánto gastas en él.</div>'; return; }
   if (!list.length) { grid.innerHTML = '<div class="mk-empty"><b>Sin resultados</b>Cambia el filtro o la búsqueda.</div>'; return; }
   const max = Math.max(...filas.map(f => f.gasto), 1);
@@ -4482,6 +4572,8 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
     if(q('#view-metas.active'))renderMetas();
     if(q('#view-pasivos.active'))renderPasivos();
     if(q('#view-campanas.active'))renderCampanas();
+    if(q('#view-activos.active'))renderActivos();
+    if(q('#view-proveedores.active'))renderProveedores();
     if(window.lucide)lucide.createIcons();
   }
   function teardown(){
@@ -4489,6 +4581,8 @@ abrirProveedores = function () { cerrarModal(); navigate('proveedores'); };
     if(q('#view-metas.active'))renderMetas();
     if(q('#view-pasivos.active'))renderPasivos();
     if(q('#view-campanas.active'))renderCampanas();
+    if(q('#view-activos.active'))renderActivos();
+    if(q('#view-proveedores.active'))renderProveedores();
   }
   const nav=navigate;navigate=function(v){
     if(mounted)clearHeader();const result=nav.apply(this,arguments);if(mounted)refreshHeader();return result;
