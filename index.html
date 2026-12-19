@@ -1083,6 +1083,12 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
 #view-dashboard .home-var-value{font-size:var(--fs-sm);font-weight:850;display:inline-flex;align-items:center;gap:7px;padding:3px 7px;border-radius:6px;white-space:nowrap;font-variant-numeric:tabular-nums;background:var(--surface-3);color:var(--mute)}
 #view-dashboard .home-var-divider{opacity:.55;font-weight:500}
 #view-dashboard .home-var-period{white-space:nowrap}
+#view-dashboard .home-comparison-row{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+#view-dashboard .home-comparison-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#view-dashboard #dash-compare-range{font-size:var(--fs-xs);font-weight:650}
+#view-dashboard #dash-compare-method{font:inherit;font-size:var(--fs-xs);font-weight:750;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:4px 7px;cursor:pointer;max-width:100%}
+#view-dashboard #dash-compare-method:disabled{cursor:default;opacity:.6}
+#view-dashboard #dash-compare-method:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 #view-dashboard .home-var-value.up{color:var(--pos);background:var(--pos-soft)}
 #view-dashboard .home-var-value.down{color:var(--neg);background:var(--neg-soft)}
 #view-dashboard #kpi-neto-card:not([data-resultado=neutro]) .home-variation{color:#eeeaff}
@@ -1254,7 +1260,16 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
 
 
                     <div id="dash-kpis" class="home-kpi-grid" aria-label="Indicadores del resultado financiero">
-                        <p id="dash-kpi-scope" class="home-kpi-scope" aria-live="polite"></p>
+                        <div class="home-kpi-scope home-comparison-row">
+                            <span id="dash-kpi-scope" aria-live="polite"></span>
+                            <div class="home-comparison-tools">
+                                <span id="dash-compare-range" aria-live="polite"></span>
+                                <select id="dash-compare-method" aria-label="Metodología de comparación" onchange="setDashboardComparison(this.value)">
+                                    <option value="comparable">Mes comparable (−28 días)</option>
+                                    <option value="calendar">Mes anterior calendario</option>
+                                </select>
+                            </div>
+                        </div>
                         <article class="home-kpi home-income">
                             <p class="home-kpi-label"><i data-lucide="trending-up" aria-hidden="true"></i>Ingresos</p>
                             <h4 id="kpi-ingresos" class="home-kpi-value">RD$ 0.00</h4>
@@ -2964,15 +2979,41 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
         const nivelActual=()=>Comercial.levels[segPath.length]||'producto';
         const opexDelNodo=eg=>!segPath.length?eg:eg.filter(e=>Comercial.prefix(Comercial.pathOf(e),segPath));
 
-        function dashboardComparison(month,today){
-            if(month==='ALL'||!/^\d{4}-\d{2}$/.test(month)||month>today.slice(0,7))return null;
-            const [y,n]=month.split('-').map(Number), prev=new Date(Date.UTC(y,n-2,1)).toISOString().slice(0,7);
-            const last=new Date(Date.UTC(y,n-1,0)).getUTCDate(),partial=month===today.slice(0,7);
-            const day=partial?Math.min(Number(today.slice(8,10)),last):last, close=prev+'-'+String(last).padStart(2,'0'), cutoff=prev+'-'+String(day).padStart(2,'0');
-            const short=MESES[Number(prev.slice(5,7))-1].slice(0,3)+'. '+prev.slice(2,4);
-            return {month:prev,cutoff,close,flowLabel:partial?'vs 1–'+day+' '+short:'vs '+short,stockLabel:'vs cierre '+short};
+        let dashboardCompareMethod='comparable';
+        function setDashboardComparison(method){
+            dashboardCompareMethod=method==='calendar'?'calendar':'comparable';
+            renderDashboard();
         }
-        function dashboardVariation(current,previous,label,reverse=false){
+        const dashboardShift=(date,days)=>new Date(Date.parse(date+'T00:00:00Z')+days*86400000).toISOString().slice(0,10);
+        function dashboardDateLabel(date){return Number(date.slice(8,10))+' '+MESES[Number(date.slice(5,7))-1].slice(0,3)+'. '+date.slice(2,4);}
+        function dashboardRangeLabel(from,to){
+            return from===to?dashboardDateLabel(to):Number(from.slice(8,10))+'–'+dashboardDateLabel(to);
+        }
+        function dashboardComparison(month,today,method=dashboardCompareMethod){
+            if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||month>today.slice(0,7))return null;
+            const [y,n]=month.split('-').map(Number),prev=new Date(Date.UTC(y,n-2,1)).toISOString().slice(0,7);
+            const start=month+'-01',lastOfMonth=new Date(Date.UTC(y,n,0)).toISOString().slice(0,10);
+            const priorClose=new Date(Date.UTC(y,n-1,0)).toISOString().slice(0,10);
+            const partial=month===today.slice(0,7),actualEnd=partial?today:lastOfMonth;
+            let currentEnd=actualEnd,priorStart=prev+'-01',priorEnd=priorClose,stockDate=null;
+            if(method==='comparable'){
+                // Propuesta B: desplazar exactamente 28 días y conservar únicamente los pares que pertenecen al mes calendario inmediatamente anterior.
+                priorStart=dashboardShift(start,-28);
+                currentEnd=[actualEnd,month+'-28'].sort()[0];
+                priorEnd=dashboardShift(currentEnd,-28);
+                if(priorStart.slice(0,7)!==prev||priorEnd.slice(0,7)!==prev)return null;
+                const stockCandidate=dashboardShift(actualEnd,-28);
+                if(stockCandidate.slice(0,7)===prev)stockDate=stockCandidate;
+            }else{
+                if(partial)priorEnd=prev+'-'+String(Math.min(Number(actualEnd.slice(8,10)),Number(priorClose.slice(8,10)))).padStart(2,'0');
+                stockDate=priorEnd;
+            }
+            const range=dashboardRangeLabel(start,currentEnd)+' vs '+dashboardRangeLabel(priorStart,priorEnd);
+            const flowLabel=(method==='comparable'?'Mes comparable (−28 días)':'Mes anterior calendario')+' · '+range+(currentEnd!==actualEnd?' · solo días con par válido; el total principal conserva todo el período':'');
+            const stockLabel=stockDate?(method==='comparable'?'Día comparable (−28 días)':'Día calendario anterior')+' · '+dashboardDateLabel(actualEnd)+' vs '+dashboardDateLabel(stockDate):'Sin día comparable: '+dashboardDateLabel(actualEnd)+' − 28 días no pertenece al mes anterior';
+            return {month:prev,method,start,currentEnd,actualEnd,priorStart,priorEnd,stockDate,range,flowLabel,stockLabel};
+        }
+        function dashboardVariation(current,previous,label,reverse=false,visibleLabel){
             const comparable=Number.isFinite(current)&&Number.isFinite(previous);
             const delta=comparable?cents(current-previous):NaN;
             const valid=comparable&&Math.abs(previous)>.00001;
@@ -2984,13 +3025,21 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             const period=label||'Sin comparación mensual';
             const tip=comparable?period+' · Base: '+rd(previous)+' · Diferencia: '+(delta<0?'−':'')+rd(Math.abs(delta))+(valid?' · Variación sobre el valor absoluto de la base anterior.':' · Sin base distinta de cero para calcular el porcentaje.'):period+' · No hay datos comparables.';
             const accessible=(valid?(percent<0?'Menos ':'')+pctRounded.toFixed(2)+' por ciento':'Porcentaje no disponible')+' · '+(comparable?(delta<0?'Menos ':'')+rd(Math.abs(delta)):'Diferencia no disponible')+' · '+period;
-            return `<span class="home-var-value ${cls}" title="${esc(tip)}" aria-label="${esc(accessible)}"><span>${esc(pct)}</span><span class="home-var-divider" aria-hidden="true">|</span><span>${esc(absolute)}</span></span><span class="home-var-period">${label?'vs mes anterior':'Sin comparación mensual'}</span>`;
+            return `<span class="home-var-value ${cls}" title="${esc(tip)}" aria-label="${esc(accessible)}"><span>${esc(pct)}</span><span class="home-var-divider" aria-hidden="true">|</span><span>${esc(absolute)}</span></span><span class="home-var-period">${esc(visibleLabel||(label?'vs mes anterior':'Sin comparación mensual'))}</span>`;
         }
-        function dashboardPriorResult(cmp){
-            if(!cmp)return null;
-            const inRange=x=>String(x.fecha||'').slice(0,10)>=cmp.month+'-01'&&String(x.fecha||'').slice(0,10)<=cmp.cutoff;
-            const vs=filterVentasByHierarchy(state.ventas.filter(inRange)), ex=opexDelNodo([...state.egresos,...depreciacionesResultado(cmp.cutoff)].filter(x=>inRange(x)&&esEgresoResultado(x)));
-            const ing=sumBy(vs,v=>v.total), egr=sumBy(vs,v=>v.costo_fifo)+sumBy(ex,e=>e.monto);
+        function dashboardIntervalResult(from,to){
+            if(!from||!to||from>to)return null;
+            const inRange=x=>String(x.fecha||'').slice(0,10)>=from&&String(x.fecha||'').slice(0,10)<=to;
+            const vs=filterVentasByHierarchy(state.ventas.filter(inRange));
+            // La depreciación mensual se acumula desde el día 1. Para un tramo desplazado,
+            // descontar lo ya devengado antes de su inicio (solo para la comparación).
+            let dep=depreciacionesResultado(to).filter(inRange);
+            if(from.slice(8,10)!=='01'){
+                const before=new Map(depreciacionesResultado(dashboardShift(from,-1)).map(e=>[e.id,Number(e.monto)||0]));
+                dep=dep.map(e=>({...e,monto:cents(e.monto-(before.get(e.id)||0))})).filter(e=>e.monto>0);
+            }
+            const ex=opexDelNodo([...state.egresos.filter(inRange),...dep].filter(esEgresoResultado));
+            const ing=sumBy(vs,v=>v.total),egr=sumBy(vs,v=>v.costo_fifo)+sumBy(ex,e=>e.monto);
             return {ing,egr,neto:ing-egr};
         }
         function renderDashboard() {
@@ -3004,13 +3053,17 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
             const opexAll = getFilteredData([...state.egresos,...depreciacionesResultado(hoyISO())], 'fecha').filter(esEgresoResultado);
             const opex = sumBy(opexDelNodo(opexAll), e => e.monto);
             const ing = sumBy(vnt, v => v.total), costo = sumBy(vnt, v => v.costo_fifo), egresos = costo + opex, neto = ing - egresos;
-            const cmp=dashboardComparison(periodo,hoyISO()), prior=dashboardPriorResult(cmp);
+            const cmp=dashboardComparison(periodo,hoyISO()), prior=cmp?dashboardIntervalResult(cmp.priorStart,cmp.priorEnd):null;
+            const current=cmp?dashboardIntervalResult(cmp.start,cmp.currentEnd):null;
+            $id('dash-compare-method').value=dashboardCompareMethod;
+            $id('dash-compare-method').disabled=!cmp;
+            $id('dash-compare-range').textContent=cmp?cmp.range+(cmp.currentEnd!==cmp.actualEnd?' · solo días comparables':''):'Sin comparación mensual';
             $id('kpi-ingresos').innerText = rd(ing);
-            $id('kpi-ingresos-sub').innerHTML=dashboardVariation(ing,prior?.ing,cmp?.flowLabel);
+            $id('kpi-ingresos-sub').innerHTML=dashboardVariation(current?.ing,prior?.ing,cmp?.flowLabel);
             $id('kpi-egresos').innerText = rd(egresos);
-            $id('kpi-egresos-sub').innerHTML=dashboardVariation(egresos,prior?.egr,cmp?.flowLabel,true);
+            $id('kpi-egresos-sub').innerHTML=dashboardVariation(current?.egr,prior?.egr,cmp?.flowLabel,true);
             $id('kpi-neto').innerText = rd(neto);
-            $id('kpi-neto-sub').innerHTML=dashboardVariation(neto,prior?.neto,cmp?.flowLabel);
+            $id('kpi-neto-sub').innerHTML=dashboardVariation(current?.neto,prior?.neto,cmp?.flowLabel);
             $id('kpi-neto-card').dataset.resultado=neto<0?'negativo':neto>0?'positivo':'neutro';
             renderTablaNiveles(vRaw, opexAll);
             renderAnnual();
@@ -3666,11 +3719,13 @@ html[data-theme=dark] .desk-filterbar,html[data-theme=dark] .desk-filterbar inpu
               ${(T.nVencer || T.nVencidas) ? `<p class="mt-3 text-sm font-bold ${T.nVencidas ? 'text-rose-700 bg-rose-50' : 'text-amber-700 bg-amber-50'} rounded-xl px-3 py-2" role="status">${T.nVencidas ? '⚠ ' + T.nVencidas + ' obligación(es) vencida(s). ' : ''}${T.nVencer ? 'Vencen en los próximos 30 días (o ya vencieron): ' + rd(T.porVencer) + ' en ' + T.nVencer + ' obligación(es).' : ''}</p>` : ''}</section>`;
         }
         function patrimonioDesktop(T){
-            const cmp=dashboardComparison(periodo,hoyISO()), prev=cmp?balanceTotales(cmp.close):null;
+            const cmp=dashboardComparison(periodo,hoyISO()), prev=cmp?.stockDate?balanceTotales(cmp.stockDate):null;
+            const stockStatus=cmp&&!cmp.stockDate?'Sin día comparable':undefined;
             const value=n=>T.bad?'—':rd(n), prevValue=k=>prev&&!prev.bad?prev[k]:NaN;
             const card=(name,amount,variation,icon,cls,link)=>`<article class="home-kpi home-pat ${cls}"><p class="home-kpi-label"><i data-lucide="${icon}" aria-hidden="true"></i>${name}${link?'<span class="home-kpi-arrow" aria-hidden="true">↗</span>':''}</p><h4 class="home-kpi-value">${amount}</h4><p class="home-variation">${variation}</p>${link?`<button type="button" class="home-kpi-open" aria-label="Ver ${esc(name.toLowerCase())}" onclick="navigate('${link}')"></button>`:''}</article>`;
             const date=String(T.corte||'').split('-').reverse().join('/');
-            return `<section aria-label="Posición patrimonial" class="home-pat-section"><div class="home-pat-heading"><h3>Posición patrimonial</h3><span>Negocio completo · al ${esc(date)}</span></div><div class="home-kpi-grid home-pat-grid">${card('Activos',value(T.activos),dashboardVariation(T.bad?NaN:T.activos,prevValue('activos'),cmp?.stockLabel),'building-2','home-assets','activos')}${card('Pasivos',rd(T.pasivos),dashboardVariation(T.pasivos,prev?.pasivos,cmp?.stockLabel,true),'credit-card','home-liabilities','pasivos')}${card('Patrimonio neto',value(T.patrimonio),dashboardVariation(T.bad?NaN:T.patrimonio,prevValue('patrimonio'),cmp?.stockLabel),'landmark',T.patrimonio<0?'home-equity home-equity-negative':'home-equity','')}</div>${T.bad?'<p class="home-kpi-footnote">Inventario histórico sin trazabilidad verificable</p>':''}</section>`;
+            const baseDate=cmp?.stockDate?' · vs '+cmp.stockDate.split('-').reverse().join('/'):cmp?' · sin día comparable':'';
+            return `<section aria-label="Posición patrimonial" class="home-pat-section"><div class="home-pat-heading"><h3>Posición patrimonial</h3><span>Negocio completo · al ${esc(date+baseDate)}</span></div><div class="home-kpi-grid home-pat-grid">${card('Activos',value(T.activos),dashboardVariation(T.bad?NaN:T.activos,prevValue('activos'),cmp?.stockLabel,false,stockStatus),'building-2','home-assets','activos')}${card('Pasivos',rd(T.pasivos),dashboardVariation(T.pasivos,prev?.pasivos,cmp?.stockLabel,true,stockStatus),'credit-card','home-liabilities','pasivos')}${card('Patrimonio neto',value(T.patrimonio),dashboardVariation(T.bad?NaN:T.patrimonio,prevValue('patrimonio'),cmp?.stockLabel,false,stockStatus),'landmark',T.patrimonio<0?'home-equity home-equity-negative':'home-equity','')}</div>${T.bad?'<p class="home-kpi-footnote">Inventario histórico sin trazabilidad verificable</p>':''}</section>`;
         }
         function irPasivo(id) { AP.foco = id; AP.gPas = 'TODOS'; ['pas-busqueda','pas-estado','pas-plazo'].forEach(k=>{if($id(k))$id(k).value='';}); navigate('pasivos'); }
         function irActivo(id) { AP.foco = id; AP.gAct = 'TODOS'; navigate('activos'); }
