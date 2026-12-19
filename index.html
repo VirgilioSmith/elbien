@@ -248,6 +248,10 @@ header.absolute{z-index:var(--z-header)}
 #view-proveedores .mk-kpi dd{white-space:normal}
 
 #view-proveedores button.bg-slate-900{display:inline-flex;flex-direction:row;align-items:center;gap:.5rem;white-space:nowrap}
+.tn-sec th{border:0!important}#tn-wrap tr.tn-sec{border:0!important}
+#tn-wrap .tn-neto>*{background:var(--surface-2)}
+#tn-wrap .tn-neto th{background:var(--surface-2)!important}
+#tn-wrap .tn-qty>td:not(:last-child),#tn-wrap .tn-qty>th{font-weight:800}
 #agenda-view-kanban.hidden,#agenda-view-timeline.hidden{display:none!important}
 #timeline-container>div>div:first-child{padding-right:1.25rem!important}
 #timeline-container>div>div:first-child>div.absolute{right:-4px!important;left:auto!important}
@@ -2409,12 +2413,15 @@ body{height:100vh;height:100dvh;width:100%}
             $id('tn-wrap').innerHTML = `<table class="w-full text-sm min-w-max"><caption class="sr-only">Ingresos, egresos y neto por ${nombres[nivel]} (RD$)</caption>
               <thead><tr class="text-sm"><th class="sticky left-0 z-10 bg-white px-4 py-3 text-left text-[11px] font-bold text-slate-400">Cifras en RD$</th>${head}<th class="px-4 py-3 text-right font-bold text-slate-400 bg-slate-50 rounded-t-xl whitespace-nowrap">Total</th></tr></thead>
               <tbody class="divide-y divide-slate-100">
+<tr class="tn-sec"><th scope="row" colspan="${rows.length + 2}" class="sticky left-0 px-4 pt-4 pb-1 text-left text-[10px] font-black uppercase tracking-widest text-slate-400 bg-transparent">Resultado</th></tr>
                 <tr><th scope="row" class="sticky left-0 z-10 bg-white px-4 py-3.5 text-left font-black text-slate-700">Ingresos</th>${rows.map(r => money(r.ing)).join('')}<td class="${cell} font-black bg-slate-50">${formatMoney(T.ing)}</td></tr>
                 <tr><th scope="row" class="sticky left-0 z-10 bg-white px-4 py-3.5 text-left font-black text-slate-700">Egresos</th>${rows.map(r => money(r.egr)).join('')}<td class="${cell} font-black bg-slate-50">${formatMoney(T.egr)}</td></tr>
-                <tr><th scope="row" class="sticky left-0 z-10 bg-white px-4 py-3.5 text-left font-black text-slate-900">Neto</th>${rows.map(r => `<td class="${cell} font-black ${r.neto < 0 ? 'text-rose-600' : 'text-slate-900'}">${formatMoney(r.neto)}</td>`).join('')}<td class="${cell} font-black bg-slate-50 ${T.neto < 0 ? 'text-rose-600' : ''}">${formatMoney(T.neto)}</td></tr>
+                <tr class="tn-neto border-t-2 border-slate-200"><th scope="row" class="sticky left-0 z-10 bg-white px-4 py-3.5 text-left font-black text-slate-900">Neto</th>${rows.map(r => `<td class="${cell} font-black ${r.neto < 0 ? 'text-rose-600' : 'text-slate-900'}">${formatMoney(r.neto)}</td>`).join('')}<td class="${cell} font-black bg-slate-50 ${T.neto < 0 ? 'text-rose-600' : ''}">${formatMoney(T.neto)}</td></tr>
+<tr class="tn-sec"><th scope="row" colspan="${rows.length + 2}" class="sticky left-0 px-4 pt-4 pb-1 text-left text-[10px] font-black uppercase tracking-widest text-slate-400 bg-transparent">Volumen</th></tr>
+                <tr class="tn-qty"><th scope="row" class="sticky left-0 z-10 bg-white px-4 py-3.5 text-left font-black text-slate-700">Cantidad vendida</th>${rows.map(r => `<td class="${cell}">${r.qty.toLocaleString('es-DO')}${T.qty > 0 && r.qty > 0 ? `<span class="block text-[11px] font-semibold text-slate-400">${pctTxt(100 * r.qty / T.qty)} de las unidades</span>` : ''}</td>`).join('')}<td class="${cell} font-black bg-slate-50">${T.qty.toLocaleString('es-DO')}</td></tr>
+<tr class="tn-sec"><th scope="row" colspan="${rows.length + 2}" class="sticky left-0 px-4 pt-4 pb-1 text-left text-[10px] font-black uppercase tracking-widest text-slate-400 bg-transparent">Indicadores</th></tr>
                 <tr><th scope="row" class="sticky left-0 z-10 bg-white px-4 py-3.5 text-left font-black text-slate-700">Margen</th>${rows.map(r => `<td class="${cell} text-slate-500">${r.ing > 0 ? pctTxt(100 * r.neto / r.ing) : '—'}</td>`).join('')}<td class="${cell} bg-slate-50 text-slate-600 font-bold">${T.ing > 0 ? pctTxt(100 * T.neto / T.ing) : '—'}</td></tr>
                 <tr><th scope="row" class="sticky left-0 z-10 bg-white px-4 py-3.5 text-left font-black text-slate-700">Participación</th>${rows.map(r => { const p = T.ing > 0 ? 100 * r.ing / T.ing : 0; return `<td class="px-4 py-3.5"><div class="flex items-center justify-end gap-2"><div class="w-14 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-600 rounded-full" style="width:${Math.min(100, p)}%"></div></div><span class="text-slate-500 tabular-nums w-12 text-right">${pctTxt(p)}</span></div></td>`; }).join('')}<td class="${cell} bg-slate-50 rounded-b-xl font-black">${T.ing > 0 ? '100%' : '—'}</td></tr>
-                <tr><th scope="row" class="sticky left-0 z-10 bg-white px-4 py-3.5 text-left font-black text-slate-700">Cantidad vendida</th>${rows.map(r => `<td class="${cell}">${r.qty.toLocaleString('es-DO')}${T.qty > 0 && r.qty > 0 ? `<span class="block text-[11px] font-semibold text-slate-400">${pctTxt(100 * r.qty / T.qty)} de las unidades</span>` : ''}</td>`).join('')}<td class="${cell} font-black bg-slate-50">${T.qty.toLocaleString('es-DO')}</td></tr>
               </tbody></table>`;
         }
         document.addEventListener('click', (ev) => {
